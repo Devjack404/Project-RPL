@@ -1,0 +1,101 @@
+erDiagram
+    PENGGUNA ||--o{ KELAS_PELATIHAN : "mengelola sebagai instruktur/pengurus"
+    PESERTA ||--o{ PENDAFTARAN : "mengajukan"
+    KELAS_PELATIHAN ||--o{ PENDAFTARAN : "menerima"
+    KELAS_PELATIHAN ||--|{ SESI_PELATIHAN : "memiliki 10 sesi"
+    PENDAFTARAN ||--o{ PRESENSI : "memiliki catatan"
+    SESI_PELATIHAN ||--o{ PRESENSI : "mencatat kehadiran"
+    PENDAFTARAN ||--o| EVALUASI_PRAKTIK : "dinilai"
+    PENDAFTARAN ||--o| SURAT_HASIL : "menghasilkan"
+    PENGGUNA ||--o{ AUDIT_LOG : "melakukan aksi"
+
+    PENGGUNA {
+        bigint pengguna_id PK
+        varchar nama
+        varchar username
+        varchar password_hash
+        enum peran
+        boolean aktif
+        datetime dibuat_pada
+    }
+
+    PESERTA {
+        bigint peserta_id PK
+        varchar nama
+        char nik UK
+        date tanggal_lahir
+        varchar alamat_dusun
+        varchar no_wa
+        datetime dibuat_pada
+    }
+
+    KELAS_PELATIHAN {
+        bigint kelas_id PK
+        varchar nama_kelas
+        varchar jenis_keterampilan
+        date tanggal_mulai
+        date tanggal_selesai
+        smallint kuota_disetujui
+        bigint instruktur_id FK
+        enum status_kelas
+    }
+
+    PENDAFTARAN {
+        bigint pendaftaran_id PK
+        bigint peserta_id FK
+        bigint kelas_id FK
+        datetime created_at
+        enum status_seleksi
+        bigint diputuskan_oleh FK
+        datetime diputuskan_pada
+        varchar alasan_penolakan
+    }
+
+    SESI_PELATIHAN {
+        bigint sesi_id PK
+        bigint kelas_id FK
+        smallint nomor_sesi
+        datetime waktu_mulai
+        datetime waktu_selesai
+        varchar keterangan
+    }
+
+    PRESENSI {
+        bigint presensi_id PK
+        bigint pendaftaran_id FK
+        bigint sesi_id FK
+        enum status_hadir
+        bigint dicatat_oleh FK
+        datetime dicatat_pada
+        varchar sync_key UK
+    }
+
+    EVALUASI_PRAKTIK {
+        bigint evaluasi_id PK
+        bigint pendaftaran_id FK
+        bigint instruktur_id FK
+        decimal nilai_praktik
+        datetime dinilai_pada
+        varchar catatan
+        enum status_kelulusan
+    }
+
+    SURAT_HASIL {
+        bigint surat_id PK
+        bigint pendaftaran_id FK
+        varchar nomor_registrasi UK
+        date tanggal_terbit
+        varchar lokasi_file_pdf
+        enum status_surat
+    }
+
+    AUDIT_LOG {
+        bigint audit_id PK
+        bigint pengguna_id FK
+        bigint pendaftaran_id FK
+        varchar aksi
+        varchar status_sebelum
+        varchar status_sesudah
+        varchar alasan
+        datetime waktu_aksi
+    }

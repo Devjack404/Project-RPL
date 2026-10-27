@@ -1,0 +1,94 @@
+<mxfile host="app.diagrams.net" agent="ChatGPT">
+  <diagram id="dayamuda-usecase" name="Use Case DayaMuda">
+    <mxGraphModel dx="1536" dy="845" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="system" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#263746;strokeWidth=2;verticalAlign=top;align=center;fontStyle=1;fontSize=18;spacingTop=10;" value="Sistem DayaMuda" vertex="1">
+          <mxGeometry height="800" width="1050" x="270" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="O-3nGvq5uoH5CN6eSIVb-1" edge="1" parent="1" source="pemuda" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="uc2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pemuda" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#263746;fontSize=12;" value="Pemuda Desa&lt;br&gt;(SH-01)" vertex="1">
+          <mxGeometry height="130" width="130" x="60" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="selektor" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#263746;fontSize=12;" value="Selektor Pendaftaran&lt;br&gt;(SH-04)" vertex="1">
+          <mxGeometry height="135" width="150" x="60" y="515" as="geometry" />
+        </mxCell>
+        <mxCell id="instruktur" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#263746;fontSize=12;" value="Instruktur Bengkel&lt;br&gt;(SH-02)" vertex="1">
+          <mxGeometry height="130" width="140" x="1390" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="pengurus" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#263746;fontSize=12;" value="Pengurus Inti&lt;br&gt;(SH-03)" vertex="1">
+          <mxGeometry height="135" width="140" x="1390" y="565" as="geometry" />
+        </mxCell>
+        <mxCell id="uc2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f4f8fb;strokeColor=#42657a;strokeWidth=1.5;fontSize=12;" value="UC-02&lt;br&gt;Mendaftar Pelatihan Vokasi" vertex="1">
+          <mxGeometry height="75" width="230" x="330" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="uc1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f4f8fb;strokeColor=#42657a;strokeWidth=1.5;fontSize=12;" value="UC-01&lt;br&gt;Melakukan Autentikasi" vertex="1">
+          <mxGeometry height="75" width="240" x="720" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="uc3" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f4f8fb;strokeColor=#42657a;strokeWidth=1.5;fontSize=12;" value="UC-03&lt;br&gt;Memverifikasi Pendaftar" vertex="1">
+          <mxGeometry height="75" width="230" x="330" y="365" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_ext" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff8f2;strokeColor=#8a6747;strokeWidth=1.5;fontSize=12;" value="Mencatat Alasan&lt;br&gt;Penolakan" vertex="1">
+          <mxGeometry height="75" width="220" x="670" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="uc4" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f4f8fb;strokeColor=#42657a;strokeWidth=1.5;fontSize=12;" value="UC-04&lt;br&gt;Mengelola Angkatan Kelas" vertex="1">
+          <mxGeometry height="75" width="230" x="1030" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="uc5" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f4f8fb;strokeColor=#42657a;strokeWidth=1.5;fontSize=12;" value="UC-05&lt;br&gt;Mencatat Presensi Sesi" vertex="1">
+          <mxGeometry height="75" width="230" x="1030" y="315" as="geometry" />
+        </mxCell>
+        <mxCell id="uc6" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f4f8fb;strokeColor=#42657a;strokeWidth=1.5;fontSize=12;" value="UC-06&lt;br&gt;Menginput Nilai Praktik" vertex="1">
+          <mxGeometry height="75" width="230" x="1030" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="uc7" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f4f8fb;strokeColor=#42657a;strokeWidth=1.5;fontSize=12;" value="UC-07&lt;br&gt;Mengesahkan Kelulusan" vertex="1">
+          <mxGeometry height="75" width="230" x="1030" y="565" as="geometry" />
+        </mxCell>
+        <mxCell id="uc8" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f4f8fb;strokeColor=#42657a;strokeWidth=1.5;fontSize=12;" value="UC-08&lt;br&gt;Mengunduh Surat Keterangan" vertex="1">
+          <mxGeometry height="75" width="230" x="330" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" edge="1" parent="1" source="pemuda" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#526777;strokeWidth=1.5;" target="uc2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" edge="1" parent="1" source="pemuda" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#526777;strokeWidth=1.5;" target="uc8" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" edge="1" parent="1" source="selektor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#526777;strokeWidth=1.5;" target="uc3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" edge="1" parent="1" source="instruktur" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#526777;strokeWidth=1.5;" target="uc5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a5" edge="1" parent="1" source="instruktur" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#526777;strokeWidth=1.5;" target="uc6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a6" edge="1" parent="1" source="pengurus" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#526777;strokeWidth=1.5;" target="uc4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a7" edge="1" parent="1" source="pengurus" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#526777;strokeWidth=1.5;" target="uc7" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc3" edge="1" parent="1" source="uc3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#9a6b35;strokeWidth=1.5;fontSize=11;fontColor=#805522;labelBackgroundColor=#ffffff;" target="uc1" value="&lt;&lt;include&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc4" edge="1" parent="1" source="uc4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#9a6b35;strokeWidth=1.5;fontSize=11;fontColor=#805522;labelBackgroundColor=#ffffff;" target="uc1" value="&lt;&lt;include&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc5" edge="1" parent="1" source="uc5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#9a6b35;strokeWidth=1.5;fontSize=11;fontColor=#805522;labelBackgroundColor=#ffffff;" target="uc1" value="&lt;&lt;include&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc6" edge="1" parent="1" source="uc6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#9a6b35;strokeWidth=1.5;fontSize=11;fontColor=#805522;labelBackgroundColor=#ffffff;" target="uc1" value="&lt;&lt;include&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc7" edge="1" parent="1" source="uc7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#9a6b35;strokeWidth=1.5;fontSize=11;fontColor=#805522;labelBackgroundColor=#ffffff;" target="uc1" value="&lt;&lt;include&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ext3" edge="1" parent="1" source="uc_ext" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#a04d68;strokeWidth=1.5;fontSize=11;fontColor=#91435d;labelBackgroundColor=#ffffff;" target="uc3" value="&lt;&lt;extend&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
