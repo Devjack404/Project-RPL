@@ -1,0 +1,17 @@
+
+flowchart TD
+    A([Mulai]) --> B[Pelatihan selesai]
+    B --> C[Pengumpulan catatan kehadiran]
+    B --> D[Pengumpulan nilai praktik]
+    C --> E[Pengurus mencocokkan data]
+    D --> E
+    E --> F[Pengurus menentukan hasil peserta]
+    F --> G[Pembuatan dokumen hasil secara terpisah]
+    G --> H([Selesai])
+
+    E -.-> I[Pencocokan data membutuhkan penanganan manual]
+    G -.-> J[Dokumen tidak terintegrasi dengan pencatatan pelatihan]
+
+    style I fill:#fff0cc,stroke:#d99a22,color:#664400
+    style J fill:#fff0cc,stroke:#d99a22,color:#664400
+

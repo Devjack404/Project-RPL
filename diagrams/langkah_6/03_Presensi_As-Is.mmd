@@ -1,0 +1,14 @@
+flowchart TD
+    A([Mulai]) --> B[Pelatihan dilaksanakan]
+    B --> C[Presensi menggunakan lembar kertas]
+    C --> D[Penyimpanan lembar presensi]
+    D --> E[Rekap presensi secara manual]
+    E --> F[Riwayat presensi dan koreksi dikelola melalui berkas terpisah]
+    F --> G([Selesai])
+
+    C -.-> H[Ketergantungan pada pencatatan fisik]
+    E -.-> I[Rekap membutuhkan penanganan manual]
+
+    style H fill:#fff0cc,stroke:#d99a22,color:#664400
+    style I fill:#fff0cc,stroke:#d99a22,color:#664400
+

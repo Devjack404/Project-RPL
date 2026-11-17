@@ -1,0 +1,21 @@
+flowchart TD
+    A([Mulai]) --> B[Pemuda mengisi formulir pendaftaran]
+    B --> C[Pengajuan masuk ke daftar resmi]
+    C --> D[Server mencatat created_at]
+    D --> E[Dashboard Selektor mengurutkan antrean paling awal]
+    E --> F[Selektor memeriksa kelayakan dan domisili]
+    F --> G{Disetujui?}
+    G -->|Ya| H{Kuota masih tersedia?}
+    H -->|Ya| I[Persetujuan peserta]
+    I --> J{Peserta ke-30?}
+    J -->|Ya| K[Kuota dikunci secara atomik]
+    J -->|Tidak| L[Status peserta disetujui]
+    K --> M[Pengajuan DIAJUKAN tersisa ditolak otomatis]
+    H -->|Tidak| M
+    G -->|Tidak| N[Pengajuan ditolak]
+    L --> O[Pencatatan keputusan ke AUDIT_LOG]
+    M --> O
+    N --> O
+    O --> P[Status dan alasan dapat dilihat pemuda]
+    P --> Q([Selesai])
+

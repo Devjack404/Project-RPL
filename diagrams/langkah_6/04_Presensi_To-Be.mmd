@@ -1,0 +1,23 @@
+flowchart TD
+    A([Mulai]) --> B[Instruktur membuka sesi pelatihan]
+    B --> C[Instruktur mencatat presensi peserta]
+    C --> D{Status presensi}
+    D --> E[HADIR]
+    D --> F[IZIN]
+    D --> G[ALFA]
+    E --> H[Penyimpanan antrean presensi lokal]
+    F --> H
+    G --> H
+    H --> I[IndexedDB dan Service Worker]
+    I --> J{Koneksi internet tersedia?}
+    J -->|Tidak| K[Data tetap tersimpan secara lokal]
+    K --> J
+    J -->|Ya| L[Sinkronisasi data ke server]
+    L --> M[Validasi sync_key untuk mencegah duplikasi]
+    M --> N[Presensi tersimpan di server]
+    N --> O{Ada koreksi setelah sinkronisasi?}
+    O -->|Ya| P[Koreksi disertai alasan dan jejak audit]
+    O -->|Tidak| Q[Riwayat presensi tersimpan]
+    P --> Q
+    Q --> R([Selesai])
+

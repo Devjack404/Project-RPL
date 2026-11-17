@@ -1,0 +1,19 @@
+
+flowchart TD
+    A([Mulai]) --> B[Data presensi dan nilai praktik tersedia]
+    B --> C[Sistem menghitung jumlah HADIR dari 10 sesi]
+    C --> D[Sistem memeriksa nilai praktik]
+    D --> E{Memenuhi kedua syarat?}
+    E -->|Tidak| F[Status tidak LULUS]
+    E -->|Ya| G[Status LULUS]
+    G --> H[Pengesahan oleh Pengurus inti]
+    H --> I{Hasil disahkan?}
+    I -->|Tidak| J[Menunggu pengesahan]
+    J --> H
+    I -->|Ya| K[Sistem menghasilkan PDF]
+    K --> L[Nomor registrasi unik dan total JP dicantumkan]
+    L --> M[Dokumen Surat Keterangan Hasil Pelatihan DayaMuda]
+    M --> N[Label dokumen internal, bukan sertifikat kompetensi BNSP/LSP]
+    F --> O([Selesai])
+    N --> O
+
