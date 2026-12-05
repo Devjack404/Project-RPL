@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DayaMuda · Antrean Pendaftaran</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style type="text/tailwindcss">
+    :root {
+      --navy: #071A31;
+      --cream: #FCFBF8;
+      --sand: #F5F3EE;
+      --white: #FFFFFF;
+      --slate: #5F6D77;
+      --ink: #3D464E;
+      --line: rgba(7, 26, 49, 0.08);
+      --lime-soft: #F2F8DE;
+      --lime: #DBEE9F;
+      --mint-soft: #BAF0EC;
+      --blue: #1D4ED8;
+      --success: #1E7A57;
+      --success-soft: #E3F4EC;
+      --warning: #8A5A00;
+      --warning-soft: #FBF0DA;
+      --error: #B23A2E;
+      --error-soft: #FBE7E4;
+    }
+
+    @layer base {
+      html,
+      body {
+        height: 100%;
+      }
+
+      .font-heading {
+        font-family: "Calendly Sans", "Plus Jakarta Sans", "Geist", ui-sans-serif, system-ui, sans-serif;
+      }
+
+      .font-body {
+        font-family: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      }
+    }
+  </style>
+</head>
+<body class="font-body h-full bg-[var(--cream)] text-[var(--navy)] antialiased">
+  <div class="flex min-h-screen w-full bg-[var(--cream)]">
+    <!-- Sidebar (248px) -->
+    <aside class="hidden w-[248px] shrink-0 flex-col justify-between border-r border-[var(--line)] bg-[var(--cream)] lg:flex">
+      <div class="flex flex-col">
+        <!-- Logo -->
+        <a href="./index.html" class="mt-4 block h-[51px] w-[175px]">
+          <img
+            src="./assets/dayamuda-logo.png"
+            alt="DayaMuda"
+            class="h-full w-full object-cover"
+          />
+        </a>
+
+        <!-- Program Selector -->
+        <button
+          type="button"
+          data-preview="Pemilihan angkatan/program (mode UI)"
+          class="mx-4 mt-[9px] flex cursor-pointer items-center justify-between gap-2 rounded-[12px] bg-[var(--sand)] p-3 text-left transition-colors hover:bg-[#ECE8DF]"
+        >
+          <div class="flex flex-col gap-[2px]">
+            <span class="text-[9.5px] font-medium leading-[1.2] tracking-[1.2px] text-[var(--slate)]">
+              PROGRAM AKTIF
+            </span>
+            <span class="text-[12px] font-medium leading-[1.3] text-[var(--navy)]">
+              Digital Marketing · B3
+            </span>
+          </div>
+          <i data-lucide="chevron-down" class="h-[14px] w-[14px] text-[var(--slate)]"></i>
+        </button>
+
+        <!-- Nav KELOLA -->
+        <nav aria-label="Menu kelola" class="mx-4 mt-[13px] flex flex-col gap-[2px]">
+          <div class="px-[10px] pb-[6px] pt-2">
+            <span class="text-[9.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
+              KELOLA
+            </span>
+          </div>
+
+          <button
+            type="button"
+            data-preview="Halaman Dasbor belum tersedia di preview"
+            class="flex w-full cursor-pointer items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-left text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
+          >
+            <i data-lucide="layout-dashboard" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
+            <span>Dasbor</span>
+          </button>
+
+          <a
+            href="./pendaftaran.html"
+            aria-current="page"
+            class="flex w-full items-center gap-[10px] rounded-[10px] bg-[var(--lime-soft)] px-[10px] py-[9px] text-[13px] font-medium leading-[1.3] text-[var(--navy)]"
+          >
+            <i data-lucide="clipboard-check" class="h-[17px] w-[17px] text-[var(--navy)]"></i>
+            <span class="flex-1">Pendaftaran</span>
+            <span class="h-[5px] w-[5px] rounded-full bg-[var(--blue)]"></span>
+          </a>
+
+          <a
+            href="./kehadiran.html"
+            class="flex w-full items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
+          >
+            <i data-lucide="calendar-check" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
+            <span>Kehadiran</span>
+          </a>
+
+          <a
+            href="./penilaian.html"
+            class="flex w-full items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
+          >
+            <i data-lucide="award" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
+            <span>Penilaian</span>
+          </a>
+
+          <a
+            href="./penilaian.html#surat-hasil"
+            class="flex w-full items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
+          >
+            <i data-lucide="file-check" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
+            <span>Surat hasil</span>
+          </a>
+        </nav>
+
+        <!-- Nav ADMINISTRASI -->
+        <nav aria-label="Menu administrasi" class="mx-4 mt-[22px] flex flex-col gap-[2px]">
+          <div class="px-[10px] pb-[6px] pt-2">
+            <span class="text-[9.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
+              ADMINISTRASI
+            </span>
+          </div>
+
+          <button
+            type="button"
+            data-preview="Halaman Peserta belum tersedia di preview"
+            class="flex w-full cursor-pointer items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-left text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
+          >
+            <i data-lucide="users" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
+            <span>Peserta</span>
+          </button>
+
+          <button
+            type="button"
+            data-preview="Halaman Peran & akses belum tersedia di preview"
+            class="flex w-full cursor-pointer items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-left text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
+          >
+            <i data-lucide="shield" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
+            <span>Peran &amp; akses</span>
+          </button>
+
+          <button
+            type="button"
+            data-preview="Halaman Pengaturan belum tersedia di preview"
+            class="flex w-full cursor-pointer items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-left text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
+          >
+            <i data-lucide="settings" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
+            <span>Pengaturan</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- User Card -->
+      <div class="mx-4 mb-4 flex items-center gap-[10px] rounded-[12px] border border-[var(--line)] px-[10px] py-3">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--lime)] text-[11px] font-medium text-[var(--navy)]">
+          RN
+        </div>
+        <div class="flex min-w-0 flex-1 flex-col gap-[1px]">
+          <span class="truncate text-[12.5px] font-medium leading-[1.2] text-[var(--navy)]">Rani Nuraini</span>
+          <span class="truncate text-[11px] leading-[1.2] text-[var(--slate)]">Selektor</span>
+        </div>
+        <a
+          href="./index.html"
+          title="Keluar ke halaman masuk"
+          class="flex h-7 w-7 items-center justify-center rounded-[8px] text-[var(--slate)] transition-colors hover:bg-[var(--sand)] hover:text-[var(--navy)]"
+        >
+          <i data-lucide="log-out" class="h-[15px] w-[15px]"></i>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <!-- Topbar -->
+      <header class="flex min-h-[72px] flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] bg-[var(--cream)] px-7 py-3">
+        <div class="flex flex-col gap-[3px]">
+          <h1 class="font-heading text-[28px] font-medium leading-[1.1] tracking-[-0.6px] text-[var(--navy)]">
+            Antrean pendaftaran
+          </h1>
+          <p class="text-[12.5px] leading-[1.3] text-[var(--slate)]">
+            DayaMuda Digital Marketing · Angkatan 3 · Desa Sumbermulyo
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-[10px]">
+          <!-- Search -->
+          <label class="flex h-[38px] w-[216px] items-center gap-2 rounded-[10px] border border-[var(--line)] bg-[var(--white)] px-3 focus-within:border-[var(--navy)]">
+            <i data-lucide="search" class="h-[15px] w-[15px] shrink-0 text-[var(--slate)]"></i>
+            <input
+              id="search-applicant"
+              type="text"
+              placeholder="Cari pendaftar"
+              class="w-full bg-transparent text-[12.5px] leading-[1.4] text-[var(--navy)] placeholder:text-[var(--slate)] focus:outline-none"
+            />
+          </label>
+
+          <!-- Bell -->
+          <button
+            type="button"
+            data-preview="Tidak ada notifikasi baru"
+            aria-label="Notifikasi"
+            class="flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-[10px] border border-[var(--line)] bg-[var(--white)] text-[var(--navy)] transition-colors hover:bg-[var(--sand)]/50"
+          >
+            <i data-lucide="bell" class="h-4 w-4"></i>
+          </button>
+
+          <!-- User Chip -->
+          <button
+            type="button"
+            data-preview="Masuk sebagai Rani Nuraini (Selektor)"
+            class="flex h-[38px] cursor-pointer items-center gap-2 rounded-[10px] border border-[var(--line)] bg-[var(--white)] pl-[6px] pr-[10px] transition-colors hover:bg-[var(--sand)]/50"
+          >
+            <span class="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[var(--lime)] text-[10px] font-medium text-[var(--navy)]">
+              RN
+            </span>
+            <span class="text-[12.5px] font-medium leading-[1.2] text-[var(--navy)]">Rani N.</span>
+            <i data-lucide="chevron-down" class="h-[13px] w-[13px] text-[var(--slate)]"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Body -->
+      <main class="flex flex-1 flex-col gap-5 p-7">
+        <!-- Quota Hero -->
+        <section class="flex flex-col gap-8 rounded-[24px] border border-[var(--line)] bg-[var(--mint-soft)] p-6 lg:min-h-[176px] lg:flex-row">
+          <!-- Left Quota Summary -->
+          <div class="flex w-full shrink-0 flex-col justify-between gap-3 lg:w-[404px]">
+            <span class="text-[10.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
+              PESERTA DISETUJUI
+            </span>
+
+            <div class="flex items-end gap-2">
+              <span id="approved-count" class="font-heading text-[42px] font-medium leading-[0.9] tracking-[-1px] text-[var(--navy)]">
+                22
+              </span>
+              <span class="font-heading text-[20px] font-medium leading-[1.2] text-[var(--slate)]">
+                / 30
+              </span>
+            </div>
+
+            <div class="h-2 w-full overflow-hidden rounded-full bg-[var(--sand)]">
+              <div
+                id="quota-progress"
+                class="h-2 w-[73.3%] rounded-full bg-[var(--navy)] transition-all duration-300"
+              ></div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="remaining-chip" class="rounded-full bg-[var(--lime-soft)] px-[9px] py-1 text-[11px] font-medium leading-[1.2] text-[var(--navy)]">
+                Sisa 8 kuota
+              </span>
+              <span class="rounded-full bg-[var(--sand)] px-[9px] py-1 text-[11px] font-medium leading-[1.2] text-[var(--ink)]">
+                Tolak otomatis di 30
+              </span>
+            </div>
+          </div>
+
+          <!-- Right Chart Block -->
+          <div class="flex flex-1 flex-col justify-between gap-3 border-t border-[var(--line)] pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
+                PENDAFTARAN HARIAN · 7 HARI TERAKHIR
+              </span>
+              <span class="text-[11.5px] font-medium leading-[1.2] text-[var(--slate)]">
+                27 baru minggu ini
+              </span>
+            </div>
+
+            <!-- Bar Chart -->
+            <div class="grid h-[106px] grid-cols-7 items-end gap-[10px]">
+              <div class="flex h-full flex-col items-center justify-end gap-[6px]">
+                <span class="rounded-[6px] bg-[var(--white)] px-[6px] py-[2px] text-[10px] font-medium leading-[1.2] text-[var(--navy)]">3</span>
+                <div class="h-[22px] w-full rounded-[5px] bg-[var(--white)]/80"></div>
+                <span class="text-[10.5px] leading-[1.2] text-[var(--slate)]">Sen</span>
+              </div>
+              <div class="flex h-full flex-col items-center justify-end gap-[6px]">
+                <span class="rounded-[6px] bg-[var(--white)] px-[6px] py-[2px] text-[10px] font-medium leading-[1.2] text-[var(--navy)]">5</span>
+                <div class="h-[36px] w-full rounded-[5px] bg-[var(--white)]/80"></div>
+                <span class="text-[10.5px] leading-[1.2] text-[var(--slate)]">Sel</span>
+              </div>
+              <div class="flex h-full flex-col items-center justify-end gap-[6px]">
+                <span class="rounded-[6px] bg-[var(--white)] px-[6px] py-[2px] text-[10px] font-medium leading-[1.2] text-[var(--navy)]">2</span>
+                <div class="h-[14px] w-full rounded-[5px] bg-[var(--white)]/80"></div>
+                <span class="text-[10.5px] leading-[1.2] text-[var(--slate)]">Rab</span>
+              </div>
+              <div class="flex h-full flex-col items-center justify-end gap-[6px]">
+                <span class="rounded-[6px] bg-[var(--white)] px-[6px] py-[2px] text-[10px] font-medium leading-[1.2] text-[var(--navy)]">6</span>
+                <div class="h-[43px] w-full rounded-[5px] bg-[var(--white)]/80"></div>
+                <span class="text-[10.5px] leading-[1.2] text-[var(--slate)]">Kam</span>
+              </div>
+              <div class="flex h-full flex-col items-center justify-end gap-[6px]">
+                <span class="rounded-[6px] bg-[var(--white)] px-[6px] py-[2px] text-[10px] font-medium leading-[1.2] text-[var(--navy)]">4</span>
+                <div class="h-[29px] w-full rounded-[5px] bg-[var(--white)]/80"></div>
+                <span class="text-[10.5px] leading-[1.2] text-[var(--slate)]">Jum</span>
+              </div>
+              <div class="flex h-full flex-col items-center justify-end gap-[6px]">
+                <span class="rounded-[6px] bg-[var(--navy)] px-[6px] py-[2px] text-[10px] font-medium leading-[1.2] text-[var(--cream)]">7</span>
+                <div class="h-[50px] w-full rounded-[16px] bg-[var(--navy)]"></div>
+                <span class="text-[10.5px] leading-[1.2] text-[var(--slate)]">Sab</span>
+              </div>
+              <div class="flex h-full flex-col items-center justify-end gap-[6px]">
+                <span class="rounded-[6px] bg-[var(--white)] px-[6px] py-[2px] text-[10px] font-medium leading-[1.2] text-[var(--navy)]">3</span>
+                <div class="h-[22px] w-full rounded-[5px] bg-[var(--white)]/80"></div>
+                <span class="text-[10.5px] leading-[1.2] text-[var(--slate)]">Min</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Columns -->
+        <div class="flex flex-1 flex-col gap-5 xl:flex-row">
+          <!-- Queue Card -->
+          <section class="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--white)]">
+            <!-- Queue Head -->
+            <div class="flex items-center justify-between gap-4 border-b border-[var(--line)] px-5 py-[18px]">
+              <div class="flex items-center gap-[10px]">
+                <h2 class="font-heading text-[17px] font-medium leading-[1.2] tracking-[-0.2px] text-[var(--navy)]">
+                  Antrean pendaftar
+                </h2>
+                <span id="waiting-chip" class="rounded-full bg-[var(--lime-soft)] px-[9px] py-1 text-[11px] font-medium leading-[1.2] text-[var(--navy)]">
+                  14 menunggu
+                </span>
+              </div>
+
+              <button
+                id="sort-toggle"
+                type="button"
+                class="flex cursor-pointer items-center gap-2 text-[11.5px] leading-[1.2] text-[var(--slate)] hover:text-[var(--navy)]"
+              >
+                <span id="sort-label">Terlama dulu</span>
+                <i data-lucide="chevron-down" class="h-[13px] w-[13px]"></i>
+              </button>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto">
+              <div class="min-w-[720px]">
+                <!-- Table Head -->
+                <div class="flex items-center gap-3 bg-[var(--cream)]/50 px-5 py-[10px] text-[10.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
+                  <div class="flex-1">PENDAFTAR</div>
+                  <div class="w-[104px]">WAKTU DAFTAR</div>
+                  <div class="w-[96px]">KELAYAKAN</div>
+                  <div class="w-[122px]">NIK</div>
+                  <div class="w-[214px]">AKSI</div>
+                </div>
+
+                <!-- Table Body -->
+                <div id="queue-rows" class="flex flex-col"></div>
+              </div>
+            </div>
+
+            <!-- Queue Foot -->
+            <div class="mt-auto flex items-center justify-between px-5 py-3">
+              <span id="queue-count-text" class="text-[11.5px] leading-[1.2] text-[var(--slate)]">
+                Menampilkan 6 dari 14 pendaftar
+              </span>
+              <div class="flex items-center gap-[6px]">
+                <button
+                  type="button"
+                  data-preview="Halaman sebelumnya"
+                  aria-label="Sebelumnya"
+                  class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] border border-[var(--line)] text-[var(--navy)] transition-colors hover:bg-[var(--sand)]/60"
+                >
+                  <i data-lucide="chevron-left" class="h-[13px] w-[13px]"></i>
+                </button>
+                <button
+                  type="button"
+                  data-preview="Halaman berikutnya"
+                  aria-label="Berikutnya"
+                  class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] border border-[var(--line)] text-[var(--navy)] transition-colors hover:bg-[var(--sand)]/60"
+                >
+                  <i data-lucide="chevron-right" class="h-[13px] w-[13px]"></i>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right Column -->
+          <aside class="flex w-full shrink-0 flex-col gap-4 xl:w-[300px]">
+            <!-- Activity Card -->
+            <section class="flex flex-1 flex-col overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--white)]">
+              <div class="flex items-center justify-between border-b border-[var(--line)] px-[18px] py-4">
+                <h2 class="font-heading text-[15px] font-medium leading-[1.2] text-[var(--navy)]">
+                  Keputusan terbaru
+                </h2>
+                <span class="text-[10.5px] font-medium leading-[1.2] text-[var(--success)]">
+                  Langsung
+                </span>
+              </div>
+
+              <div id="activity-list" class="flex flex-col">
+                <div class="flex items-start gap-[10px] border-b border-[var(--line)] px-[18px] py-3">
+                  <span class="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[var(--success-soft)] text-[var(--success)]">
+                    <i data-lucide="check" class="h-[13px] w-[13px]"></i>
+                  </span>
+                  <div class="flex flex-col gap-[2px]">
+                    <span class="text-[12px] font-medium leading-[1.35] text-[var(--navy)]">Nur Aisyah disetujui</span>
+                    <span class="text-[10.5px] leading-[1.2] text-[var(--slate)]">2 menit lalu</span>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-[10px] border-b border-[var(--line)] px-[18px] py-3">
+                  <span class="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[var(--error-soft)] text-[var(--error)]">
+                    <i data-lucide="x" class="h-[13px] w-[13px]"></i>
+                  </span>
+                  <div class="flex flex-col gap-[2px]">
+                    <span class="text-[12px] font-medium leading-[1.35] text-[var(--navy)]">Yoga Prasetyo ditolak</span>
+                    <span class="text-[10.5px] leading-[1.2] text-[var(--slate)]">12 menit lalu</span>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-[10px] border-b border-[var(--line)] px-[18px] py-3">
+                  <span class="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[var(--success-soft)] text-[var(--success)]">
+                    <i data-lucide="check" class="h-[13px] w-[13px]"></i>
+                  </span>
+                  <div class="flex flex-col gap-[2px]">
+                    <span class="text-[12px] font-medium leading-[1.35] text-[var(--navy)]">Fajar Nugroho disetujui</span>
+                    <span class="text-[10.5px] leading-[1.2] text-[var(--slate)]">26 menit lalu</span>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-[10px] border-b border-[var(--line)] px-[18px] py-3">
+                  <span class="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[var(--lime-soft)] text-[var(--navy)]">
+                    <i data-lucide="user-check" class="h-[13px] w-[13px]"></i>
+                  </span>
+                  <div class="flex flex-col gap-[2px]">
+                    <span class="text-[12px] font-medium leading-[1.35] text-[var(--navy)]">Dewi Lestari diverifikasi</span>
+                    <span class="text-[10.5px] leading-[1.2] text-[var(--slate)]">38 menit lalu</span>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-[10px] border-b border-[var(--line)] px-[18px] py-3">
+                  <span class="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[var(--error-soft)] text-[var(--error)]">
+                    <i data-lucide="x" class="h-[13px] w-[13px]"></i>
+                  </span>
+                  <div class="flex flex-col gap-[2px]">
+                    <span class="text-[12px] font-medium leading-[1.35] text-[var(--navy)]">Sari Wulandari ditolak</span>
+                    <span class="text-[10.5px] leading-[1.2] text-[var(--slate)]">54 menit lalu</span>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-[10px] border-b border-[var(--line)] px-[18px] py-3">
+                  <span class="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-[var(--success-soft)] text-[var(--success)]">
+                    <i data-lucide="check" class="h-[13px] w-[13px]"></i>
+                  </span>
+                  <div class="flex flex-col gap-[2px]">
+                    <span class="text-[12px] font-medium leading-[1.35] text-[var(--navy)]">Anisa Rahmawati disetujui</span>
+                    <span class="text-[10.5px] leading-[1.2] text-[var(--slate)]">1 jam lalu</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Quota Full State Card -->
+            <section class="flex flex-col gap-[10px] rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-4">
+              <span class="text-[10.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
+                STATUS KUOTA PENUH
+              </span>
+
+              <div class="flex items-start gap-[9px] rounded-[12px] bg-[var(--warning-soft)] px-3 py-[11px]">
+                <i data-lucide="triangle-alert" class="mt-[1px] h-[15px] w-[15px] shrink-0 text-[var(--warning)]"></i>
+                <p class="text-[11.5px] leading-[1.45] text-[var(--warning)]">
+                  Kuota penuh (30/30). Pendaftar lain ditolak otomatis.
+                </p>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] leading-[1.2] text-[var(--slate)]">
+                  Setujui dinonaktifkan
+                </span>
+                <button
+                  type="button"
+                  disabled
+                  class="flex h-[30px] cursor-not-allowed items-center justify-center rounded-[8px] bg-[var(--sand)] px-[10px] text-[12px] font-medium leading-[1.2] text-[var(--slate)]"
+                >
+                  Setujui
+                </button>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Preview Toast -->
+  <div
+    id="preview-toast"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-6 right-6 z-30 translate-y-2 rounded-[12px] border border-[var(--line)] bg-[var(--white)] px-4 py-3 text-[12.5px] font-medium text-[var(--navy)] opacity-0 shadow-[0_12px_28px_rgba(7,26,49,0.12)] transition-all duration-200"
+  ></div>
+
+  <script>
+    const applicants = [
+      {
+        name: "Aditya Pratama",
+        dusun: "Dusun Krajan",
+        time: "07:42",
+        date: "12 Mar",
+        eligibility: "Layak",
+        badgeClass: "bg-[var(--success-soft)] text-[var(--success)]",
+        nik: "3302xxxxxxxx0012",
+      },
+      {
+        name: "Nur Aisyah",
+        dusun: "Dusun Tegalrejo",
+        time: "08:05",
+        date: "12 Mar",
+        eligibility: "Layak",
+        badgeClass: "bg-[var(--success-soft)] text-[var(--success)]",
+        nik: "3302xxxxxxxx0087",
+      },
+      {
+        name: "Rizky Maulana",
+        dusun: "Dusun Wonosari",
+        time: "08:19",
+        date: "12 Mar",
+        eligibility: "Perlu dicek",
+        badgeClass: "bg-[var(--warning-soft)] text-[var(--warning)]",
+        nik: "3302xxxxxxxx0143",
+      },
+      {
+        name: "Dewi Lestari",
+        dusun: "Dusun Krajan",
+        time: "08:47",
+        date: "12 Mar",
+        eligibility: "Layak",
+        badgeClass: "bg-[var(--success-soft)] text-[var(--success)]",
+        nik: "3302xxxxxxxx0210",
+      },
+      {
+        name: "Fajar Nugroho",
+        dusun: "Dusun Bandungan",
+        time: "09:02",
+        date: "12 Mar",
+        eligibility: "Layak",
+        badgeClass: "bg-[var(--success-soft)] text-[var(--success)]",
+        nik: "3302xxxxxxxx0298",
+      },
+      {
+        name: "Yoga Prasetyo",
+        dusun: "Dusun Tegalrejo",
+        time: "09:15",
+        date: "12 Mar",
+        eligibility: "Tidak layak",
+        badgeClass: "bg-[var(--error-soft)] text-[var(--error)]",
+        nik: "3302xxxxxxxx0311",
+      },
+    ];
+
+    let approved = 22;
+    let waiting = 14;
+    let sortOldestFirst = true;
+    const queueRowsEl = document.getElementById("queue-rows");
+    const activityListEl = document.getElementById("activity-list");
+    const toastEl = document.getElementById("preview-toast");
+    let toastTimer;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("opacity-0", "translate-y-2");
+      toastEl.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add("opacity-0", "translate-y-2");
+        toastEl.classList.remove("opacity-100", "translate-y-0");
+      }, 2400);
+    }
+
+    function updateQuotaUI() {
+      const remaining = Math.max(0, 30 - approved);
+      const pct = Math.min(100, (approved / 30) * 100);
+      document.getElementById("approved-count").textContent = approved;
+      document.getElementById("quota-progress").style.width = `${pct.toFixed(1)}%`;
+      document.getElementById("remaining-chip").textContent = `Sisa ${remaining} kuota`;
+      document.getElementById("waiting-chip").textContent = `${waiting} menunggu`;
+    }
+
+    function prependActivity(type, text) {
+      const iconName = type === "approve" ? "check" : "x";
+      const badgeStyle =
+        type === "approve"
+          ? "bg-[var(--success-soft)] text-[var(--success)]"
+          : "bg-[var(--error-soft)] text-[var(--error)]";
+
+      const item = document.createElement("div");
+      item.className = "flex items-start gap-[10px] border-b border-[var(--line)] px-[18px] py-3";
+      item.innerHTML = `
+        <span class="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full ${badgeStyle}">
+          <i data-lucide="${iconName}" class="h-[13px] w-[13px]"></i>
+        </span>
+        <div class="flex flex-col gap-[2px]">
+          <span class="text-[12px] font-medium leading-[1.35] text-[var(--navy)]">${text}</span>
+          <span class="text-[10.5px] leading-[1.2] text-[var(--slate)]">Baru saja</span>
+        </div>
+      `;
+      activityListEl.prepend(item);
+      if (activityListEl.children.length > 6) {
+        activityListEl.lastElementChild.remove();
+      }
+      lucide.createIcons();
+    }
+
+    function renderRows() {
+      const q = document.getElementById("search-applicant").value.trim().toLowerCase();
+      const filtered = applicants.filter(
+        (a) =>
+          a.name.toLowerCase().includes(q) ||
+          a.dusun.toLowerCase().includes(q) ||
+          a.nik.toLowerCase().includes(q)
+      );
+      const list = sortOldestFirst ? filtered : [...filtered].reverse();
+      const quotaFull = approved >= 30;
+
+      queueRowsEl.innerHTML = list
+        .map(
+          (a) => `
+          <div class="flex items-center gap-3 border-b border-[var(--line)] px-5 py-[11px] transition-colors hover:bg-[var(--cream)]/60">
+            <div class="flex min-w-0 flex-1 flex-col gap-[2px]">
+              <span class="truncate text-[13px] font-medium leading-[1.25] text-[var(--navy)]">${a.name}</span>
+              <span class="truncate text-[11.5px] leading-[1.2] text-[var(--slate)]">${a.dusun}</span>
+            </div>
+            <div class="flex w-[104px] flex-col gap-[1px]">
+              <span class="text-[12.5px] font-medium leading-[1.3] text-[var(--navy)]">${a.time}</span>
+              <span class="text-[10.5px] leading-[1.2] text-[var(--slate)]">${a.date}</span>
+            </div>
+            <div class="w-[96px]">
+              <span class="inline-block rounded-full px-[9px] py-1 text-[11px] font-medium leading-[1.2] ${a.badgeClass}">
+                ${a.eligibility}
+              </span>
+            </div>
+            <div class="w-[122px]">
+              <span class="text-[12px] font-medium leading-[1.3] tracking-[0.2px] text-[var(--ink)]">${a.nik}</span>
+            </div>
+            <div class="flex w-[214px] items-center justify-end gap-[6px]">
+              <button
+                type="button"
+                data-action="detail"
+                data-name="${a.name}"
+                class="flex h-[30px] w-[64px] cursor-pointer items-center justify-center rounded-[8px] border border-[var(--line)] px-2 text-[12px] font-medium leading-[1.2] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]"
+              >
+                Detail
+              </button>
+              <button
+                type="button"
+                data-action="approve"
+                data-name="${a.name}"
+                ${quotaFull ? "disabled" : ""}
+                class="flex h-[30px] items-center justify-center rounded-[8px] px-[10px] text-[12px] font-medium leading-[1.2] transition-opacity ${
+                  quotaFull
+                    ? "cursor-not-allowed bg-[var(--sand)] text-[var(--slate)]"
+                    : "cursor-pointer bg-[var(--navy)] text-[var(--cream)] hover:opacity-90"
+                }"
+              >
+                Setujui
+              </button>
+              <button
+                type="button"
+                data-action="reject"
+                data-name="${a.name}"
+                class="flex h-[30px] cursor-pointer items-center justify-center rounded-[8px] bg-[var(--error-soft)] px-[10px] text-[12px] font-medium leading-[1.2] text-[var(--error)] transition-opacity hover:opacity-85"
+              >
+                Tolak
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      document.getElementById("queue-count-text").textContent =
+        `Menampilkan ${list.length} dari ${waiting} pendaftar`;
+    }
+
+    queueRowsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const name = btn.dataset.name;
+      if (action === "detail") {
+        showToast(`Preview detail pendaftar: ${name}`);
+      } else if (action === "approve") {
+        if (approved < 30) {
+          approved += 1;
+          waiting = Math.max(0, waiting - 1);
+          updateQuotaUI();
+          prependActivity("approve", `${name} disetujui`);
+          renderRows();
+          showToast(`${name} disetujui (preview UI)`);
+        }
+      } else if (action === "reject") {
+        waiting = Math.max(0, waiting - 1);
+        updateQuotaUI();
+        prependActivity("reject", `${name} ditolak`);
+        showToast(`${name} ditolak (preview UI)`);
+      }
+    });
+
+    document.getElementById("search-applicant").addEventListener("input", renderRows);
+    document.getElementById("sort-toggle").addEventListener("click", () => {
+      sortOldestFirst = !sortOldestFirst;
+      document.getElementById("sort-label").textContent = sortOldestFirst
+        ? "Terlama dulu"
+        : "Terbaru dulu";
+      renderRows();
+    });
+
+    document.querySelectorAll("[data-preview]").forEach((el) => {
+      el.addEventListener("click", () => showToast(el.dataset.preview));
+    });
+
+    renderRows();
+    lucide.createIcons();
+  </script>
+</body>
+</html>

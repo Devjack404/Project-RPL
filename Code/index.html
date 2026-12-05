@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DayaMuda · Masuk</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&family=Roboto+Flex:opsz,wght@8..144,400..600&family=Roboto:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    :root {
+      --m3-surface: #FEF7FF;
+      --m3-white: #FFFFFF;
+      --m3-primary: #6750A4;
+      --m3-primary-dark: #4F378B;
+      --m3-on-primary-container: #21005D;
+      --m3-primary-container: #EADDFF;
+      --m3-primary-tint: #D0BCFF;
+      --m3-secondary-container: #E8DEF8;
+      --m3-on-secondary-container: #1D192B;
+      --m3-tertiary-container: #FFD8E4;
+      --m3-surface-container-highest: #E6E0E9;
+      --m3-on-surface: #1D1B20;
+      --m3-on-surface-variant: #49454F;
+      --m3-outline: #79747E;
+      --m3-outline-variant: #CAC4D0;
+    }
+
+    @layer base {
+      html,
+      body {
+        height: 100%;
+      }
+
+      .font-display-flex {
+        font-family: "Roboto Flex", "Roboto", ui-sans-serif, system-ui, sans-serif;
+      }
+
+      .font-roboto {
+        font-family: "Roboto", ui-sans-serif, system-ui, sans-serif;
+      }
+
+      .material-symbols-rounded {
+        font-family: "Material Symbols Rounded";
+        font-weight: normal;
+        font-style: normal;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 20;
+        user-select: none;
+      }
+    }
+  </style>
+</head>
+<body class="font-roboto min-h-full w-full bg-[var(--m3-surface)] text-[var(--m3-on-surface)] antialiased selection:bg-[var(--m3-primary-container)] selection:text-[var(--m3-on-primary-container)]">
+  <div class="flex min-h-screen w-full flex-col lg:flex-row">
+    <!-- Left Brand Panel (600px on 1440px desktop) -->
+    <aside class="relative flex min-h-[260px] w-full shrink-0 flex-col justify-between overflow-hidden bg-[var(--m3-primary-container)] px-8 py-8 sm:px-16 sm:py-16 lg:min-h-screen lg:w-[42%] xl:w-[600px]">
+      <!-- Expressive Decorative Shapes -->
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+        <!-- Concentric Spring Rings -->
+        <div class="absolute -left-[220px] top-[250px] h-[640px] w-[640px] rounded-full bg-[var(--m3-primary-tint)] opacity-50"></div>
+        <div class="absolute -left-[80px] top-[450px] h-[380px] w-[380px] rounded-full bg-[var(--m3-primary-tint)] opacity-80"></div>
+        <div class="absolute left-[35px] top-[610px] h-[150px] w-[150px] rounded-full bg-[var(--m3-primary)]"></div>
+
+        <!-- Top-right Squircle -->
+        <div class="absolute -top-[80px] left-[390px] h-[280px] w-[280px] rounded-[96px] bg-[var(--m3-tertiary-container)]"></div>
+
+        <!-- Backlight & Tilted Dark Pill -->
+        <div class="absolute left-[470px] top-[318px] h-[96px] w-[180px] rounded-[48px] bg-[var(--m3-secondary-container)]"></div>
+        <div class="absolute left-[420px] top-[300px] h-[88px] w-[180px] origin-top-left rotate-[24deg] rounded-[44px] bg-[var(--m3-primary-dark)]"></div>
+      </div>
+
+      <!-- Wordmark -->
+      <div class="relative z-10">
+        <a
+          href="./index.html"
+          class="font-display-flex inline-block text-[36px] font-semibold leading-[1.2] tracking-[-0.8px] text-[var(--m3-on-primary-container)]"
+        >
+          DayaMuda
+        </a>
+      </div>
+
+      <!-- Foot Note -->
+      <p class="relative z-10 max-w-[420px] text-[12px] font-normal leading-[1.3333] text-[var(--m3-on-primary-container)] opacity-80">
+        DayaMuda v1.0 · Pelatihan keterampilan pemuda desa · Jawa Tengah
+      </p>
+    </aside>
+
+    <!-- Right Form Area (840px on 1440px desktop) -->
+    <main class="flex flex-1 items-center justify-center bg-[var(--m3-surface)] px-4 py-12 sm:px-8">
+      <!-- Login Card (440px, M3 Container) -->
+      <section class="flex w-full max-w-[440px] flex-col gap-6 rounded-[28px] bg-[var(--m3-white)] p-7 shadow-[0_1px_2px_rgba(29,27,32,0.10)] sm:p-8">
+        <!-- Head -->
+        <header class="flex w-full flex-col gap-2">
+          <h1
+            id="card-title"
+            class="font-display-flex text-[28px] font-medium leading-[1.2857] tracking-[-0.2px] text-[var(--m3-on-surface)]"
+          >
+            Masuk ke DayaMuda
+          </h1>
+          <p
+            id="card-subtitle"
+            class="text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface-variant)]"
+          >
+            Pencatatan pendaftaran, kehadiran, dan penilaian peserta Desa.
+          </p>
+        </header>
+
+        <!-- M3 Segmented Button (Account Type) -->
+        <div
+          role="tablist"
+          aria-label="Pilihan peran masuk"
+          class="flex h-10 w-full overflow-hidden rounded-[20px] border border-[var(--m3-outline)]"
+        >
+          <button
+            id="tab-staff"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="flex h-full flex-1 cursor-pointer items-center justify-center gap-2 bg-[var(--m3-secondary-container)] text-[14px] font-medium leading-[1.4286] text-[var(--m3-on-secondary-container)] transition-colors"
+          >
+            <span id="tab-staff-check" class="material-symbols-rounded text-[18px]">check</span>
+            <span>Staf</span>
+          </button>
+
+          <div aria-hidden="true" class="h-full w-[1px] shrink-0 bg-[var(--m3-outline)]"></div>
+
+          <button
+            id="tab-participant"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="flex h-full flex-1 cursor-pointer items-center justify-center gap-2 bg-transparent text-[14px] font-medium leading-[1.4286] text-[var(--m3-on-surface)] transition-colors hover:bg-[var(--m3-secondary-container)]/40"
+          >
+            <span id="tab-participant-check" class="material-symbols-rounded hidden text-[18px]">check</span>
+            <span>Peserta</span>
+          </button>
+        </div>
+
+        <!-- Staff Form (Node pwA9l) -->
+        <form id="staff-form" class="flex w-full flex-col gap-4" novalidate>
+          <!-- Username Pill Field -->
+          <label
+            for="staff-username"
+            class="flex h-[56px] w-full cursor-text items-center gap-2 rounded-full border border-[var(--m3-on-surface-variant)] bg-[var(--m3-surface-container-highest)] px-5 transition-colors focus-within:border-2 focus-within:border-[var(--m3-primary)]"
+          >
+            <div class="flex min-w-0 flex-1 flex-col">
+              <span class="text-[12px] font-normal leading-[1.3333] text-[var(--m3-on-surface-variant)]">
+                Nama pengguna
+              </span>
+              <input
+                id="staff-username"
+                name="username"
+                type="text"
+                value="rani.selector"
+                placeholder="nama.pengguna"
+                autocomplete="username"
+                class="w-full bg-transparent text-[16px] font-normal leading-[1.5] text-[var(--m3-on-surface)] placeholder:text-[var(--m3-on-surface-variant)]/60 focus:outline-none"
+              />
+            </div>
+          </label>
+
+          <!-- Password Pill Field -->
+          <div
+            class="flex h-[56px] w-full items-center gap-2 rounded-full border border-[var(--m3-on-surface-variant)] bg-[var(--m3-surface-container-highest)] px-5 transition-colors focus-within:border-2 focus-within:border-[var(--m3-primary)]"
+          >
+            <label for="staff-password" class="flex min-w-0 flex-1 cursor-text flex-col">
+              <span class="text-[12px] font-normal leading-[1.3333] text-[var(--m3-on-surface-variant)]">
+                Kata sandi
+              </span>
+              <input
+                id="staff-password"
+                name="password"
+                type="password"
+                value="rahasia123"
+                placeholder="••••••••••"
+                autocomplete="current-password"
+                class="w-full bg-transparent text-[16px] font-normal leading-[1.5] text-[var(--m3-on-surface)] placeholder:text-[var(--m3-on-surface-variant)]/60 focus:outline-none"
+              />
+            </label>
+            <button
+              id="toggle-password-visibility"
+              type="button"
+              aria-label="Tampilkan atau sembunyikan kata sandi"
+              class="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-on-surface)]/10"
+            >
+              <span id="password-eye-icon" class="material-symbols-rounded text-[20px]">visibility</span>
+            </button>
+          </div>
+
+          <!-- Options -->
+          <div class="mt-2 flex w-full items-center justify-between">
+            <label class="flex cursor-pointer select-none items-center gap-[10px]">
+              <input
+                id="remember-device"
+                type="checkbox"
+                checked
+                class="peer sr-only"
+              />
+              <span
+                class="flex h-[18px] w-[18px] items-center justify-center rounded-[2px] border-2 border-[var(--m3-on-surface-variant)] bg-transparent text-transparent transition-colors peer-checked:border-[var(--m3-primary)] peer-checked:bg-[var(--m3-primary)] peer-checked:text-[var(--m3-white)]"
+              >
+                <span class="material-symbols-rounded text-[14px]">check</span>
+              </span>
+              <span class="text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface)]">
+                Ingat perangkat ini
+              </span>
+            </label>
+
+            <button
+              id="forgot-password-btn"
+              type="button"
+              class="cursor-pointer text-[14px] font-medium leading-[1.4286] text-[var(--m3-primary)] hover:underline"
+            >
+              Lupa kata sandi?
+            </button>
+          </div>
+
+          <!-- Sign In Button -->
+          <button
+            type="submit"
+            class="mt-2 flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[20px] bg-[var(--m3-primary)] text-[14px] font-medium leading-[1.4286] text-[var(--m3-white)] transition-opacity hover:opacity-95 active:scale-[0.99]"
+          >
+            <span>Masuk</span>
+            <span class="material-symbols-rounded text-[18px]">arrow_forward</span>
+          </button>
+        </form>
+
+        <!-- Participant Form (Node VFy4u) -->
+        <form id="participant-form" class="hidden w-full flex-col gap-4" novalidate>
+          <!-- Participant Code Pill Field -->
+          <label
+            for="participant-code"
+            class="flex h-[56px] w-full cursor-text items-center gap-2 rounded-full border border-[var(--m3-on-surface-variant)] bg-[var(--m3-surface-container-highest)] px-5 transition-colors focus-within:border-2 focus-within:border-[var(--m3-primary)]"
+          >
+            <div class="flex min-w-0 flex-1 flex-col">
+              <span class="text-[12px] font-normal leading-[1.3333] text-[var(--m3-on-surface-variant)]">
+                Kode peserta
+              </span>
+              <input
+                id="participant-code"
+                name="participantCode"
+                type="text"
+                value="DM-2024-0187"
+                placeholder="DM-2024-0000"
+                class="w-full bg-transparent text-[16px] font-normal leading-[1.5] text-[var(--m3-on-surface)] placeholder:text-[var(--m3-on-surface-variant)]/60 focus:outline-none"
+              />
+            </div>
+          </label>
+
+          <!-- PIN 6 Digit -->
+          <div class="flex w-full flex-col gap-[6px]">
+            <label class="text-[12px] font-normal leading-[1.3333] text-[var(--m3-on-surface-variant)]">
+              PIN 6 digit
+            </label>
+            <div class="grid h-[56px] w-full grid-cols-6 gap-2">
+              <input
+                type="text"
+                inputmode="numeric"
+                maxlength="1"
+                value="3"
+                aria-label="Digit PIN 1"
+                class="pin-input h-full w-full rounded-[8px] bg-[var(--m3-surface-container-highest)] text-center text-[18px] font-medium text-[var(--m3-on-surface)] focus:border-2 focus:border-[var(--m3-primary)] focus:outline-none"
+              />
+              <input
+                type="text"
+                inputmode="numeric"
+                maxlength="1"
+                value="1"
+                aria-label="Digit PIN 2"
+                class="pin-input h-full w-full rounded-[8px] bg-[var(--m3-surface-container-highest)] text-center text-[18px] font-medium text-[var(--m3-on-surface)] focus:border-2 focus:border-[var(--m3-primary)] focus:outline-none"
+              />
+              <input
+                type="text"
+                inputmode="numeric"
+                maxlength="1"
+                value="8"
+                aria-label="Digit PIN 3"
+                class="pin-input h-full w-full rounded-[8px] bg-[var(--m3-surface-container-highest)] text-center text-[18px] font-medium text-[var(--m3-on-surface)] focus:border-2 focus:border-[var(--m3-primary)] focus:outline-none"
+              />
+              <input
+                type="text"
+                inputmode="numeric"
+                maxlength="1"
+                value=""
+                aria-label="Digit PIN 4"
+                class="pin-input h-full w-full rounded-[8px] border-2 border-[var(--m3-primary)] bg-[var(--m3-surface-container-highest)] text-center text-[18px] font-medium text-[var(--m3-on-surface)] focus:outline-none"
+              />
+              <input
+                type="text"
+                inputmode="numeric"
+                maxlength="1"
+                value=""
+                aria-label="Digit PIN 5"
+                class="pin-input h-full w-full rounded-[8px] bg-[var(--m3-surface-container-highest)] text-center text-[18px] font-medium text-[var(--m3-on-surface)] focus:border-2 focus:border-[var(--m3-primary)] focus:outline-none"
+              />
+              <input
+                type="text"
+                inputmode="numeric"
+                maxlength="1"
+                value=""
+                aria-label="Digit PIN 6"
+                class="pin-input h-full w-full rounded-[8px] bg-[var(--m3-surface-container-highest)] text-center text-[18px] font-medium text-[var(--m3-on-surface)] focus:border-2 focus:border-[var(--m3-primary)] focus:outline-none"
+              />
+            </div>
+            <p class="text-[12px] font-normal leading-[1.3333] text-[var(--m3-on-surface-variant)]">
+              Masukkan 6 digit dari surat pendaftaran Anda.
+            </p>
+          </div>
+
+          <!-- Sign In Button -->
+          <button
+            type="submit"
+            class="mt-2 flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[20px] bg-[var(--m3-primary)] text-[14px] font-medium leading-[1.4286] text-[var(--m3-white)] transition-opacity hover:opacity-95 active:scale-[0.99]"
+          >
+            <span>Buka portal peserta</span>
+            <span class="material-symbols-rounded text-[18px]">arrow_forward</span>
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div aria-hidden="true" class="h-[1px] w-full bg-[var(--m3-outline-variant)]"></div>
+
+        <!-- Card Foot -->
+        <footer class="flex w-full flex-col gap-[6px]">
+          <p id="card-foot-hint" class="text-[12px] font-normal leading-[1.3333] text-[var(--m3-on-surface-variant)]">
+            Akun selektor, instruktur, dan komite masuk di sini.
+          </p>
+          <p class="text-[12px] font-medium leading-[1.3333] text-[var(--m3-primary)]">
+            Butuh akses? Kunjungi kantor desa.
+          </p>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- Preview Toast (UI-only feedback) -->
+  <div
+    id="preview-toast"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-6 right-6 z-20 translate-y-2 rounded-[16px] border border-[var(--m3-outline-variant)] bg-[var(--m3-white)] px-4 py-3 text-[12.5px] font-medium text-[var(--m3-on-surface)] opacity-0 shadow-[0_6px_20px_rgba(29,27,32,0.12)] transition-all duration-200"
+  ></div>
+
+  <script>
+    const tabStaff = document.getElementById("tab-staff");
+    const tabParticipant = document.getElementById("tab-participant");
+    const tabStaffCheck = document.getElementById("tab-staff-check");
+    const tabParticipantCheck = document.getElementById("tab-participant-check");
+    const staffForm = document.getElementById("staff-form");
+    const participantForm = document.getElementById("participant-form");
+    const cardTitle = document.getElementById("card-title");
+    const cardSubtitle = document.getElementById("card-subtitle");
+    const cardFootHint = document.getElementById("card-foot-hint");
+    const toastEl = document.getElementById("preview-toast");
+
+    const activeSegmentClasses = [
+      "bg-[var(--m3-secondary-container)]",
+      "text-[var(--m3-on-secondary-container)]",
+    ];
+    const inactiveSegmentClasses = [
+      "bg-transparent",
+      "text-[var(--m3-on-surface)]",
+      "hover:bg-[var(--m3-secondary-container)]/40",
+    ];
+
+    let toastTimer;
+    function showPreviewToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove("opacity-0", "translate-y-2");
+      toastEl.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add("opacity-0", "translate-y-2");
+        toastEl.classList.remove("opacity-100", "translate-y-0");
+      }, 2600);
+    }
+
+    function switchTab(mode) {
+      const isStaff = mode === "staff";
+      tabStaff.setAttribute("aria-selected", String(isStaff));
+      tabParticipant.setAttribute("aria-selected", String(!isStaff));
+
+      if (isStaff) {
+        tabStaff.classList.add(...activeSegmentClasses);
+        tabStaff.classList.remove(...inactiveSegmentClasses);
+        tabParticipant.classList.remove(...activeSegmentClasses);
+        tabParticipant.classList.add(...inactiveSegmentClasses);
+        tabStaffCheck.classList.remove("hidden");
+        tabParticipantCheck.classList.add("hidden");
+
+        staffForm.classList.remove("hidden");
+        staffForm.classList.add("flex");
+        participantForm.classList.add("hidden");
+        participantForm.classList.remove("flex");
+
+        cardTitle.textContent = "Masuk ke DayaMuda";
+        cardSubtitle.textContent =
+          "Pencatatan pendaftaran, kehadiran, dan penilaian peserta Desa.";
+        cardFootHint.textContent =
+          "Akun selektor, instruktur, dan komite masuk di sini.";
+      } else {
+        tabParticipant.classList.add(...activeSegmentClasses);
+        tabParticipant.classList.remove(...inactiveSegmentClasses);
+        tabStaff.classList.remove(...activeSegmentClasses);
+        tabStaff.classList.add(...inactiveSegmentClasses);
+        tabParticipantCheck.classList.remove("hidden");
+        tabStaffCheck.classList.add("hidden");
+
+        participantForm.classList.remove("hidden");
+        participantForm.classList.add("flex");
+        staffForm.classList.add("hidden");
+        staffForm.classList.remove("flex");
+
+        cardTitle.textContent = "Masuk peserta";
+        cardSubtitle.textContent =
+          "Gunakan kode dan PIN yang Anda terima saat pendaftaran.";
+        cardFootHint.textContent =
+          "Peserta masuk dengan kode yang diterbitkan selektor.";
+      }
+    }
+
+    tabStaff.addEventListener("click", () => switchTab("staff"));
+    tabParticipant.addEventListener("click", () => switchTab("participant"));
+
+    const usernameInput = document.getElementById("staff-username");
+    const passwordInput = document.getElementById("staff-password");
+    const togglePasswordBtn = document.getElementById("toggle-password-visibility");
+    const passwordEyeIcon = document.getElementById("password-eye-icon");
+    let passwordVisible = false;
+
+    togglePasswordBtn.addEventListener("click", () => {
+      passwordVisible = !passwordVisible;
+      passwordInput.type = passwordVisible ? "text" : "password";
+      passwordEyeIcon.textContent = passwordVisible ? "visibility_off" : "visibility";
+    });
+
+    document.getElementById("forgot-password-btn").addEventListener("click", () => {
+      showPreviewToast("Preview UI: Hubungi admin desa untuk reset kata sandi.");
+    });
+
+    staffForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const user = usernameInput.value.trim() || "(kosong)";
+      showPreviewToast(`Preview UI: Masuk sebagai staf "${user}" (tanpa backend).`);
+    });
+
+    participantForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const code = document.getElementById("participant-code").value.trim() || "(kosong)";
+      showPreviewToast(`Preview UI: Buka portal peserta "${code}" (tanpa backend).`);
+    });
+
+    const pinInputs = Array.from(document.querySelectorAll(".pin-input"));
+    pinInputs.forEach((input, idx) => {
+      input.addEventListener("input", (e) => {
+        const digit = e.target.value.replace(/\D/g, "").slice(-1);
+        e.target.value = digit;
+        if (digit && idx < pinInputs.length - 1) {
+          pinInputs[idx + 1].focus();
+        }
+      });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !e.target.value && idx > 0) {
+          pinInputs[idx - 1].focus();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

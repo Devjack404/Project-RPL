@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DayaMuda · Penilaian &amp; Surat Hasil</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500&family=Plus+Jakarta+Sans:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style type="text/tailwindcss">
+    :root {
+      --navy: #071A31;
+      --cream: #FCFBF8;
+      --sand: #F5F3EE;
+      --white: #FFFFFF;
+      --slate: #5F6D77;
+      --ink: #3D464E;
+      --line: rgba(7, 26, 49, 0.08);
+      --lime-soft: #F2F8DE;
+      --lime: #DBEE9F;
+      --sky-soft: #C3DFFE;
+      --violet: #D4C2FF;
+      --blue: #1D4ED8;
+      --success: #1E7A57;
+      --success-soft: #E3F4EC;
+    }
+
+    @layer base {
+      html,
+      body {
+        height: 100%;
+      }
+
+      .font-display {
+        font-family: "Wulkan Text", "Newsreader", Georgia, serif;
+      }
+
+      .font-heading {
+        font-family: "Calendly Sans", "Plus Jakarta Sans", "Geist", ui-sans-serif, system-ui, sans-serif;
+      }
+
+      .font-body {
+        font-family: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      }
+    }
+  </style>
+</head>
+<body class="font-body h-full bg-[var(--cream)] text-[var(--navy)] antialiased">
+  <div class="flex min-h-screen w-full bg-[var(--cream)]">
+    <!-- Sidebar (248px) -->
+    <aside class="hidden w-[248px] shrink-0 flex-col justify-between border-r border-[var(--line)] bg-[var(--cream)] lg:flex">
+      <div class="flex flex-col">
+        <!-- Logo -->
+        <a href="./index.html" class="mt-4 block h-[51px] w-[175px]">
+          <img
+            src="./assets/dayamuda-logo.png"
+            alt="DayaMuda"
+            class="h-full w-full object-cover"
+          />
+        </a>
+
+        <!-- Program Selector -->
+        <button
+          type="button"
+          data-preview="Pemilihan angkatan/program (mode UI)"
+          class="mx-4 mt-[9px] flex cursor-pointer items-center justify-between gap-2 rounded-[12px] bg-[var(--sand)] p-3 text-left transition-colors hover:bg-[#ECE8DF]"
+        >
+          <div class="flex flex-col gap-[2px]">
+            <span class="text-[9.5px] font-medium leading-[1.2] tracking-[1.2px] text-[var(--slate)]">
+              PROGRAM AKTIF
+            </span>
+            <span class="text-[12px] font-medium leading-[1.3] text-[var(--navy)]">
+              Digital Marketing · B3
+            </span>
+          </div>
+          <i data-lucide="chevron-down" class="h-[14px] w-[14px] text-[var(--slate)]"></i>
+        </button>
+
+        <!-- Nav KELOLA -->
+        <nav aria-label="Menu kelola" class="mx-4 mt-[13px] flex flex-col gap-[2px]">
+          <div class="px-[10px] pb-[6px] pt-2">
+            <span class="text-[9.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
+              KELOLA
+            </span>
+          </div>
+
+          <button
+            type="button"
+            data-preview="Halaman Dasbor belum tersedia di preview"
+            class="flex w-full cursor-pointer items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-left text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
+          >
+            <i data-lucide="layout-dashboard" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
+            <span>Dasbor</span>
+          </button>
+
+          <a
+            href="./pendaftaran.html"
+            class="flex w-full items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
+          >
+            <i data-lucide="clipboard-check" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
+            <span>Pendaftaran</span>
+          </a>
+
+          <a
+            href="./kehadiran.html"
+            class="flex w-full items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
+          >
+            <i data-lucide="calendar-check" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
+            <span>Kehadiran</span>
+          </a>
+
+          <a
+            href="./penilaian.html"
+            aria-current="page"
+            class="flex w-full items-center gap-[10px] rounded-[10px] bg-[var(--lime-soft)] px-[10px] py-[9px] text-[13px] font-medium leading-[1.3] text-[var(--navy)]"
+          >
+            <i data-lucide="award" class="h-[17px] w-[17px] text-[var(--navy)]"></i>
+            <span class="flex-1">Penilaian</span>
+            <span class="h-[5px] w-[5px] rounded-full bg-[var(--blue)]"></span>
+          </a>
+
+          <a
+            href="#surat-hasil"
+            class="flex w-full items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
+          >
+            <i data-lucide="file-check" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
+            <span>Surat hasil</span>
+          </a>
+        </nav>
+
+        <!-- Nav ADMINISTRASI -->
+        <nav aria-label="Menu administrasi" class="mx-4 mt-[22px] flex flex-col gap-[2px]">
+          <div class="px-[10px] pb-[6px] pt-2">
+            <span class="text-[9.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
+              ADMINISTRASI
+            </span>
+          </div>
+
+          <button
+            type="button"
+            data-preview="Halaman Peserta belum tersedia di preview"
+            class="flex w-full cursor-pointer items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-left text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
+          >
+            <i data-lucide="users" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
+            <span>Peserta</span>
+          </button>
+
+          <button
+            type="button"
+            data-preview="Halaman Peran & akses belum tersedia di preview"
+            class="flex w-full cursor-pointer items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-left text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
+          >
+            <i data-lucide="shield" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
+            <span>Peran &amp; akses</span>
+          </button>
+
+          <button
+            type="button"
+            data-preview="Halaman Pengaturan belum tersedia di preview"
+            class="flex w-full cursor-pointer items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-left text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
+          >
+            <i data-lucide="settings" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
+            <span>Pengaturan</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- User Card -->
+      <div class="mx-4 mb-4 flex items-center gap-[10px] rounded-[12px] border border-[var(--line)] px-[10px] py-3">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--lime)] text-[11px] font-medium text-[var(--navy)]">
+          RN
+        </div>
+        <div class="flex min-w-0 flex-1 flex-col gap-[1px]">
+          <span class="truncate text-[12.5px] font-medium leading-[1.2] text-[var(--navy)]">Rani Nuraini</span>
+          <span class="truncate text-[11px] leading-[1.2] text-[var(--slate)]">Selektor</span>
+        </div>
+        <a
+          href="./index.html"
+          title="Keluar ke halaman masuk"
+          class="flex h-7 w-7 items-center justify-center rounded-[8px] text-[var(--slate)] transition-colors hover:bg-[var(--sand)] hover:text-[var(--navy)]"
+        >
+          <i data-lucide="log-out" class="h-[15px] w-[15px]"></i>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <!-- Topbar -->
+      <header class="flex min-h-[72px] flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] bg-[var(--cream)] px-7 py-3">
+        <div class="flex flex-col gap-[3px]">
+          <h1 class="font-heading text-[28px] font-medium leading-[1.1] tracking-[-0.6px] text-[var(--navy)]">
+            Penilaian &amp; surat hasil
+          </h1>
+          <p class="text-[12.5px] leading-[1.3] text-[var(--slate)]">
+            Digital Marketing · Angkatan 3 · Desa Sumbermulyo
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-[10px]">
+          <!-- Participant Selector -->
+          <div class="relative flex h-[38px] items-center gap-[10px] rounded-[10px] border border-[var(--line)] bg-[var(--white)] px-3">
+            <i data-lucide="user" class="h-[15px] w-[15px] text-[var(--slate)]"></i>
+            <select
+              id="participant-select"
+              aria-label="Pilih peserta"
+              class="cursor-pointer appearance-none bg-transparent pr-5 text-[12.5px] font-medium leading-[1.2] text-[var(--navy)] focus:outline-none"
+            >
+              <option value="bagas">Bagas Saputra</option>
+              <option value="aisyah">Nur Aisyah</option>
+              <option value="aditya">Aditya Pratama</option>
+            </select>
+            <i data-lucide="chevron-down" class="pointer-events-none absolute right-3 h-[13px] w-[13px] text-[var(--slate)]"></i>
+          </div>
+
+          <!-- User Chip -->
+          <button
+            type="button"
+            data-preview="Masuk sebagai Rani Nuraini (Selektor)"
+            class="flex h-[38px] cursor-pointer items-center gap-2 rounded-[10px] border border-[var(--line)] bg-[var(--white)] pl-[6px] pr-[10px] transition-colors hover:bg-[var(--sand)]/50"
+          >
+            <span class="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[var(--lime)] text-[10px] font-medium text-[var(--navy)]">
+              RN
+            </span>
+            <span class="text-[12.5px] font-medium leading-[1.2] text-[var(--navy)]">Rani N.</span>
+            <i data-lucide="chevron-down" class="h-[13px] w-[13px] text-[var(--slate)]"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Body -->
+      <main class="flex flex-1 flex-col gap-5 p-7 xl:flex-row">
+        <!-- Left Column -->
+        <div class="flex min-w-0 flex-1 flex-col gap-5">
+          <!-- Participant Summary -->
+          <section class="flex flex-col gap-4 rounded-[24px] border border-[var(--line)] bg-[var(--lime-soft)] p-[22px]">
+            <!-- Head -->
+            <div class="flex flex-wrap items-center gap-3">
+              <div
+                id="summary-avatar"
+                class="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-[var(--sky-soft)] text-[14px] font-medium text-[var(--navy)]"
+              >
+                BS
+              </div>
+              <div class="flex min-w-0 flex-1 flex-col gap-[2px]">
+                <h2 id="summary-name" class="font-heading text-[19px] font-medium leading-[1.2] tracking-[-0.3px] text-[var(--navy)]">
+                  Bagas Saputra
+                </h2>
+                <p id="summary-meta" class="text-[11.5px] leading-[1.3] text-[var(--slate)]">
+                  Dusun Wonosari · Peserta DM-2024-0187
+                </p>
+              </div>
+              <span
+                id="summary-status-pill"
+                class="rounded-full bg-[var(--success-soft)] px-[11px] py-[6px] text-[12px] font-medium leading-[1.2] text-[var(--success)]"
+              >
+                LULUS · Disetujui
+              </span>
+            </div>
+
+            <!-- Stats -->
+            <div class="flex flex-col gap-5 sm:flex-row">
+              <!-- Attendance -->
+              <div class="flex flex-1 flex-col gap-2">
+                <span class="text-[10.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
+                  SESI HADIR
+                </span>
+                <div class="flex items-end gap-[6px]">
+                  <span id="summary-attended" class="font-heading text-[32px] font-medium leading-[0.95] tracking-[-0.8px] text-[var(--navy)]">
+                    8
+                  </span>
+                  <span class="font-heading text-[16px] font-medium leading-[1.3] text-[var(--slate)]">
+                    / 10
+                  </span>
+                </div>
+                <div id="session-dots" class="grid w-full grid-cols-10 gap-[5px]"></div>
+                <span id="summary-attended-caption" class="text-[10.5px] leading-[1.3] text-[var(--slate)]">
+                  Sesi 1–8 dihadiri · bukti pendukung sudah diunggah
+                </span>
+              </div>
+
+              <!-- Score -->
+              <div class="flex w-full shrink-0 flex-col gap-2 sm:w-[196px]">
+                <span class="text-[10.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
+                  NILAI PRAKTIK
+                </span>
+                <span id="summary-score" class="font-heading text-[32px] font-medium leading-[0.95] tracking-[-0.8px] text-[var(--navy)]">
+                  82.50
+                </span>
+                <span class="text-[10.5px] leading-[1.3] text-[var(--slate)]">
+                  Ambang lulus ≥ 75.00
+                </span>
+              </div>
+            </div>
+
+            <!-- Criteria -->
+            <div class="flex flex-col gap-[9px] rounded-[12px] bg-[var(--cream)] p-[14px]">
+              <span class="text-[10.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
+                KRITERIA KEPUTUSAN
+              </span>
+
+              <div class="flex items-center justify-between gap-[10px]">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="circle-check" class="h-[15px] w-[15px] text-[var(--success)]"></i>
+                  <span class="text-[12px] font-medium leading-[1.3] text-[var(--navy)]">
+                    Minimal 8 sesi hadir
+                  </span>
+                </div>
+                <span id="criteria-attendance" class="text-[11.5px] font-medium leading-[1.3] text-[var(--success)]">
+                  8 / 10 · terpenuhi
+                </span>
+              </div>
+
+              <div class="flex items-center justify-between gap-[10px]">
+                <div class="flex items-center gap-2">
+                  <i id="criteria-score-icon" data-lucide="circle-check" class="h-[15px] w-[15px] text-[var(--success)]"></i>
+                  <span class="text-[12px] font-medium leading-[1.3] text-[var(--navy)]">
+                    Nilai praktik ≥ 75.00
+                  </span>
+                </div>
+                <span id="criteria-score" class="text-[11.5px] font-medium leading-[1.3] text-[var(--success)]">
+                  82.50 · terpenuhi
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Letter Preview Card -->
+          <section id="surat-hasil" class="flex flex-1 flex-col gap-[14px] rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-[22px]">
+            <div class="flex items-center justify-between">
+              <h2 class="font-heading text-[15px] font-medium leading-[1.2] text-[var(--navy)]">
+                Pratinjau surat hasil
+              </h2>
+              <span id="letter-ready-pill" class="rounded-full bg-[var(--success-soft)] px-[9px] py-1 text-[11px] font-medium leading-[1.2] text-[var(--success)]">
+                Siap diterbitkan
+              </span>
+            </div>
+
+            <!-- Certificate -->
+            <div class="flex flex-1 flex-col justify-between gap-3 rounded-[12px] border border-[#071a3133] bg-[var(--cream)] p-[22px]">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-[7px]">
+                  <span class="flex h-5 w-5 items-center justify-center rounded-[6px] bg-[var(--navy)] font-heading text-[11px] font-medium leading-none text-[var(--cream)]">
+                    D
+                  </span>
+                  <span class="text-[9.5px] font-medium leading-[1.2] tracking-[1.2px] text-[var(--slate)]">
+                    DAYAMUDA · DESA SUMBERMULYO
+                  </span>
+                </div>
+                <span id="cert-number" class="text-[9.5px] font-medium leading-[1.2] text-[var(--slate)]">
+                  No. DM-2024-03-0187
+                </span>
+              </div>
+
+              <div class="flex flex-col gap-[6px]">
+                <h3 class="font-display text-[27px] font-medium leading-[1.1] tracking-[-0.6px] text-[var(--navy)]">
+                  Sertifikat Hasil Pelatihan DayaMuda
+                </h3>
+                <span class="text-[10.5px] leading-[1.3] text-[var(--slate)]">
+                  Diberikan kepada
+                </span>
+                <span id="cert-name" class="font-heading text-[21px] font-medium leading-[1.2] tracking-[-0.3px] text-[var(--navy)]">
+                  Bagas Saputra
+                </span>
+                <p class="text-[11.5px] leading-[1.5] text-[var(--ink)]">
+                  atas penyelesaian Digital Marketing Angkatan 3 · 2024 · Desa Sumbermulyo, Jawa Tengah
+                </p>
+              </div>
+
+              <div class="grid grid-cols-3 gap-4 border-t border-[var(--line)] pt-[10px]">
+                <div class="flex flex-col gap-[2px]">
+                  <span class="text-[9px] font-medium leading-[1.2] tracking-[1.2px] text-[var(--slate)]">
+                    TOTAL JP
+                  </span>
+                  <span class="text-[13px] font-medium leading-[1.3] text-[var(--navy)]">
+                    24 JP
+                  </span>
+                </div>
+                <div class="flex flex-col gap-[2px]">
+                  <span class="text-[9px] font-medium leading-[1.2] tracking-[1.2px] text-[var(--slate)]">
+                    KEHADIRAN
+                  </span>
+                  <span id="cert-attendance" class="text-[13px] font-medium leading-[1.3] text-[var(--navy)]">
+                    8 / 10
+                  </span>
+                </div>
+                <div class="flex flex-col gap-[2px]">
+                  <span class="text-[9px] font-medium leading-[1.2] tracking-[1.2px] text-[var(--slate)]">
+                    HASIL
+                  </span>
+                  <span id="cert-result" class="text-[13px] font-medium leading-[1.3] text-[var(--navy)]">
+                    LULUS
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-[7px] rounded-[8px] bg-[#071a310a] px-[10px] py-2">
+                <i data-lucide="info" class="h-[13px] w-[13px] shrink-0 text-[var(--slate)]"></i>
+                <span class="text-[10.5px] leading-[1.45] text-[var(--slate)]">
+                  Dokumen internal, bukan sertifikat kompetensi BNSP/LSP.
+                </span>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-preview="Preview UI: Download PDF sertifikat hasil"
+                class="flex cursor-pointer items-center gap-[7px] rounded-[10px] bg-[var(--navy)] px-[14px] py-[10px] text-[12.5px] font-medium leading-[1.2] text-[var(--cream)] transition-opacity hover:opacity-90"
+              >
+                <i data-lucide="download" class="h-[14px] w-[14px]"></i>
+                <span>Download PDF</span>
+              </button>
+              <button
+                type="button"
+                data-preview="Preview UI: Surat hasil dikirim ke peserta"
+                class="flex cursor-pointer items-center gap-[7px] rounded-[10px] border border-[#071a3133] px-[14px] py-[10px] text-[12.5px] font-medium leading-[1.2] text-[var(--navy)] transition-colors hover:bg-[var(--sand)]/60"
+              >
+                <i data-lucide="send" class="h-[14px] w-[14px]"></i>
+                <span>Kirim ke peserta</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column -->
+        <aside class="flex w-full shrink-0 flex-col gap-4 xl:w-[380px]">
+          <!-- Instructor Mode -->
+          <section class="flex flex-col gap-[14px] rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-5">
+            <div class="flex items-center justify-between">
+              <span class="rounded-full bg-[var(--lime-soft)] px-[9px] py-1 text-[11px] font-medium leading-[1.2] text-[var(--navy)]">
+                MODE INSTRUKTUR
+              </span>
+              <span class="text-[11px] leading-[1.2] text-[var(--slate)]">
+                Sari Wulandari
+              </span>
+            </div>
+
+            <h2 class="font-heading text-[16px] font-medium leading-[1.2] text-[var(--navy)]">
+              Nilai praktik
+            </h2>
+
+            <div class="flex flex-col gap-[6px]">
+              <label for="score-input" class="text-[11.5px] font-medium leading-[1.2] text-[var(--navy)]">
+                Nilai (0–100)
+              </label>
+              <div class="flex h-[42px] items-center justify-between rounded-[10px] border-[1.5px] border-[var(--navy)] bg-[var(--cream)] px-3">
+                <input
+                  id="score-input"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="100"
+                  value="82.50"
+                  class="w-full bg-transparent text-[15px] font-medium leading-[1.3] text-[var(--navy)] focus:outline-none"
+                />
+                <i data-lucide="pencil" class="h-[14px] w-[14px] shrink-0 text-[var(--slate)]"></i>
+              </div>
+              <span id="score-saved-helper" class="text-[10.5px] leading-[1.3] text-[var(--slate)]">
+                Terakhir disimpan 12 Mar 2024 · 16:40
+              </span>
+            </div>
+
+            <button
+              id="save-score-btn"
+              type="button"
+              class="flex h-10 w-full cursor-pointer items-center justify-center gap-[7px] rounded-[10px] border border-[#071a3133] text-[12.5px] font-medium leading-[1.2] text-[var(--navy)] transition-colors hover:bg-[var(--sand)]/60"
+            >
+              <i data-lucide="save" class="h-[14px] w-[14px]"></i>
+              <span>Simpan nilai</span>
+            </button>
+          </section>
+
+          <!-- Committee Mode -->
+          <section class="flex flex-1 flex-col justify-between gap-[14px] rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-5">
+            <div class="flex flex-col gap-[14px]">
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-[var(--lime)] px-[9px] py-1 text-[11px] font-medium leading-[1.2] text-[var(--navy)]">
+                  MODE KOMITE INTI
+                </span>
+                <span id="quorum-head-text" class="text-[10.5px] leading-[1.2] text-[var(--slate)]">
+                  3 dari 5 hadir
+                </span>
+              </div>
+
+              <h2 class="font-heading text-[16px] font-medium leading-[1.2] text-[var(--navy)]">
+                Persetujuan akhir
+              </h2>
+
+              <div class="flex flex-col gap-[9px]">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="circle-check" class="h-[14px] w-[14px] shrink-0 text-[var(--success)]"></i>
+                  <span class="text-[12px] leading-[1.3] text-[var(--ink)]">10 sesi tercatat lengkap</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="circle-check" class="h-[14px] w-[14px] shrink-0 text-[var(--success)]"></i>
+                  <span class="text-[12px] leading-[1.3] text-[var(--ink)]">Nilai praktik sudah diisi</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="circle-check" class="h-[14px] w-[14px] shrink-0 text-[var(--success)]"></i>
+                  <span class="text-[12px] leading-[1.3] text-[var(--ink)]">Persetujuan instruktur diterima</span>
+                </div>
+              </div>
+
+              <button
+                id="approve-pass-btn"
+                type="button"
+                class="flex h-12 w-full cursor-pointer items-center justify-center gap-[7px] rounded-[16px] bg-[var(--navy)] text-[13.5px] font-medium leading-[1.2] text-[var(--cream)] transition-opacity hover:opacity-90"
+              >
+                <i data-lucide="badge-check" class="h-4 w-4"></i>
+                <span>Setujui LULUS</span>
+              </button>
+
+              <button
+                id="return-instructor-btn"
+                type="button"
+                class="flex h-10 w-full cursor-pointer items-center justify-center rounded-[10px] border border-[#071a3129] text-[12px] font-medium leading-[1.2] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/60"
+              >
+                Kembalikan ke instruktur
+              </button>
+
+              <div class="flex items-start gap-[7px] rounded-[10px] bg-[var(--lime-soft)] p-[11px]">
+                <i data-lucide="info" class="mt-[1px] h-[13px] w-[13px] shrink-0 text-[var(--navy)]"></i>
+                <p class="text-[10.5px] leading-[1.45] text-[var(--navy)]">
+                  Tombol setujui aktif hanya jika 10 sesi dan nilai praktik sudah lengkap.
+                </p>
+              </div>
+            </div>
+
+            <!-- Signatures -->
+            <div class="flex flex-col gap-2 border-t border-[var(--line)] pt-3">
+              <div class="flex items-center justify-between">
+                <div class="relative h-[26px] w-[104px]">
+                  <span class="absolute left-0 top-0 flex h-[26px] w-[26px] items-center justify-center rounded-full border-2 border-[var(--cream)] bg-[var(--lime)] text-[8.5px] font-medium text-[var(--navy)]">
+                    SW
+                  </span>
+                  <span class="absolute left-[18px] top-0 flex h-[26px] w-[26px] items-center justify-center rounded-full border-2 border-[var(--cream)] bg-[var(--violet)] text-[8.5px] font-medium text-[var(--navy)]">
+                    HN
+                  </span>
+                  <span class="absolute left-[36px] top-0 flex h-[26px] w-[26px] items-center justify-center rounded-full border-2 border-[var(--cream)] bg-[var(--sky-soft)] text-[8.5px] font-medium text-[var(--navy)]">
+                    AP
+                  </span>
+                  <span class="absolute left-[54px] top-0 h-[26px] w-[26px] rounded-full border border-[var(--line)] bg-[var(--sand)]"></span>
+                  <span class="absolute left-[72px] top-0 h-[26px] w-[26px] rounded-full border border-[var(--line)] bg-[var(--sand)]"></span>
+                </div>
+                <span id="quorum-foot-text" class="text-[10.5px] font-medium leading-[1.2] text-[var(--slate)]">
+                  3 dari 5 menyetujui
+                </span>
+              </div>
+              <span class="text-[10px] leading-[1.3] text-[var(--slate)]">
+                Keputusan dicatat 12 Mar 2024 · 17:05 WIB
+              </span>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <!-- Preview Toast -->
+  <div
+    id="preview-toast"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-6 right-6 z-30 translate-y-2 rounded-[12px] border border-[var(--line)] bg-[var(--white)] px-4 py-3 text-[12.5px] font-medium text-[var(--navy)] opacity-0 shadow-[0_12px_28px_rgba(7,26,49,0.12)] transition-all duration-200"
+  ></div>
+
+  <script>
+    const participantsData = {
+      bagas: {
+        initials: "BS",
+        name: "Bagas Saputra",
+        dusun: "Dusun Wonosari",
+        code: "DM-2024-0187",
+        certNo: "No. DM-2024-03-0187",
+        attended: 8,
+        score: 82.5,
+        status: "LULUS · Disetujui",
+      },
+      aisyah: {
+        initials: "NA",
+        name: "Nur Aisyah",
+        dusun: "Dusun Tegalrejo",
+        code: "DM-2024-0142",
+        certNo: "No. DM-2024-03-0142",
+        attended: 9,
+        score: 88.0,
+        status: "LULUS · Disetujui",
+      },
+      aditya: {
+        initials: "AP",
+        name: "Aditya Pratama",
+        dusun: "Dusun Krajan",
+        code: "DM-2024-0119",
+        certNo: "No. DM-2024-03-0119",
+        attended: 8,
+        score: 79.25,
+        status: "LULUS · Disetujui",
+      },
+    };
+
+    let currentKey = "bagas";
+    const toastEl = document.getElementById("preview-toast");
+    let toastTimer;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("opacity-0", "translate-y-2");
+      toastEl.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add("opacity-0", "translate-y-2");
+        toastEl.classList.remove("opacity-100", "translate-y-0");
+      }, 2400);
+    }
+
+    function renderParticipant() {
+      const p = participantsData[currentKey];
+      const formattedScore = p.score.toFixed(2);
+      const passedScore = p.score >= 75;
+      const passedAtt = p.attended >= 8;
+      const passedAll = passedScore && passedAtt;
+
+      document.getElementById("summary-avatar").textContent = p.initials;
+      document.getElementById("summary-name").textContent = p.name;
+      document.getElementById("summary-meta").textContent = `${p.dusun} · Peserta ${p.code}`;
+      document.getElementById("summary-status-pill").textContent = passedAll
+        ? p.status
+        : "TIDAK LULUS";
+      document.getElementById("summary-attended").textContent = p.attended;
+      document.getElementById("summary-attended-caption").textContent =
+        `Sesi 1–${p.attended} dihadiri · bukti pendukung sudah diunggah`;
+      document.getElementById("summary-score").textContent = formattedScore;
+      document.getElementById("criteria-attendance").textContent =
+        `${p.attended} / 10 · ${passedAtt ? "terpenuhi" : "belum terpenuhi"}`;
+      document.getElementById("criteria-score").textContent =
+        `${formattedScore} · ${passedScore ? "terpenuhi" : "di bawah ambang"}`;
+      document.getElementById("criteria-score").className =
+        `text-[11.5px] font-medium leading-[1.3] ${passedScore ? "text-[var(--success)]" : "text-[#B23A2E]"}`;
+
+      document.getElementById("cert-number").textContent = p.certNo;
+      document.getElementById("cert-name").textContent = p.name;
+      document.getElementById("cert-attendance").textContent = `${p.attended} / 10`;
+      document.getElementById("cert-result").textContent = passedAll ? "LULUS" : "TIDAK LULUS";
+      document.getElementById("score-input").value = formattedScore;
+
+      const dotsEl = document.getElementById("session-dots");
+      dotsEl.innerHTML = Array.from({ length: 10 }, (_, idx) => {
+        const filled = idx < p.attended;
+        return `<span class="h-2 rounded-[3px] ${filled ? "bg-[var(--navy)]" : "bg-[#071a3126]"}"></span>`;
+      }).join("");
+    }
+
+    document.getElementById("participant-select").addEventListener("change", (e) => {
+      currentKey = e.target.value;
+      renderParticipant();
+      showToast(`Menampilkan ${participantsData[currentKey].name}`);
+    });
+
+    document.getElementById("save-score-btn").addEventListener("click", () => {
+      const val = parseFloat(document.getElementById("score-input").value);
+      if (Number.isNaN(val) || val < 0 || val > 100) {
+        showToast("Masukkan nilai antara 0 sampai 100");
+        return;
+      }
+      participantsData[currentKey].score = val;
+      document.getElementById("score-saved-helper").textContent =
+        "Disimpan baru saja (preview UI)";
+      renderParticipant();
+      showToast(`Nilai praktik ${val.toFixed(2)} disimpan (preview UI)`);
+    });
+
+    document.getElementById("approve-pass-btn").addEventListener("click", () => {
+      participantsData[currentKey].status = "LULUS · Disetujui";
+      renderParticipant();
+      showToast(`Keputusan LULUS untuk ${participantsData[currentKey].name} disetujui (preview UI)`);
+    });
+
+    document.getElementById("return-instructor-btn").addEventListener("click", () => {
+      showToast("Preview UI: Dikembalikan ke instruktur untuk revisi");
+    });
+
+    document.querySelectorAll("[data-preview]").forEach((el) => {
+      el.addEventListener("click", () => showToast(el.dataset.preview));
+    });
+
+    renderParticipant();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
+
