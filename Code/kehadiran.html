@@ -8,34 +8,33 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&family=Roboto+Flex:opsz,wght@8..144,400..600&family=Roboto:wght@400;500&display=swap"
     rel="stylesheet"
   />
 
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <style type="text/tailwindcss">
     :root {
-      --navy: #071A31;
-      --cream: #FCFBF8;
-      --sand: #F5F3EE;
-      --white: #FFFFFF;
-      --slate: #5F6D77;
-      --ink: #3D464E;
-      --line: rgba(7, 26, 49, 0.08);
-      --lime-soft: #F2F8DE;
-      --lime: #DBEE9F;
-      --violet: #D4C2FF;
-      --sky: #6BB1FF;
-      --mint: #5DDFD7;
-      --grey-dot: #D8DCE0;
-      --blue: #1D4ED8;
-      --success: #1E7A57;
-      --success-soft: #E3F4EC;
-      --warning: #8A5A00;
-      --warning-soft: #FBF0DA;
-      --error: #B23A2E;
-      --error-soft: #FBE7E4;
+      --m3-surface: #FEF7FF;
+      --m3-surface-low: #F7F2FA;
+      --m3-surface-container: #F3EDF7;
+      --m3-surface-high: #ECE6F0;
+      --m3-white: #FFFFFF;
+      --m3-primary: #6750A4;
+      --m3-primary-container: #EADDFF;
+      --m3-on-primary-container: #21005D;
+      --m3-secondary-container: #E8DEF8;
+      --m3-on-secondary-container: #1D192B;
+      --m3-on-surface: #1D1B20;
+      --m3-on-surface-variant: #49454F;
+      --m3-outline: #79747E;
+      --m3-outline-variant: #CAC4D0;
+      --m3-success-container: #C9F0DA;
+      --m3-success: #14653F;
+      --m3-warning-container: #FFE7B8;
+      --m3-warning: #6B4E00;
+      --m3-error-container: #F9DEDC;
+      --m3-error: #B3261E;
     }
 
     @layer base {
@@ -44,164 +43,170 @@
         height: 100%;
       }
 
-      .font-heading {
-        font-family: "Calendly Sans", "Plus Jakarta Sans", "Geist", ui-sans-serif, system-ui, sans-serif;
+      .font-display-flex {
+        font-family: "Roboto Flex", "Roboto", ui-sans-serif, system-ui, sans-serif;
       }
 
-      .font-body {
-        font-family: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      .font-roboto {
+        font-family: "Roboto", ui-sans-serif, system-ui, sans-serif;
+      }
+
+      .material-symbols-rounded {
+        font-family: "Material Symbols Rounded";
+        font-weight: normal;
+        font-style: normal;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 20;
+        user-select: none;
       }
     }
   </style>
 </head>
-<body class="font-body h-full bg-[var(--cream)] text-[var(--navy)] antialiased">
-  <div class="flex min-h-screen w-full bg-[var(--cream)]">
-    <!-- Sidebar (248px) -->
-    <aside class="hidden w-[248px] shrink-0 flex-col justify-between border-r border-[var(--line)] bg-[var(--cream)] lg:flex">
-      <div class="flex flex-col">
-        <!-- Logo -->
-        <a href="./index.html" class="mt-[17px] block h-[51px] w-[175px]">
-          <img
-            src="./assets/dayamuda-logo.png"
-            alt="DayaMuda"
-            class="h-full w-full object-cover"
-          />
+<body class="font-roboto h-full bg-[var(--m3-surface)] text-[var(--m3-on-surface)] antialiased">
+  <div class="flex min-h-screen w-full bg-[var(--m3-surface)]">
+    <!-- M3 Navigation Drawer (280px) -->
+    <aside class="hidden w-[280px] shrink-0 flex-col gap-[10px] bg-[var(--m3-surface-low)] px-3 py-4 lg:flex">
+      <!-- Program Selector -->
+      <button
+        type="button"
+        data-preview="Pemilihan angkatan/program (mode UI)"
+        class="flex w-full cursor-pointer items-center gap-[10px] rounded-[16px] bg-[var(--m3-surface-high)] px-3 py-[10px] text-left transition-colors hover:bg-[#E6E0E9]"
+      >
+        <div class="flex min-w-0 flex-1 flex-col gap-[2px]">
+          <span class="text-[11px] font-medium leading-[1.4545] tracking-[0.9px] text-[var(--m3-on-surface-variant)]">
+            PROGRAM AKTIF
+          </span>
+          <span class="truncate text-[13px] font-medium leading-[1.3846] text-[var(--m3-on-surface)]">
+            Digital Marketing · B3
+          </span>
+        </div>
+        <span class="material-symbols-rounded text-[18px] text-[var(--m3-on-surface-variant)]">unfold_more</span>
+      </button>
+
+      <!-- Nav KELOLA -->
+      <nav aria-label="Menu kelola" class="flex w-full flex-col gap-[2px]">
+        <div class="px-4 py-[10px]">
+          <span class="text-[11px] font-medium leading-[1.4545] tracking-[0.8px] text-[var(--m3-on-surface-variant)]">
+            KELOLA
+          </span>
+        </div>
+
+        <a
+          href="./dasbor.html"
+          class="flex h-12 w-full items-center gap-3 rounded-[24px] px-4 text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
+        >
+          <span class="material-symbols-rounded text-[20px]">dashboard</span>
+          <span>Dasbor</span>
         </a>
 
-        <!-- Program Selector -->
+        <a
+          href="./pendaftaran.html"
+          class="flex h-12 w-full items-center gap-3 rounded-[24px] px-4 text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
+        >
+          <span class="material-symbols-rounded text-[20px]">how_to_reg</span>
+          <span>Pendaftaran</span>
+        </a>
+
+        <a
+          href="./kehadiran.html"
+          aria-current="page"
+          class="flex h-12 w-full items-center gap-3 rounded-[24px] bg-[var(--m3-secondary-container)] px-4 text-[14px] font-medium leading-[1.4286] text-[var(--m3-on-secondary-container)]"
+        >
+          <span class="material-symbols-rounded text-[20px]">fact_check</span>
+          <span>Kehadiran</span>
+        </a>
+
+        <a
+          href="./penilaian.html"
+          class="flex h-12 w-full items-center gap-3 rounded-[24px] px-4 text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
+        >
+          <span class="material-symbols-rounded text-[20px]">star</span>
+          <span>Penilaian</span>
+        </a>
+
+        <a
+          href="./penilaian.html#surat-hasil"
+          class="flex h-12 w-full items-center gap-3 rounded-[24px] px-4 text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
+        >
+          <span class="material-symbols-rounded text-[20px]">description</span>
+          <span>Surat hasil</span>
+        </a>
+      </nav>
+
+      <!-- Nav ADMINISTRASI -->
+      <nav aria-label="Menu administrasi" class="flex w-full flex-col gap-[2px]">
+        <div class="px-4 py-[10px]">
+          <span class="text-[11px] font-medium leading-[1.4545] tracking-[0.8px] text-[var(--m3-on-surface-variant)]">
+            ADMINISTRASI
+          </span>
+        </div>
+
         <button
           type="button"
-          data-preview="Pemilihan angkatan/program (mode UI)"
-          class="mx-4 mt-[8px] flex cursor-pointer items-center justify-between gap-2 rounded-[12px] bg-[var(--sand)] p-3 text-left transition-colors hover:bg-[#ECE8DF]"
+          data-preview="Halaman Peserta belum tersedia di preview"
+          class="flex h-12 w-full cursor-pointer items-center gap-3 rounded-[24px] px-4 text-left text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
         >
-          <div class="flex flex-col gap-[2px]">
-            <span class="text-[9.5px] font-medium leading-[1.2] tracking-[1.2px] text-[var(--slate)]">
-              PROGRAM AKTIF
-            </span>
-            <span class="text-[12px] font-medium leading-[1.3] text-[var(--navy)]">
-              Digital Marketing · B3
-            </span>
-          </div>
-          <i data-lucide="chevron-down" class="h-[14px] w-[14px] text-[var(--slate)]"></i>
+          <span class="material-symbols-rounded text-[20px]">group</span>
+          <span>Peserta</span>
         </button>
 
-        <!-- Nav KELOLA -->
-        <nav aria-label="Menu kelola" class="mx-4 mt-[13px] flex flex-col gap-[2px]">
-          <div class="px-[10px] pb-[6px] pt-2">
-            <span class="text-[9.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
-              KELOLA
-            </span>
-          </div>
+        <button
+          type="button"
+          data-preview="Halaman Peran & akses belum tersedia di preview"
+          class="flex h-12 w-full cursor-pointer items-center gap-3 rounded-[24px] px-4 text-left text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
+        >
+          <span class="material-symbols-rounded text-[20px]">admin_panel_settings</span>
+          <span>Peran &amp; akses</span>
+        </button>
 
-          <button
-            type="button"
-            data-preview="Halaman Dasbor belum tersedia di preview"
-            class="flex w-full cursor-pointer items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-left text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
-          >
-            <i data-lucide="layout-dashboard" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
-            <span>Dasbor</span>
-          </button>
+        <button
+          type="button"
+          data-preview="Halaman Pengaturan belum tersedia di preview"
+          class="flex h-12 w-full cursor-pointer items-center gap-3 rounded-[24px] px-4 text-left text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
+        >
+          <span class="material-symbols-rounded text-[20px]">settings</span>
+          <span>Pengaturan</span>
+        </button>
+      </nav>
 
-          <a
-            href="./pendaftaran.html"
-            class="flex w-full items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
-          >
-            <i data-lucide="clipboard-check" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
-            <span>Pendaftaran</span>
-          </a>
-
-          <a
-            href="./kehadiran.html"
-            aria-current="page"
-            class="flex w-full items-center gap-[10px] rounded-[10px] bg-[var(--lime-soft)] px-[10px] py-[9px] text-[13px] font-medium leading-[1.3] text-[var(--navy)]"
-          >
-            <i data-lucide="calendar-check" class="h-[17px] w-[17px] text-[var(--navy)]"></i>
-            <span class="flex-1">Kehadiran</span>
-            <span class="h-[5px] w-[5px] rounded-full bg-[var(--blue)]"></span>
-          </a>
-
-          <a
-            href="./penilaian.html"
-            class="flex w-full items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
-          >
-            <i data-lucide="award" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
-            <span>Penilaian</span>
-          </a>
-
-          <a
-            href="./penilaian.html#surat-hasil"
-            class="flex w-full items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
-          >
-            <i data-lucide="file-check" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
-            <span>Surat hasil</span>
-          </a>
-        </nav>
-
-        <!-- Nav ADMINISTRASI -->
-        <nav aria-label="Menu administrasi" class="mx-4 mt-[22px] flex flex-col gap-[2px]">
-          <div class="px-[10px] pb-[6px] pt-2">
-            <span class="text-[9.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
-              ADMINISTRASI
-            </span>
-          </div>
-
-          <button
-            type="button"
-            data-preview="Halaman Peserta belum tersedia di preview"
-            class="flex w-full cursor-pointer items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-left text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
-          >
-            <i data-lucide="users" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
-            <span>Peserta</span>
-          </button>
-
-          <button
-            type="button"
-            data-preview="Halaman Peran & akses belum tersedia di preview"
-            class="flex w-full cursor-pointer items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-left text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
-          >
-            <i data-lucide="shield" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
-            <span>Peran &amp; akses</span>
-          </button>
-
-          <button
-            type="button"
-            data-preview="Halaman Pengaturan belum tersedia di preview"
-            class="flex w-full cursor-pointer items-center gap-[10px] rounded-[10px] px-[10px] py-[9px] text-left text-[13px] leading-[1.3] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]/70"
-          >
-            <i data-lucide="settings" class="h-[17px] w-[17px] text-[var(--slate)]"></i>
-            <span>Pengaturan</span>
-          </button>
-        </nav>
-      </div>
+      <div class="flex-1"></div>
 
       <!-- User Card -->
-      <div class="mx-4 mb-5 flex items-center gap-[10px] rounded-[12px] border border-[var(--line)] px-[10px] py-3">
-        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--violet)] text-[11px] font-medium text-[var(--navy)]">
+      <div class="flex w-full items-center gap-[10px] rounded-[28px] bg-[var(--m3-surface-high)] p-2">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--m3-primary-container)] text-[12px] font-medium leading-[1.3333] text-[var(--m3-on-primary-container)]">
           SW
         </div>
-        <div class="flex min-w-0 flex-1 flex-col gap-[1px]">
-          <span class="truncate text-[12.5px] font-medium leading-[1.2] text-[var(--navy)]">Sari Wulandari</span>
-          <span class="truncate text-[11px] leading-[1.2] text-[var(--slate)]">Instruktur</span>
+        <div class="flex min-w-0 flex-1 flex-col">
+          <span class="truncate text-[13px] font-medium leading-[1.3846] text-[var(--m3-on-surface)]">Sari Wulandari</span>
+          <span class="truncate text-[11px] leading-[1.4545] text-[var(--m3-on-surface-variant)]">Instruktur</span>
         </div>
         <a
           href="./index.html"
           title="Keluar ke halaman masuk"
-          class="flex h-7 w-7 items-center justify-center rounded-[8px] text-[var(--slate)] transition-colors hover:bg-[var(--sand)] hover:text-[var(--navy)]"
+          class="flex h-8 w-8 items-center justify-center rounded-full text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[#E6E0E9]"
         >
-          <i data-lucide="log-out" class="h-[15px] w-[15px]"></i>
+          <span class="material-symbols-rounded text-[18px]">logout</span>
         </a>
       </div>
     </aside>
 
     <!-- Main Area -->
     <div class="flex min-w-0 flex-1 flex-col">
-      <!-- Topbar -->
-      <header class="flex min-h-[72px] flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] bg-[var(--cream)] px-7 py-3">
-        <div class="flex flex-col gap-[3px]">
-          <h1 class="font-heading text-[28px] font-medium leading-[1.1] tracking-[-0.6px] text-[var(--navy)]">
+      <!-- Top App Bar (80px) -->
+      <header class="flex min-h-[80px] flex-wrap items-center justify-between gap-4 px-7 py-3">
+        <div class="flex min-w-0 flex-1 flex-col gap-[2px]">
+          <h1 class="font-display-flex text-[22px] font-medium leading-[1.2727] text-[var(--m3-on-surface)]">
             Kehadiran sesi
           </h1>
-          <p class="text-[12.5px] leading-[1.3] text-[var(--slate)]">
+          <p class="text-[12px] leading-[1.3333] text-[var(--m3-on-surface-variant)]">
             Digital Marketing · Angkatan 3 · Sesi 8 dari 10
           </p>
         </div>
@@ -210,112 +215,112 @@
           <button
             id="connection-chip"
             type="button"
-            class="flex h-[30px] cursor-pointer items-center gap-[6px] rounded-full bg-[var(--warning-soft)] px-[10px] text-[11.5px] font-medium leading-[1.2] text-[var(--warning)]"
+            class="flex h-8 cursor-pointer items-center gap-[6px] rounded-[8px] bg-[var(--m3-warning-container)] px-[10px] text-[12px] font-medium leading-[1.3333] text-[var(--m3-warning)]"
           >
-            <i data-lucide="wifi-off" class="h-[13px] w-[13px]"></i>
+            <span class="material-symbols-rounded text-[16px]">wifi_off</span>
             <span>Offline</span>
           </button>
 
           <button
             type="button"
             data-preview="3 perubahan kehadiran menunggu sinkronisasi"
-            class="flex h-[30px] cursor-pointer items-center gap-[6px] rounded-full border border-[#071a3129] bg-[var(--cream)] px-[10px] text-[11.5px] font-medium leading-[1.2] text-[var(--ink)]"
+            class="flex h-8 cursor-pointer items-center gap-[6px] rounded-[8px] bg-[var(--m3-surface-high)] px-[10px] text-[12px] font-medium leading-[1.3333] text-[var(--m3-on-surface-variant)]"
           >
-            <i data-lucide="cloud-upload" class="h-[13px] w-[13px]"></i>
+            <span class="material-symbols-rounded text-[16px]">cloud_upload</span>
             <span id="topbar-unsynced-text">3 data belum sinkron</span>
           </button>
 
           <button
             type="button"
             data-preview="Masuk sebagai Sari Wulandari (Instruktur)"
-            class="flex h-[38px] cursor-pointer items-center gap-2 rounded-[10px] border border-[var(--line)] bg-[var(--white)] pl-[6px] pr-[10px] transition-colors hover:bg-[var(--sand)]/50"
+            class="flex h-11 cursor-pointer items-center gap-2 rounded-[22px] bg-[var(--m3-surface-high)] pl-1 pr-3 transition-colors hover:bg-[#E6E0E9]"
           >
-            <span class="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[var(--violet)] text-[10px] font-medium text-[var(--navy)]">
+            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--m3-primary)] text-[12px] font-medium leading-[1.3333] text-[var(--m3-white)]">
               SW
             </span>
-            <span class="text-[12.5px] font-medium leading-[1.2] text-[var(--navy)]">Sari Wulandari</span>
-            <i data-lucide="chevron-down" class="h-[13px] w-[13px] text-[var(--slate)]"></i>
+            <span class="text-[13px] font-medium leading-[1.3846] text-[var(--m3-on-surface)]">Sari Wulandari</span>
+            <span class="material-symbols-rounded text-[18px] text-[var(--m3-on-surface-variant)]">keyboard_arrow_down</span>
           </button>
         </div>
       </header>
 
       <!-- Body -->
-      <main class="flex flex-1 flex-col gap-5 p-7">
+      <main class="flex flex-1 flex-col gap-5 px-7 pb-7 pt-2">
         <!-- Session Card -->
-        <section class="flex flex-col gap-6 rounded-[24px] border border-[var(--line)] bg-[var(--sand)] p-5 lg:min-h-[132px] lg:flex-row lg:items-center lg:gap-7">
+        <section class="flex flex-col gap-6 rounded-[24px] bg-[var(--m3-surface-low)] p-6 lg:flex-row lg:items-center lg:gap-7">
           <!-- Session Info -->
-          <div class="flex w-full shrink-0 flex-col gap-[7px] lg:w-[404px]">
-            <span class="text-[10.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
+          <div class="flex flex-1 flex-col gap-[6px]">
+            <span class="text-[11px] font-medium leading-[1.4545] tracking-[0.9px] text-[var(--m3-on-surface-variant)]">
               SESI 8 DARI 10 · 12 MAR 2024
             </span>
-            <h2 class="font-heading text-[19px] font-medium leading-[1.2] tracking-[-0.3px] text-[var(--navy)]">
+            <h2 class="font-display-flex text-[22px] font-medium leading-[1.2727] text-[var(--m3-on-surface)]">
               Lokakarya kalender konten
             </h2>
-            <div class="flex flex-wrap items-center gap-[14px] text-[11px] leading-[1.3] text-[var(--slate)]">
-              <span class="flex items-center gap-[5px]">
-                <i data-lucide="calendar" class="h-3 w-3"></i>
+            <div class="flex flex-wrap items-center gap-4 text-[12px] leading-[1.3333] text-[var(--m3-on-surface-variant)]">
+              <span class="flex items-center gap-[6px]">
+                <span class="material-symbols-rounded text-[14px]">schedule</span>
                 08:00 – 10:00
               </span>
-              <span class="flex items-center gap-[5px]">
-                <i data-lucide="users" class="h-3 w-3"></i>
+              <span class="flex items-center gap-[6px]">
+                <span class="material-symbols-rounded text-[14px]">group</span>
                 24 peserta
               </span>
-              <span class="flex items-center gap-[5px]">
-                <i data-lucide="user" class="h-3 w-3"></i>
+              <span class="flex items-center gap-[6px]">
+                <span class="material-symbols-rounded text-[14px]">person</span>
                 Sari Wulandari
               </span>
             </div>
           </div>
 
           <!-- Stats -->
-          <div class="grid flex-1 grid-cols-4 gap-4 border-y border-[var(--line)] py-4 lg:border-x lg:border-y-0 lg:px-7 lg:py-0">
-            <div class="flex flex-col gap-[5px]">
+          <div class="flex flex-wrap items-center gap-7">
+            <div class="flex flex-col gap-[2px]">
               <div class="flex items-center gap-[6px]">
-                <span class="h-[7px] w-[7px] rounded-full bg-[var(--success)]"></span>
-                <span class="text-[10.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">HADIR</span>
+                <span class="h-[7px] w-[7px] rounded-full bg-[var(--m3-success)]"></span>
+                <span class="text-[10px] font-medium leading-[1.4] tracking-[0.6px] text-[var(--m3-on-surface-variant)]">HADIR</span>
               </div>
-              <span id="stat-hadir" class="font-heading text-[26px] font-medium leading-none tracking-[-0.5px] text-[var(--navy)]">12</span>
+              <span id="stat-hadir" class="font-display-flex text-[26px] font-medium leading-[1.2308] text-[var(--m3-on-surface)]">12</span>
             </div>
 
-            <div class="flex flex-col gap-[5px]">
+            <div class="flex flex-col gap-[2px]">
               <div class="flex items-center gap-[6px]">
-                <span class="h-[7px] w-[7px] rounded-full bg-[var(--warning)]"></span>
-                <span class="text-[10.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">IZIN</span>
+                <span class="h-[7px] w-[7px] rounded-full bg-[var(--m3-warning)]"></span>
+                <span class="text-[10px] font-medium leading-[1.4] tracking-[0.6px] text-[var(--m3-on-surface-variant)]">IZIN</span>
               </div>
-              <span id="stat-izin" class="font-heading text-[26px] font-medium leading-none tracking-[-0.5px] text-[var(--navy)]">1</span>
+              <span id="stat-izin" class="font-display-flex text-[26px] font-medium leading-[1.2308] text-[var(--m3-on-surface)]">1</span>
             </div>
 
-            <div class="flex flex-col gap-[5px]">
+            <div class="flex flex-col gap-[2px]">
               <div class="flex items-center gap-[6px]">
-                <span class="h-[7px] w-[7px] rounded-full bg-[var(--error)]"></span>
-                <span class="text-[10.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">ALPA</span>
+                <span class="h-[7px] w-[7px] rounded-full bg-[var(--m3-error)]"></span>
+                <span class="text-[10px] font-medium leading-[1.4] tracking-[0.6px] text-[var(--m3-on-surface-variant)]">ALPA</span>
               </div>
-              <span id="stat-alpa" class="font-heading text-[26px] font-medium leading-none tracking-[-0.5px] text-[var(--navy)]">1</span>
+              <span id="stat-alpa" class="font-display-flex text-[26px] font-medium leading-[1.2308] text-[var(--m3-on-surface)]">1</span>
             </div>
 
-            <div class="flex flex-col gap-[5px]">
+            <div class="flex flex-col gap-[2px]">
               <div class="flex items-center gap-[6px]">
-                <span class="h-[7px] w-[7px] rounded-full bg-[var(--grey-dot)]"></span>
-                <span class="text-[10.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">BELUM</span>
+                <span class="h-[7px] w-[7px] rounded-full bg-[var(--m3-outline)]"></span>
+                <span class="text-[10px] font-medium leading-[1.4] tracking-[0.6px] text-[var(--m3-on-surface-variant)]">BELUM</span>
               </div>
-              <span id="stat-belum" class="font-heading text-[26px] font-medium leading-none tracking-[-0.5px] text-[var(--navy)]">10</span>
+              <span id="stat-belum" class="font-display-flex text-[26px] font-medium leading-[1.2308] text-[var(--m3-on-surface)]">10</span>
             </div>
           </div>
 
           <!-- Marked Block -->
-          <div class="flex w-full shrink-0 flex-col justify-center gap-2 lg:w-[232px]">
+          <div class="flex w-full shrink-0 flex-col gap-2 lg:w-[240px]">
             <div class="flex items-center justify-between">
-              <span class="text-[10.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">TERTANDA</span>
-              <span id="marked-ratio" class="text-[11.5px] font-medium leading-[1.2] text-[var(--ink)]">14 / 24</span>
+              <span class="text-[10px] font-medium leading-[1.4] tracking-[0.6px] text-[var(--m3-on-surface-variant)]">TERTANDA</span>
+              <span id="marked-ratio" class="text-[12px] font-medium leading-[1.3333] text-[var(--m3-on-surface)]">14 / 24</span>
             </div>
-            <div class="h-2 w-full overflow-hidden rounded-full bg-[var(--line)]">
+            <div class="h-2 w-full overflow-hidden rounded-[4px] bg-[var(--m3-surface-high)]">
               <div
                 id="marked-progress"
-                class="h-2 w-[58.3%] rounded-full bg-[var(--navy)] transition-all duration-300"
+                class="h-2 w-[58.3%] rounded-[4px] bg-[var(--m3-primary)] transition-all duration-300"
               ></div>
             </div>
             <div>
-              <span class="inline-block rounded-full bg-[var(--cream)]/70 px-[9px] py-1 text-[11px] font-medium leading-[1.2] text-[var(--ink)]">
+              <span class="inline-flex h-7 items-center rounded-[8px] bg-[var(--m3-surface-container)] px-[10px] text-[11px] font-medium leading-[1.4545] text-[var(--m3-on-surface-variant)]">
                 Tersimpan lokal · 14:02
               </span>
             </div>
@@ -325,211 +330,212 @@
         <!-- Columns -->
         <div class="flex flex-1 flex-col gap-5 xl:flex-row">
           <!-- Participants Card -->
-          <section class="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--white)]">
+          <section class="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[24px] bg-[var(--m3-surface-low)]">
             <!-- Head -->
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-5 py-[14px]">
-              <div class="flex items-center gap-[10px]">
-                <h2 class="font-heading text-[17px] font-medium leading-[1.2] tracking-[-0.2px] text-[var(--navy)]">
-                  Peserta
-                </h2>
-                <span class="rounded-full bg-[var(--lime-soft)] px-[9px] py-1 text-[11px] font-medium leading-[1.2] text-[var(--navy)]">
-                  24 di kelas
-                </span>
-              </div>
+            <div class="flex flex-wrap items-center gap-3 px-5 py-4">
+              <h2 class="text-[16px] font-medium leading-[1.5] text-[var(--m3-on-surface)]">
+                Peserta
+              </h2>
+              <span class="flex h-7 items-center rounded-[8px] bg-[var(--m3-secondary-container)] px-[10px] text-[11px] font-medium leading-[1.4545] text-[var(--m3-on-secondary-container)]">
+                24 di kelas
+              </span>
+              <div class="flex-1"></div>
 
-              <div class="flex flex-wrap items-center gap-2">
-                <label class="flex h-[34px] w-[196px] items-center gap-2 rounded-[9px] border border-[var(--line)] bg-[var(--cream)] px-[11px] focus-within:border-[var(--navy)]">
-                  <i data-lucide="search" class="h-[14px] w-[14px] shrink-0 text-[var(--slate)]"></i>
-                  <input
-                    id="search-participant"
-                    type="text"
-                    placeholder="Cari peserta"
-                    class="w-full bg-transparent text-[11.5px] leading-[1.4] text-[var(--navy)] placeholder:text-[var(--slate)] focus:outline-none"
-                  />
-                </label>
+              <label class="flex h-9 w-[180px] items-center gap-2 rounded-[18px] bg-[var(--m3-surface-high)] px-3 focus-within:ring-2 focus-within:ring-[var(--m3-primary)]">
+                <span class="material-symbols-rounded text-[16px] text-[var(--m3-on-surface-variant)]">search</span>
+                <input
+                  id="search-participant"
+                  type="text"
+                  placeholder="Cari peserta"
+                  class="w-full bg-transparent text-[12px] leading-[1.3333] text-[var(--m3-on-surface)] placeholder:text-[var(--m3-on-surface-variant)] focus:outline-none"
+                />
+              </label>
 
-                <div class="relative flex h-[34px] items-center rounded-[9px] border border-[var(--line)] bg-[var(--cream)] px-[11px]">
-                  <select
-                    id="status-filter"
-                    aria-label="Filter status kehadiran"
-                    class="cursor-pointer appearance-none bg-transparent pr-5 text-[11.5px] font-medium leading-[1.2] text-[var(--navy)] focus:outline-none"
-                  >
-                    <option value="all">Semua status</option>
-                    <option value="hadir">Hadir</option>
-                    <option value="izin">Izin</option>
-                    <option value="alpa">Alpa</option>
-                    <option value="belum">Belum ditandai</option>
-                  </select>
-                  <i data-lucide="chevron-down" class="pointer-events-none absolute right-[10px] h-[13px] w-[13px] text-[var(--slate)]"></i>
-                </div>
+              <div class="relative flex h-9 items-center rounded-[18px] border border-[var(--m3-outline)] px-3">
+                <select
+                  id="status-filter"
+                  aria-label="Filter status kehadiran"
+                  class="cursor-pointer appearance-none bg-transparent pr-5 text-[12px] font-medium leading-[1.3333] text-[var(--m3-on-surface)] focus:outline-none"
+                >
+                  <option value="all">Semua status</option>
+                  <option value="hadir">Hadir</option>
+                  <option value="izin">Izin</option>
+                  <option value="alpa">Alpa</option>
+                  <option value="belum">Belum ditandai</option>
+                </select>
+                <span class="material-symbols-rounded pointer-events-none absolute right-[10px] text-[18px] text-[var(--m3-on-surface-variant)]">arrow_drop_down</span>
               </div>
             </div>
 
             <!-- Table -->
             <div class="overflow-x-auto">
-              <div class="min-w-[740px]">
-                <div class="flex items-center gap-3 bg-[var(--cream)]/50 px-5 py-[9px] text-[10.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
+              <div class="min-w-[700px]">
+                <div class="flex h-10 items-center bg-[var(--m3-surface-container)] px-5 text-[10px] font-medium leading-[1.4] tracking-[0.7px] text-[var(--m3-on-surface-variant)]">
                   <div class="flex-1">PESERTA</div>
-                  <div class="w-[104px]">WAKTU TANDA</div>
-                  <div class="w-[290px]">KEHADIRAN</div>
-                  <div class="w-[64px] text-center">CATATAN</div>
+                  <div class="w-[102px] shrink-0">WAKTU TANDA</div>
+                  <div class="w-[238px] shrink-0">KEHADIRAN</div>
+                  <div class="w-[64px] shrink-0 text-right">CATATAN</div>
                 </div>
 
                 <div id="attendance-rows" class="flex flex-col"></div>
               </div>
             </div>
 
+            <div class="flex-1"></div>
+
             <!-- Foot -->
-            <div class="mt-auto flex flex-wrap items-center justify-between gap-3 px-5 py-[11px]">
-              <span id="attendance-count-text" class="text-[11.5px] leading-[1.2] text-[var(--slate)]">
+            <div class="flex h-14 flex-wrap items-center justify-between gap-3 px-5 py-3">
+              <span id="attendance-count-text" class="text-[12px] leading-[1.3333] text-[var(--m3-on-surface-variant)]">
                 Menampilkan 8 dari 24 peserta
               </span>
 
-              <div class="flex items-center gap-[6px]">
+              <div class="flex items-center gap-3">
                 <button
                   id="mark-remaining-btn"
                   type="button"
-                  class="cursor-pointer rounded-[8px] border border-[#071a3129] px-[10px] py-[6px] text-[11px] font-medium leading-[1.2] text-[var(--ink)] transition-colors hover:bg-[var(--sand)]"
+                  class="cursor-pointer text-[12px] font-medium leading-[1.3333] text-[var(--m3-primary)] hover:underline"
                 >
                   Tandai sisanya alpa
                 </button>
-                <button
-                  type="button"
-                  data-preview="Halaman sebelumnya"
-                  aria-label="Sebelumnya"
-                  class="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-[7px] border border-[var(--line)] text-[var(--navy)] transition-colors hover:bg-[var(--sand)]/60"
-                >
-                  <i data-lucide="chevron-left" class="h-3 w-3"></i>
-                </button>
-                <button
-                  type="button"
-                  data-preview="Halaman berikutnya"
-                  aria-label="Berikutnya"
-                  class="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-[7px] border border-[var(--line)] text-[var(--navy)] transition-colors hover:bg-[var(--sand)]/60"
-                >
-                  <i data-lucide="chevron-right" class="h-3 w-3"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-preview="Halaman sebelumnya"
+                    aria-label="Sebelumnya"
+                    class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[16px] border border-[var(--m3-outline-variant)] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
+                  >
+                    <span class="material-symbols-rounded text-[16px]">chevron_left</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-preview="Halaman berikutnya"
+                    aria-label="Berikutnya"
+                    class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[16px] border border-[var(--m3-outline-variant)] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
+                  >
+                    <span class="material-symbols-rounded text-[16px]">chevron_right</span>
+                  </button>
+                </div>
               </div>
             </div>
           </section>
 
-          <!-- Right: Sync Panel -->
-          <aside class="flex w-full shrink-0 flex-col justify-between gap-4 rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-[18px] xl:w-[340px]">
-            <div class="flex flex-col gap-4">
-              <div class="flex items-center justify-between">
-                <h2 class="font-heading text-[16px] font-medium leading-[1.2] tracking-[-0.2px] text-[var(--navy)]">
-                  Sinkronisasi offline
-                </h2>
-                <span class="flex items-center gap-[5px] rounded-full bg-[var(--warning-soft)] px-[9px] py-1 text-[11px] font-medium leading-[1.2] text-[var(--warning)]">
-                  <i data-lucide="wifi-off" class="h-3 w-3"></i>
-                  <span>Offline</span>
+          <!-- Right: Sync Panel (340px) -->
+          <aside class="flex w-full shrink-0 flex-col gap-4 rounded-[24px] bg-[var(--m3-surface-low)] p-5 xl:w-[340px]">
+            <div class="flex items-center justify-between">
+              <h2 class="text-[16px] font-medium leading-[1.5] text-[var(--m3-on-surface)]">
+                Sinkronisasi offline
+              </h2>
+              <span class="flex h-[26px] items-center gap-1 rounded-[8px] bg-[var(--m3-warning-container)] px-2 text-[11px] font-medium leading-[1.4545] text-[var(--m3-warning)]">
+                <span class="material-symbols-rounded text-[14px]">wifi_off</span>
+                <span>Offline</span>
+              </span>
+            </div>
+
+            <div class="flex flex-col gap-[2px]">
+              <span id="pending-headline" class="font-display-flex text-[20px] font-medium leading-[1.4] text-[var(--m3-on-surface)]">
+                3 data menunggu
+              </span>
+              <span class="text-[12px] leading-[1.3333] text-[var(--m3-on-surface-variant)]">
+                Tersimpan lokal 14:02 · 12 Mar 2024
+              </span>
+            </div>
+
+            <!-- Pending List -->
+            <div class="flex flex-col gap-[2px] rounded-[12px] bg-[var(--m3-surface-container)] p-1">
+              <div class="flex items-center justify-between gap-2 p-2">
+                <div class="flex flex-col gap-[1px]">
+                  <span class="text-[12px] font-medium leading-[1.3333] text-[var(--m3-on-surface)]">Aditya Pratama</span>
+                  <span class="text-[10px] leading-[1.4] text-[var(--m3-on-surface-variant)]">antre · 14:02</span>
+                </div>
+                <span class="flex h-[22px] items-center rounded-[8px] bg-[var(--m3-success-container)] px-[10px] text-[11px] font-medium leading-[1.4545] text-[var(--m3-success)]">
+                  Hadir
                 </span>
               </div>
 
-              <div class="flex flex-col gap-1">
-                <span id="pending-headline" class="font-heading text-[21px] font-medium leading-[1.1] tracking-[-0.3px] text-[var(--navy)]">
-                  3 data menunggu
-                </span>
-                <span class="text-[11px] leading-[1.3] text-[var(--slate)]">
-                  Tersimpan lokal 14:02 · 12 Mar 2024
+              <div class="flex items-center justify-between gap-2 p-2">
+                <div class="flex flex-col gap-[1px]">
+                  <span class="text-[12px] font-medium leading-[1.3333] text-[var(--m3-on-surface)]">Nur Aisyah</span>
+                  <span class="text-[10px] leading-[1.4] text-[var(--m3-on-surface-variant)]">antre · 14:02</span>
+                </div>
+                <span class="flex h-[22px] items-center rounded-[8px] bg-[var(--m3-warning-container)] px-[10px] text-[11px] font-medium leading-[1.4545] text-[var(--m3-warning)]">
+                  Izin
                 </span>
               </div>
 
-              <!-- Pending List -->
-              <div id="pending-list" class="flex flex-col rounded-[12px] bg-[var(--sand)] p-1">
-                <div class="flex items-center justify-between gap-2 p-2">
-                  <div class="flex flex-col gap-[1px]">
-                    <span class="text-[11.5px] font-medium leading-[1.2] text-[var(--navy)]">Aditya Pratama</span>
-                    <span class="text-[9.5px] leading-[1.2] text-[var(--slate)]">antre · 14:02</span>
-                  </div>
-                  <span class="rounded-full bg-[var(--success-soft)] px-[9px] py-1 text-[11px] font-medium leading-[1.2] text-[var(--success)]">
-                    Hadir
-                  </span>
+              <div class="flex items-center justify-between gap-2 p-2">
+                <div class="flex flex-col gap-[1px]">
+                  <span class="text-[12px] font-medium leading-[1.3333] text-[var(--m3-on-surface)]">Fajar Nugroho</span>
+                  <span class="text-[10px] leading-[1.4] text-[var(--m3-on-surface-variant)]">antre · 14:02</span>
                 </div>
+                <span class="flex h-[22px] items-center rounded-[8px] bg-[var(--m3-success-container)] px-[10px] text-[11px] font-medium leading-[1.4545] text-[var(--m3-success)]">
+                  Hadir
+                </span>
+              </div>
+            </div>
 
-                <div class="flex items-center justify-between gap-2 p-2">
-                  <div class="flex flex-col gap-[1px]">
-                    <span class="text-[11.5px] font-medium leading-[1.2] text-[var(--navy)]">Nur Aisyah</span>
-                    <span class="text-[9.5px] leading-[1.2] text-[var(--slate)]">antre · 14:02</span>
-                  </div>
-                  <span class="rounded-full bg-[var(--warning-soft)] px-[9px] py-1 text-[11px] font-medium leading-[1.2] text-[var(--warning)]">
-                    Izin
-                  </span>
-                </div>
+            <!-- Steps -->
+            <div class="flex flex-col gap-[10px]">
+              <span class="text-[10px] font-medium leading-[1.4] tracking-[0.8px] text-[var(--m3-on-surface-variant)]">
+                STATUS SINKRON
+              </span>
 
-                <div class="flex items-center justify-between gap-2 p-2">
-                  <div class="flex flex-col gap-[1px]">
-                    <span class="text-[11.5px] font-medium leading-[1.2] text-[var(--navy)]">Fajar Nugroho</span>
-                    <span class="text-[9.5px] leading-[1.2] text-[var(--slate)]">antre · 14:02</span>
-                  </div>
-                  <span class="rounded-full bg-[var(--success-soft)] px-[9px] py-1 text-[11px] font-medium leading-[1.2] text-[var(--success)]">
-                    Hadir
-                  </span>
+              <div class="flex items-center gap-[10px]">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-[12px] bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)]">
+                  <span class="material-symbols-rounded text-[14px]">check</span>
+                </span>
+                <div class="flex flex-col">
+                  <span class="text-[12px] font-medium leading-[1.3333] text-[var(--m3-on-surface)]">Tersimpan lokal</span>
+                  <span id="step-local-desc" class="text-[10px] leading-[1.4] text-[var(--m3-on-surface-variant)]">Di perangkat ini · 3 data</span>
                 </div>
               </div>
 
-              <!-- Steps -->
-              <div class="flex flex-col gap-[9px] pt-[2px]">
-                <span class="text-[10.5px] font-medium leading-[1.2] tracking-[1.3px] text-[var(--slate)]">
-                  STATUS SINKRON
+              <div class="flex items-center gap-[10px]">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-[12px] bg-[var(--m3-surface-high)] text-[var(--m3-on-surface-variant)]">
+                  <span class="material-symbols-rounded text-[14px]">radio_button_unchecked</span>
                 </span>
-
-                <div class="flex items-center gap-[9px]">
-                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--lime-soft)] text-[var(--navy)]">
-                    <i data-lucide="database" class="h-3 w-3"></i>
-                  </span>
-                  <div class="flex flex-col gap-[1px]">
-                    <span class="text-[11.5px] font-medium leading-[1.25] text-[var(--navy)]">Tersimpan lokal</span>
-                    <span id="step-local-desc" class="text-[10px] leading-[1.3] text-[var(--slate)]">Di perangkat ini · 3 data</span>
-                  </div>
+                <div class="flex flex-col">
+                  <span class="text-[12px] leading-[1.3333] text-[var(--m3-on-surface-variant)]">Mengirim</span>
+                  <span class="text-[10px] leading-[1.4] text-[var(--m3-on-surface-variant)]">Menunggu koneksi</span>
                 </div>
+              </div>
 
-                <div class="flex items-center gap-[9px]">
-                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--sand)] text-[var(--slate)]">
-                    <i data-lucide="cloud-upload" class="h-3 w-3"></i>
-                  </span>
-                  <div class="flex flex-col gap-[1px]">
-                    <span class="text-[11.5px] leading-[1.25] text-[var(--ink)]">Mengirim</span>
-                    <span class="text-[10px] leading-[1.3] text-[var(--slate)]">Menunggu koneksi</span>
-                  </div>
+              <div class="flex items-center gap-[10px]">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-[12px] bg-[var(--m3-surface-high)] text-[var(--m3-on-surface-variant)]">
+                  <span class="material-symbols-rounded text-[14px]">radio_button_unchecked</span>
+                </span>
+                <div class="flex flex-col">
+                  <span class="text-[12px] leading-[1.3333] text-[var(--m3-on-surface-variant)]">Tersinkron</span>
+                  <span class="text-[10px] leading-[1.4] text-[var(--m3-on-surface-variant)]">Dikirim ke server desa</span>
                 </div>
+              </div>
 
-                <div class="flex items-center gap-[9px]">
-                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--sand)] text-[var(--slate)]">
-                    <i data-lucide="check" class="h-3 w-3"></i>
-                  </span>
-                  <div class="flex flex-col gap-[1px]">
-                    <span class="text-[11.5px] leading-[1.25] text-[var(--ink)]">Tersinkron</span>
-                    <span class="text-[10px] leading-[1.3] text-[var(--slate)]">Dikirim ke server desa</span>
-                  </div>
-                </div>
-
-                <div class="flex items-center gap-[9px]">
-                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--sand)] text-[var(--slate)]">
-                    <i data-lucide="triangle-alert" class="h-3 w-3"></i>
-                  </span>
-                  <div class="flex flex-col gap-[1px]">
-                    <span class="text-[11.5px] leading-[1.25] text-[var(--ink)]">Perlu diulang</span>
-                    <span class="text-[10px] leading-[1.3] text-[var(--slate)]">Setelah 3 kali gagal</span>
-                  </div>
+              <div class="flex items-center gap-[10px]">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-[12px] bg-[var(--m3-surface-high)] text-[var(--m3-on-surface-variant)]">
+                  <span class="material-symbols-rounded text-[14px]">radio_button_unchecked</span>
+                </span>
+                <div class="flex flex-col">
+                  <span class="text-[12px] leading-[1.3333] text-[var(--m3-on-surface-variant)]">Perlu diulang</span>
+                  <span class="text-[10px] leading-[1.4] text-[var(--m3-on-surface-variant)]">Setelah 3 kali gagal</span>
                 </div>
               </div>
             </div>
 
+            <div class="flex-1"></div>
+
             <!-- Foot -->
-            <div class="flex flex-col gap-2 border-t border-[var(--line)] pt-3">
+            <div class="flex flex-col gap-2">
               <button
                 id="sync-now-btn"
                 type="button"
-                class="flex h-11 w-full cursor-pointer items-center justify-center gap-[7px] rounded-[16px] bg-[var(--navy)] text-[13px] font-medium leading-[1.2] text-[var(--cream)] transition-opacity hover:opacity-90"
+                class="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[22px] bg-[var(--m3-primary)] px-5 text-[14px] font-medium leading-[1.4286] text-[var(--m3-white)] transition-opacity hover:opacity-90"
               >
-                <i data-lucide="refresh-cw" class="h-[15px] w-[15px]"></i>
+                <span class="material-symbols-rounded text-[18px]">sync</span>
                 <span>Sinkronkan</span>
-                <span id="sync-btn-count" class="rounded-full bg-[#fcfbf82e] px-[6px] py-[2px] text-[10.5px] font-medium leading-[1.2] text-[var(--cream)]">
+                <span id="sync-btn-count" class="flex h-5 items-center justify-center rounded-[10px] bg-white/18 px-[6px] text-[11px] font-medium leading-[1.4545] text-[var(--m3-white)]">
                   3
                 </span>
               </button>
-              <span class="text-center text-[10px] leading-[1.4] text-[var(--slate)]">
+              <span class="text-center text-[10px] leading-[1.4] text-[var(--m3-on-surface-variant)]">
                 Terus mencoba di latar belakang · perangkat TAB-07
               </span>
             </div>
@@ -544,22 +550,21 @@
     id="preview-toast"
     role="status"
     aria-live="polite"
-    class="pointer-events-none fixed bottom-6 right-6 z-30 translate-y-2 rounded-[12px] border border-[var(--line)] bg-[var(--white)] px-4 py-3 text-[12.5px] font-medium text-[var(--navy)] opacity-0 shadow-[0_12px_28px_rgba(7,26,49,0.12)] transition-all duration-200"
+    class="pointer-events-none fixed bottom-6 right-6 z-30 translate-y-2 rounded-[16px] border border-[var(--m3-outline-variant)] bg-[var(--m3-white)] px-4 py-3 text-[12.5px] font-medium text-[var(--m3-on-surface)] opacity-0 shadow-[0_6px_20px_rgba(29,27,32,0.12)] transition-all duration-200"
   ></div>
 
   <script>
     const participants = [
-      { initials: "AP", avatarBg: "bg-[var(--lime)]", name: "Aditya Pratama", dusun: "Dusun Krajan", time: "08:12", date: "12 Mar", status: "hadir", hasNote: false },
-      { initials: "NA", avatarBg: "bg-[var(--violet)]", name: "Nur Aisyah", dusun: "Dusun Tegalrejo", time: "08:15", date: "12 Mar", status: "izin", hasNote: true },
-      { initials: "RM", avatarBg: "bg-[var(--sky)]", name: "Rizky Maulana", dusun: "Dusun Wonosari", time: "08:18", date: "12 Mar", status: "alpa", hasNote: false },
-      { initials: "DL", avatarBg: "bg-[var(--mint)]", name: "Dewi Lestari", dusun: "Dusun Krajan", time: "—", date: "", status: "belum", hasNote: false },
-      { initials: "FN", avatarBg: "bg-[var(--lime)]", name: "Fajar Nugroho", dusun: "Dusun Bandungan", time: "08:21", date: "12 Mar", status: "hadir", hasNote: false },
-      { initials: "YP", avatarBg: "bg-[var(--violet)]", name: "Yoga Prasetyo", dusun: "Dusun Tegalrejo", time: "08:24", date: "12 Mar", status: "hadir", hasNote: false },
-      { initials: "AR", avatarBg: "bg-[var(--sky)]", name: "Anisa Rahmawati", dusun: "Dusun Wonosari", time: "08:26", date: "12 Mar", status: "hadir", hasNote: false },
-      { initials: "LK", avatarBg: "bg-[var(--mint)]", name: "Laila Kusuma", dusun: "Dusun Krajan", time: "—", date: "", status: "belum", hasNote: false },
+      { initials: "AP", name: "Aditya Pratama", dusun: "Dusun Krajan", time: "08:12", date: "12 Mar", status: "hadir", hasNote: false },
+      { initials: "NA", name: "Nur Aisyah", dusun: "Dusun Tegalrejo", time: "08:15", date: "12 Mar", status: "izin", hasNote: false },
+      { initials: "RM", name: "Rizky Maulana", dusun: "Dusun Wonosari", time: "08:18", date: "12 Mar", status: "alpa", hasNote: false },
+      { initials: "DL", name: "Dewi Lestari", dusun: "Dusun Krajan", time: "—", date: "", status: "belum", hasNote: false },
+      { initials: "FN", name: "Fajar Nugroho", dusun: "Dusun Bandungan", time: "08:21", date: "12 Mar", status: "hadir", hasNote: false },
+      { initials: "YP", name: "Yoga Prasetyo", dusun: "Dusun Tegalrejo", time: "08:24", date: "12 Mar", status: "hadir", hasNote: false },
+      { initials: "AR", name: "Anisa Rahmawati", dusun: "Dusun Wonosari", time: "08:26", date: "12 Mar", status: "hadir", hasNote: false },
+      { initials: "LK", name: "Laila Kusuma", dusun: "Dusun Krajan", time: "—", date: "", status: "belum", hasNote: false },
     ];
 
-    // Baseline hidden rows beyond the 8 shown to match the 12/1/1/10 summary counts in M3TCR
     const extraBaselineCounts = { hadir: 8, izin: 0, alpa: 0, belum: 8 };
     let pendingCount = 3;
 
@@ -606,13 +611,13 @@
           type="button"
           data-idx="${idx}"
           data-status="${targetStatus}"
-          class="flex h-[30px] flex-1 cursor-pointer items-center justify-center gap-[5px] rounded-[8px] text-[11.5px] leading-[1.2] transition-colors ${
+          class="flex h-full flex-1 cursor-pointer items-center justify-center gap-1 rounded-[14px] text-[12px] leading-[1.3333] transition-colors ${
             active
-              ? `${activeClasses} font-medium text-[var(--cream)]`
-              : "text-[var(--slate)] hover:text-[var(--navy)]"
+              ? `${activeClasses} font-medium`
+              : "font-normal text-[var(--m3-on-surface-variant)] hover:text-[var(--m3-on-surface)]"
           }"
         >
-          ${active ? `<i data-lucide="${iconName}" class="h-3 w-3"></i>` : ""}
+          ${active ? `<span class="material-symbols-rounded text-[13px]">${iconName}</span>` : ""}
           <span>${label}</span>
         </button>
       `;
@@ -634,40 +639,40 @@
       rowsEl.innerHTML = filtered
         .map(({ p, idx }) => {
           const noteBtnClass = p.hasNote
-            ? "bg-[var(--lime-soft)] text-[var(--navy)]"
-            : "border border-[var(--line)] text-[var(--slate)] hover:bg-[var(--sand)]";
+            ? "bg-[var(--m3-secondary-container)] text-[var(--m3-on-secondary-container)]"
+            : "text-[var(--m3-on-surface-variant)] hover:bg-[var(--m3-surface-high)]";
 
           return `
-            <div class="flex items-center gap-3 border-b border-[var(--line)] px-5 py-[10px] transition-colors hover:bg-[var(--cream)]/60">
-              <div class="flex min-w-0 flex-1 items-center gap-[10px]">
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${p.avatarBg} text-[11px] font-medium text-[var(--navy)]">
+            <div class="flex h-14 items-center border-b border-[var(--m3-outline-variant)] px-5 py-[10px] transition-colors hover:bg-[var(--m3-surface-container)]/60">
+              <div class="flex min-w-0 flex-1 items-center gap-[10px] pr-2">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--m3-primary-container)] text-[11px] font-medium leading-[1.4545] text-[var(--m3-on-primary-container)]">
                   ${p.initials}
                 </span>
-                <div class="flex min-w-0 flex-col gap-[2px]">
-                  <span class="truncate text-[13px] font-medium leading-[1.25] text-[var(--navy)]">${p.name}</span>
-                  <span class="truncate text-[11px] leading-[1.2] text-[var(--slate)]">${p.dusun}</span>
+                <div class="flex min-w-0 flex-1 flex-col">
+                  <span class="truncate text-[14px] font-medium leading-[1.4286] text-[var(--m3-on-surface)]">${p.name}</span>
+                  <span class="truncate text-[12px] leading-[1.3333] text-[var(--m3-on-surface-variant)]">${p.dusun}</span>
                 </div>
               </div>
 
-              <div class="flex w-[104px] flex-col gap-[2px]">
-                <span class="text-[12px] font-medium leading-[1.3] text-[var(--navy)]">${p.time}</span>
-                ${p.date ? `<span class="text-[10px] leading-[1.2] text-[var(--slate)]">${p.date}</span>` : ""}
+              <div class="flex w-[102px] shrink-0 flex-col">
+                <span class="text-[13px] font-medium leading-[1.3846] text-[var(--m3-on-surface)]">${p.time}</span>
+                ${p.date ? `<span class="text-[11px] leading-[1.4545] text-[var(--m3-on-surface-variant)]">${p.date}</span>` : ""}
               </div>
 
-              <div class="flex h-9 w-[290px] items-center gap-[3px] rounded-[10px] bg-[var(--sand)] p-[3px]">
-                ${statusBtn(idx, p.status, "hadir", "Hadir", "bg-[var(--success)]", "check")}
-                ${statusBtn(idx, p.status, "izin", "Izin", "bg-[var(--warning)]", "file-check")}
-                ${statusBtn(idx, p.status, "alpa", "Alpa", "bg-[var(--error)]", "x")}
+              <div class="flex h-8 w-[238px] shrink-0 items-center gap-[2px] rounded-[16px] bg-[var(--m3-surface-high)] p-[2px]">
+                ${statusBtn(idx, p.status, "hadir", "Hadir", "bg-[var(--m3-success-container)] text-[var(--m3-success)]", "check")}
+                ${statusBtn(idx, p.status, "izin", "Izin", "bg-[var(--m3-warning-container)] text-[var(--m3-warning)]", "schedule")}
+                ${statusBtn(idx, p.status, "alpa", "Alpa", "bg-[var(--m3-error-container)] text-[var(--m3-error)]", "close")}
               </div>
 
-              <div class="flex w-[64px] justify-center">
+              <div class="flex w-[64px] shrink-0 justify-end">
                 <button
                   type="button"
                   data-note-idx="${idx}"
                   aria-label="Catatan untuk ${p.name}"
-                  class="flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[8px] ${noteBtnClass}"
+                  class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[16px] ${noteBtnClass}"
                 >
-                  <i data-lucide="message-square" class="h-[13px] w-[13px]"></i>
+                  <span class="material-symbols-rounded text-[18px]">edit_note</span>
                 </button>
               </div>
             </div>
@@ -677,7 +682,6 @@
 
       document.getElementById("attendance-count-text").textContent =
         `Menampilkan ${filtered.length} dari 24 peserta`;
-      lucide.createIcons();
     }
 
     rowsEl.addEventListener("click", (e) => {

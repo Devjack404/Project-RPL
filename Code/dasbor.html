@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DayaMuda · Dasbor Pengurus</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&family=Roboto+Flex:opsz,wght@8..144,400..600&family=Roboto:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    :root {
+      --m3-surface: #FEF7FF;
+      --m3-surface-low: #F7F2FA;
+      --m3-surface-container: #F3EDF7;
+      --m3-surface-high: #ECE6F0;
+      --m3-surface-highest: #E6E0E9;
+      --m3-white: #FFFFFF;
+      --m3-primary: #6750A4;
+      --m3-primary-container: #EADDFF;
+      --m3-on-primary-container: #21005D;
+      --m3-secondary-container: #E8DEF8;
+      --m3-on-secondary-container: #1D192B;
+      --m3-tertiary: #7D5260;
+      --m3-tertiary-container: #FFD8E4;
+      --m3-on-tertiary-container: #31111D;
+      --m3-on-surface: #1D1B20;
+      --m3-on-surface-variant: #49454F;
+      --m3-outline: #79747E;
+      --m3-outline-variant: #CAC4D0;
+      --m3-success: #14653F;
+      --m3-warning-container: #FFE7B8;
+      --m3-warning: #6B4E00;
+      --m3-error: #B3261E;
+    }
+
+    @layer base {
+      html,
+      body {
+        height: 100%;
+      }
+
+      .font-display-flex {
+        font-family: "Roboto Flex", "Roboto", ui-sans-serif, system-ui, sans-serif;
+      }
+
+      .font-roboto {
+        font-family: "Roboto", ui-sans-serif, system-ui, sans-serif;
+      }
+
+      .material-symbols-rounded {
+        font-family: "Material Symbols Rounded";
+        font-weight: normal;
+        font-style: normal;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 20;
+        user-select: none;
+      }
+    }
+  </style>
+</head>
+<body class="font-roboto h-full bg-[var(--m3-surface)] text-[var(--m3-on-surface)] antialiased">
+  <div class="flex min-h-screen w-full bg-[var(--m3-surface)]">
+    <!-- M3 Navigation Drawer (280px) -->
+    <aside class="hidden w-[280px] shrink-0 flex-col gap-[10px] bg-[var(--m3-surface-low)] px-3 py-4 lg:flex">
+      <!-- Program Selector -->
+      <button
+        type="button"
+        data-preview="Pemilihan angkatan/program (mode UI)"
+        class="flex w-full cursor-pointer items-center gap-[10px] rounded-[16px] bg-[var(--m3-surface-high)] px-3 py-[10px] text-left transition-colors hover:bg-[var(--m3-surface-highest)]"
+      >
+        <div class="flex min-w-0 flex-1 flex-col gap-[2px]">
+          <span class="text-[11px] font-medium leading-[1.4545] tracking-[0.8px] text-[var(--m3-on-surface-variant)]">
+            PROGRAM AKTIF
+          </span>
+          <span class="truncate text-[13px] font-medium leading-[1.3846] text-[var(--m3-on-surface)]">
+            Digital Marketing · B3
+          </span>
+        </div>
+        <span class="material-symbols-rounded text-[18px] text-[var(--m3-on-surface-variant)]">unfold_more</span>
+      </button>
+
+      <!-- Nav KELOLA -->
+      <nav aria-label="Menu kelola" class="flex w-full flex-col gap-[2px]">
+        <div class="px-4 py-[10px]">
+          <span class="text-[11px] font-medium leading-[1.4545] tracking-[0.8px] text-[var(--m3-on-surface-variant)]">
+            KELOLA
+          </span>
+        </div>
+
+        <a
+          href="./dasbor.html"
+          aria-current="page"
+          class="flex h-12 w-full items-center gap-3 rounded-[24px] bg-[var(--m3-secondary-container)] px-4 text-[14px] font-medium leading-[1.4286] text-[var(--m3-on-secondary-container)]"
+        >
+          <span class="material-symbols-rounded text-[20px]">dashboard</span>
+          <span>Dasbor</span>
+        </a>
+
+        <a
+          href="./pendaftaran.html"
+          class="flex h-12 w-full items-center gap-3 rounded-[24px] px-4 text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
+        >
+          <span class="material-symbols-rounded text-[20px]">how_to_reg</span>
+          <span>Pendaftaran</span>
+        </a>
+
+        <a
+          href="./kehadiran.html"
+          class="flex h-12 w-full items-center gap-3 rounded-[24px] px-4 text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
+        >
+          <span class="material-symbols-rounded text-[20px]">fact_check</span>
+          <span>Kehadiran</span>
+        </a>
+
+        <a
+          href="./penilaian.html"
+          class="flex h-12 w-full items-center gap-3 rounded-[24px] px-4 text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
+        >
+          <span class="material-symbols-rounded text-[20px]">star</span>
+          <span>Penilaian</span>
+        </a>
+
+        <a
+          href="./penilaian.html#surat-hasil"
+          class="flex h-12 w-full items-center gap-3 rounded-[24px] px-4 text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
+        >
+          <span class="material-symbols-rounded text-[20px]">description</span>
+          <span>Surat hasil</span>
+        </a>
+      </nav>
+
+      <!-- Nav ADMINISTRASI -->
+      <nav aria-label="Menu administrasi" class="flex w-full flex-col gap-[2px]">
+        <div class="px-4 py-[10px]">
+          <span class="text-[11px] font-medium leading-[1.4545] tracking-[0.8px] text-[var(--m3-on-surface-variant)]">
+            ADMINISTRASI
+          </span>
+        </div>
+
+        <button
+          type="button"
+          data-preview="Halaman Peserta belum tersedia di preview"
+          class="flex h-12 w-full cursor-pointer items-center gap-3 rounded-[24px] px-4 text-left text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
+        >
+          <span class="material-symbols-rounded text-[20px]">group</span>
+          <span>Peserta</span>
+        </button>
+
+        <button
+          type="button"
+          data-preview="Halaman Peran & akses belum tersedia di preview"
+          class="flex h-12 w-full cursor-pointer items-center gap-3 rounded-[24px] px-4 text-left text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
+        >
+          <span class="material-symbols-rounded text-[20px]">admin_panel_settings</span>
+          <span>Peran &amp; akses</span>
+        </button>
+
+        <button
+          type="button"
+          data-preview="Halaman Pengaturan belum tersedia di preview"
+          class="flex h-12 w-full cursor-pointer items-center gap-3 rounded-[24px] px-4 text-left text-[14px] font-normal leading-[1.4286] text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-high)]"
+        >
+          <span class="material-symbols-rounded text-[20px]">settings</span>
+          <span>Pengaturan</span>
+        </button>
+      </nav>
+
+      <div class="flex-1"></div>
+
+      <!-- User Card -->
+      <div class="flex w-full items-center gap-[10px] rounded-[28px] bg-[var(--m3-surface-high)] p-2">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--m3-tertiary-container)] text-[12px] font-medium leading-[1.3333] text-[var(--m3-on-tertiary-container)]">
+          HN
+        </div>
+        <div class="flex min-w-0 flex-1 flex-col">
+          <span class="truncate text-[13px] font-medium leading-[1.3846] text-[var(--m3-on-surface)]">Hendra Nugroho</span>
+          <span class="truncate text-[11px] leading-[1.4545] text-[var(--m3-on-surface-variant)]">Pengurus inti</span>
+        </div>
+        <a
+          href="./index.html"
+          title="Keluar ke halaman masuk"
+          class="flex h-8 w-8 items-center justify-center rounded-full text-[var(--m3-on-surface-variant)] transition-colors hover:bg-[var(--m3-surface-highest)]"
+        >
+          <span class="material-symbols-rounded text-[18px]">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <!-- Top App Bar (80px) -->
+      <header class="flex min-h-[80px] flex-wrap items-center justify-between gap-4 px-7 py-3">
+        <div class="flex min-w-0 flex-1 flex-col gap-[2px]">
+          <h1 class="font-display-flex text-[22px] font-medium leading-[1.2727] text-[var(--m3-on-surface)]">
+            Dasbor pengurus
+          </h1>
+          <p class="text-[12px] leading-[1.3333] text-[var(--m3-on-surface-variant)]">
+            Ringkasan performa kelas pelatihan DayaMuda
+          </p>
+        </div>
+
+        <button
+          type="button"
+          data-preview="Masuk sebagai Hendra Nugroho (Pengurus inti)"
+          class="flex h-11 cursor-pointer items-center gap-2 rounded-[22px] bg-[var(--m3-surface-high)] pl-1 pr-3 transition-colors hover:bg-[var(--m3-surface-highest)]"
+        >
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--m3-tertiary)] text-[12px] font-medium leading-[1.3333] text-[var(--m3-white)]">
+            HN
+          </span>
+          <span class="text-[13px] font-medium leading-[1.3846] text-[var(--m3-on-surface)]">Hendra N.</span>
+          <span class="material-symbols-rounded text-[18px] text-[var(--m3-on-surface-variant)]">keyboard_arrow_down</span>
+        </button>
+      </header>
+
+      <!-- Body -->
+      <main class="flex flex-1 flex-col gap-5 px-7 pb-7 pt-2">
+        <!-- Class Selector Row -->
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="flex w-full max-w-[420px] flex-col gap-[6px]">
+            <label for="class-select" class="text-[12px] font-medium leading-[1.3333] text-[var(--m3-on-surface-variant)]">
+              Kelas pelatihan
+            </label>
+            <div class="relative flex h-[56px] w-full items-center gap-2 rounded-t-[4px] border-b border-[var(--m3-on-surface-variant)] bg-[var(--m3-surface-highest)] px-4">
+              <span class="material-symbols-rounded text-[20px] text-[var(--m3-on-surface-variant)]">school</span>
+              <select
+                id="class-select"
+                class="w-full flex-1 cursor-pointer appearance-none bg-transparent pr-6 text-[16px] leading-[1.5] text-[var(--m3-on-surface)] focus:outline-none"
+              >
+                <option value="dm-b3">Digital Marketing · Angkatan 3</option>
+                <option value="web-b2">Pemrograman Web Dasar · Angkatan 2</option>
+                <option value="craft-b4">Kewirausahaan UMKM · Angkatan 4</option>
+              </select>
+              <span class="material-symbols-rounded pointer-events-none absolute right-4 text-[22px] text-[var(--m3-on-surface-variant)]">arrow_drop_down</span>
+            </div>
+          </div>
+
+          <span class="text-[12px] leading-[1.3333] text-[var(--m3-on-surface-variant)]">
+            Diperbarui 12 Mar 2024 · 17:05
+          </span>
+        </div>
+
+        <!-- Quota Warning Banner -->
+        <section
+          id="quota-warning-banner"
+          class="flex flex-wrap items-center gap-[14px] rounded-[16px] bg-[var(--m3-warning-container)] p-4 text-[var(--m3-warning)]"
+        >
+          <span class="material-symbols-rounded text-[22px]">error</span>
+          <div class="flex min-w-[240px] flex-1 flex-col gap-[2px]">
+            <h2 id="banner-title" class="text-[14px] font-medium leading-[1.4286]">
+              Kuota peserta disetujui belum terpenuhi
+            </h2>
+            <p id="banner-desc" class="text-[12px] leading-[1.3333]">
+              Baru 14 dari minimal 20 peserta disetujui untuk kelas ini. Pertimbangkan memperpanjang masa pendaftaran.
+            </p>
+          </div>
+          <a
+            href="./pendaftaran.html"
+            class="flex h-9 items-center justify-center rounded-[18px] px-4 text-[13px] font-medium leading-[1.3846] text-[var(--m3-warning)] transition-colors hover:bg-[var(--m3-warning)]/10"
+          >
+            Lihat pendaftaran
+          </a>
+          <button
+            id="dismiss-banner-btn"
+            type="button"
+            aria-label="Tutup peringatan"
+            class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[16px] text-[var(--m3-warning)] transition-colors hover:bg-[var(--m3-warning)]/10"
+          >
+            <span class="material-symbols-rounded text-[16px]">close</span>
+          </button>
+        </section>
+
+        <!-- Summary Card -->
+        <section class="flex w-full flex-col gap-6 rounded-[24px] bg-[var(--m3-surface-low)] p-7">
+          <!-- Summary Head -->
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-col gap-1">
+              <h2 class="text-[17px] font-medium leading-[1.4706] text-[var(--m3-on-surface)]">
+                Ringkasan kelas
+              </h2>
+              <p id="summary-sub" class="text-[12px] leading-[1.3333] text-[var(--m3-on-surface-variant)]">
+                Digital Marketing · Angkatan 3 · Desa Sumbermulyo
+              </p>
+            </div>
+
+            <button
+              id="forward-report-btn"
+              type="button"
+              class="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[22px] bg-[var(--m3-primary)] px-5 text-[14px] font-medium leading-[1.4286] text-[var(--m3-white)] transition-opacity hover:opacity-95"
+            >
+              <span class="material-symbols-rounded text-[18px]">ios_share</span>
+              <span>Teruskan laporan ke desa</span>
+            </button>
+          </div>
+
+          <!-- Stat Grid (4 columns x 2 rows) -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="flex flex-col gap-[10px] rounded-[16px] bg-[var(--m3-surface-container)] p-[18px]">
+              <span class="text-[11px] font-medium leading-[1.4545] tracking-[0.8px] text-[var(--m3-on-surface-variant)]">PENDAFTAR</span>
+              <span id="stat-pendaftar" class="font-display-flex text-[32px] font-medium leading-[1.1875] tracking-[-0.5px] text-[var(--m3-on-surface)]">28</span>
+            </div>
+
+            <div class="flex flex-col gap-[10px] rounded-[16px] bg-[var(--m3-surface-container)] p-[18px]">
+              <span class="text-[11px] font-medium leading-[1.4545] tracking-[0.8px] text-[var(--m3-on-surface-variant)]">DISETUJUI</span>
+              <span id="stat-disetujui" class="font-display-flex text-[32px] font-medium leading-[1.1875] tracking-[-0.5px] text-[var(--m3-primary)]">14</span>
+            </div>
+
+            <div class="flex flex-col gap-[10px] rounded-[16px] bg-[var(--m3-surface-container)] p-[18px]">
+              <span class="text-[11px] font-medium leading-[1.4545] tracking-[0.8px] text-[var(--m3-on-surface-variant)]">DITOLAK</span>
+              <span id="stat-ditolak" class="font-display-flex text-[32px] font-medium leading-[1.1875] tracking-[-0.5px] text-[var(--m3-error)]">9</span>
+            </div>
+
+            <div class="flex flex-col gap-[10px] rounded-[16px] bg-[var(--m3-surface-container)] p-[18px]">
+              <span class="text-[11px] font-medium leading-[1.4545] tracking-[0.8px] text-[var(--m3-on-surface-variant)]">MUNDUR</span>
+              <span id="stat-mundur" class="font-display-flex text-[32px] font-medium leading-[1.1875] tracking-[-0.5px] text-[var(--m3-on-surface-variant)]">5</span>
+            </div>
+
+            <div class="flex flex-col gap-[10px] rounded-[16px] bg-[var(--m3-surface-container)] p-[18px]">
+              <span class="text-[11px] font-medium leading-[1.4545] tracking-[0.8px] text-[var(--m3-on-surface-variant)]">RATA-RATA KEHADIRAN</span>
+              <span id="stat-kehadiran" class="font-display-flex text-[32px] font-medium leading-[1.1875] tracking-[-0.5px] text-[var(--m3-on-surface)]">81%</span>
+            </div>
+
+            <div class="flex flex-col gap-[10px] rounded-[16px] bg-[var(--m3-surface-container)] p-[18px]">
+              <span class="text-[11px] font-medium leading-[1.4545] tracking-[0.8px] text-[var(--m3-on-surface-variant)]">LULUS</span>
+              <span id="stat-lulus" class="font-display-flex text-[32px] font-medium leading-[1.1875] tracking-[-0.5px] text-[var(--m3-success)]">11</span>
+            </div>
+
+            <div class="flex flex-col gap-[10px] rounded-[16px] bg-[var(--m3-surface-container)] p-[18px]">
+              <span class="text-[11px] font-medium leading-[1.4545] tracking-[0.8px] text-[var(--m3-on-surface-variant)]">TIDAK LULUS</span>
+              <span id="stat-tidak-lulus" class="font-display-flex text-[32px] font-medium leading-[1.1875] tracking-[-0.5px] text-[var(--m3-error)]">3</span>
+            </div>
+
+            <div aria-hidden="true" class="hidden lg:block"></div>
+          </div>
+
+          <!-- Note Row -->
+          <div class="flex items-center gap-2 text-[var(--m3-on-surface-variant)]">
+            <span class="material-symbols-rounded text-[14px]">shield</span>
+            <span class="text-[11px] leading-[1.4545]">
+              Ringkasan agregat tanpa data identitas pribadi (NIK) peserta.
+            </span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Preview Toast -->
+  <div
+    id="preview-toast"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-6 right-6 z-30 translate-y-2 rounded-[16px] border border-[var(--m3-outline-variant)] bg-[var(--m3-white)] px-4 py-3 text-[12.5px] font-medium text-[var(--m3-on-surface)] opacity-0 shadow-[0_6px_20px_rgba(29,27,32,0.12)] transition-all duration-200"
+  ></div>
+
+  <script>
+    const classStats = {
+      "dm-b3": {
+        sub: "Digital Marketing · Angkatan 3 · Desa Sumbermulyo",
+        pendaftar: "28",
+        disetujui: "14",
+        ditolak: "9",
+        mundur: "5",
+        kehadiran: "81%",
+        lulus: "11",
+        tidakLulus: "3",
+        warning: true,
+        warningDesc:
+          "Baru 14 dari minimal 20 peserta disetujui untuk kelas ini. Pertimbangkan memperpanjang masa pendaftaran.",
+      },
+      "web-b2": {
+        sub: "Pemrograman Web Dasar · Angkatan 2 · Desa Sumbermulyo",
+        pendaftar: "34",
+        disetujui: "26",
+        ditolak: "6",
+        mundur: "2",
+        kehadiran: "88%",
+        lulus: "24",
+        tidakLulus: "2",
+        warning: false,
+      },
+      "craft-b4": {
+        sub: "Kewirausahaan UMKM · Angkatan 4 · Desa Sumbermulyo",
+        pendaftar: "21",
+        disetujui: "16",
+        ditolak: "3",
+        mundur: "2",
+        kehadiran: "76%",
+        lulus: "12",
+        tidakLulus: "4",
+        warning: true,
+        warningDesc:
+          "Baru 16 dari minimal 20 peserta disetujui untuk kelas ini. Pertimbangkan memperpanjang masa pendaftaran.",
+      },
+    };
+
+    const toastEl = document.getElementById("preview-toast");
+    let toastTimer;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("opacity-0", "translate-y-2");
+      toastEl.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add("opacity-0", "translate-y-2");
+        toastEl.classList.remove("opacity-100", "translate-y-0");
+      }, 2400);
+    }
+
+    const bannerEl = document.getElementById("quota-warning-banner");
+    document.getElementById("class-select").addEventListener("change", (e) => {
+      const data = classStats[e.target.value];
+      document.getElementById("summary-sub").textContent = data.sub;
+      document.getElementById("stat-pendaftar").textContent = data.pendaftar;
+      document.getElementById("stat-disetujui").textContent = data.disetujui;
+      document.getElementById("stat-ditolak").textContent = data.ditolak;
+      document.getElementById("stat-mundur").textContent = data.mundur;
+      document.getElementById("stat-kehadiran").textContent = data.kehadiran;
+      document.getElementById("stat-lulus").textContent = data.lulus;
+      document.getElementById("stat-tidak-lulus").textContent = data.tidakLulus;
+
+      if (data.warning) {
+        document.getElementById("banner-desc").textContent = data.warningDesc;
+        bannerEl.classList.remove("hidden");
+      } else {
+        bannerEl.classList.add("hidden");
+      }
+      showToast(`Menampilkan ringkasan ${data.sub.split(" · ")[0]}`);
+    });
+
+    document.getElementById("dismiss-banner-btn").addEventListener("click", () => {
+      bannerEl.classList.add("hidden");
+    });
+
+    document.getElementById("forward-report-btn").addEventListener("click", () => {
+      showToast("Preview UI: Ringkasan laporan diteruskan ke pemerintah desa");
+    });
+
+    document.querySelectorAll("[data-preview]").forEach((el) => {
+      el.addEventListener("click", () => showToast(el.dataset.preview));
+    });
+  </script>
+</body>
+</html>
+
