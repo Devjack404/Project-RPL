@@ -22,4 +22,16 @@ function formatTanggal(teks) {
     .format(new Date(Date.UTC(y, m - 1, d)));
 }
 
-module.exports = { tanggalDiZona, formatWaktu, formatTanggal };
+/** "Kamis, 28 Jan 2027 · 08.00–11.00 WIB" untuk jadwal sesi (mulai/selesai: Date). */
+function formatSesi(mulai, selesai, zona) {
+  const hari = new Intl.DateTimeFormat('id-ID', { timeZone: zona, weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }).format(mulai);
+  const jam = (d) => new Intl.DateTimeFormat('id-ID', { timeZone: zona, hour: '2-digit', minute: '2-digit' }).format(d);
+  return `${hari} · ${jam(mulai)}–${jam(selesai)} ${SINGKATAN_ZONA[zona] || zona}`;
+}
+
+/** "5 Jan" untuk chip sesi. */
+function formatTanggalPendek(date, zona) {
+  return new Intl.DateTimeFormat('id-ID', { timeZone: zona, day: 'numeric', month: 'short' }).format(date);
+}
+
+module.exports = { tanggalDiZona, formatWaktu, formatTanggal, formatSesi, formatTanggalPendek };

@@ -1,0 +1,6 @@
+<%# Isi dialog koreksi presensi: alasan wajib, ikut tercatat di jejak audit. %>
+<p class="dialog-body"><span x-text="koreksi.length"></span> presensi sudah tersimpan di server dan akan diubah. Alasan koreksi dicatat di jejak audit.</p>
+<div class="mt-4">
+  <%- include('../../partials/text-field', { field: { id: 'alasan-koreksi', name: 'alasan_koreksi', label: 'Alasan koreksi', rows: 2, required: true,
+        maxlength: 255, surface: 'high', support: 'Wajib diisi. Contoh: salah pilih saat mengisi.', attrs: 'x-model="alasanKoreksi" x-ref="alasanKoreksi"' } }) %>
+</div>

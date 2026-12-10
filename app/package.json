@@ -29,6 +29,7 @@
     "express-rate-limit": "^8.7.6",
     "express-session": "^1.19.0",
     "helmet": "^9.0.0",
+    "idb": "^8.0.4",
     "mariadb": "^3.5.5"
   },
   "devDependencies": {

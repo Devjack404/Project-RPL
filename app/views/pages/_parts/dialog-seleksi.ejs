@@ -1,0 +1,14 @@
+<%# Dialog Tolak / Setujui / galat server, dipakai halaman antrean dan detail. %>
+<%- include('../../partials/dialog', { dlg: { id: 'dlg-tolak', headline: 'Tolak pendaftaran?', headlineAttrs: 'x-text="\'Tolak \' + target.nama + \'?\'"',
+      content: '../pages/_parts/tolak-isi', formAttrs: '@submit="tolak($event)" novalidate',
+      actions: [ { label: 'Batal', variant: 'text', type: 'submit', attrs: 'value="batal" formnovalidate' },
+                 { label: 'Tolak pendaftaran', variant: 'text-danger', type: 'submit', attrs: 'value="ok"' } ] } }) %>
+
+<%- include('../../partials/dialog', { dlg: { id: 'dlg-setujui', headline: 'Setujui pendaftaran?', headlineAttrs: 'x-text="\'Setujui \' + target.nama + \'?\'"',
+      content: '../pages/_parts/setujui-isi', formAttrs: '@submit="setujui($event)"',
+      actions: [ { label: 'Batal', variant: 'text', type: 'submit', attrs: 'value="batal"' },
+                 { label: 'Setujui', variant: 'text', type: 'submit', attrs: 'value="ok"' } ] } }) %>
+
+<%- include('../../partials/dialog', { dlg: { id: 'dlg-galat', icon: 'error', iconCls: 'text-error', headline: '', headlineAttrs: 'x-text="galat.judul"',
+      content: '../pages/_parts/galat-isi', attrs: '@close="muatUlang()"',
+      actions: [ { label: 'Muat ulang antrean', variant: 'text', type: 'submit', attrs: 'value="ok"' } ] } }) %>

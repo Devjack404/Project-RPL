@@ -3,17 +3,22 @@ const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const { AppError } = require('../lib/galat');
 const { cocokRahasia, cocokTiruan } = require('../lib/keamanan');
-const { wajibMasuk } = require('../middleware/peran');
+const { wajibMasuk, wajibPeran } = require('../middleware/peran');
 const { apiTidakDitemukan, wajibJson } = require('../middleware/galat');
 const pendaftaran = require('../services/pendaftaran');
 const { kelasPublik } = require('../services/kelas');
+const seleksi = require('../services/seleksi');
+const presensi = require('../services/presensi');
 
 /**
  * @param {{ pool: import('mariadb').Pool, cfg: object, jam: () => Date }} deps
  */
 function apiRouter({ pool, cfg, jam }) {
   const r = express.Router();
-  r.use(express.json({ limit: '10kb' }));
+  // Isi JSON kecil (10 kB); paket presensi boleh lebih besar (sampai 100 presensi).
+  const jsonKecil = express.json({ limit: '10kb' });
+  const jsonPaket = express.json({ limit: '64kb' });
+  r.use((req, res, next) => (req.path === '/presensi/batch-sync' ? jsonPaket : jsonKecil)(req, res, next));
   r.use(wajibJson);
   r.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
@@ -117,6 +122,35 @@ function apiRouter({ pool, cfg, jam }) {
 
   r.get('/auth/saya', wajibMasuk, (req, res) => {
     res.json({ status: 'success', data: { nama: req.pengguna.nama, username: req.pengguna.username, peran: req.pengguna.peran } });
+  });
+
+  // ---- Antrean seleksi (REQ-F02): Selektor; Pengurus inti boleh melihat (matriks G1 5.3). NIK hanya samaran. ----
+  r.get('/seleksi', wajibPeran('SELEKTOR', 'PENGURUS'), async (req, res, next) => {
+    try {
+      const kelasId = Number(req.query.kelas_id);
+      if (!Number.isSafeInteger(kelasId) || kelasId <= 0) {
+        throw new AppError(400, 'ERR_VALIDATION', 'Pilih kelas.', { field: 'kelas_id' });
+      }
+      const hasil = await seleksi.antrean(pool, kelasId, { cfg, sekarang: jam() });
+      if (!hasil) throw new AppError(404, 'ERR_NOT_FOUND', 'Kelas tidak ditemukan.');
+      res.json({ status: 'success', data: hasil });
+    } catch (err) { next(err); }
+  });
+
+  // ---- API 2: PATCH /api/v1/seleksi/{pendaftaran_id} (REQ-F02, REQ-D01, REQ-D05) · Selektor ----
+  r.patch('/seleksi/:id', wajibPeran('SELEKTOR'), async (req, res, next) => {
+    try {
+      const data = await seleksi.putuskan(pool, Number(req.params.id), req.body, { pelaku: req.pengguna, sekarang: jam() });
+      res.json({ status: 'success', data });
+    } catch (err) { next(err); }
+  });
+
+  // ---- API 3: POST /api/v1/presensi/batch-sync (REQ-F03, REQ-N01, REQ-N02) · Instruktur kelas itu ----
+  r.post('/presensi/batch-sync', wajibPeran('INSTRUKTUR'), async (req, res, next) => {
+    try {
+      const data = await presensi.sinkron(pool, req.body, { pelaku: req.pengguna, sekarang: jam() });
+      res.json({ status: 'success', data });
+    } catch (err) { next(err); }
   });
 
   r.use(apiTidakDitemukan);

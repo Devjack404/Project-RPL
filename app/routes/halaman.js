@@ -1,16 +1,36 @@
-// Halaman EJS. Pendaftaran sudah tersambung ke basis data; halaman lain masih memakai
-// data contoh dari lib/sample-data.js sampai slice berikutnya.
+// Halaman EJS. Pendaftaran, login staf, dan antrean seleksi sudah tersambung ke basis data;
+// presensi dan status pemuda masih memakai data contoh dari lib/sample-data.js.
 const express = require('express');
 const data = require('../lib/sample-data');
 const { kelasPublik } = require('../services/kelas');
+const seleksi = require('../services/seleksi');
+const presensi = require('../services/presensi');
 const { formatWaktu } = require('../lib/waktu');
+const { halamanPeran, berandaPeran, jalurAman } = require('../middleware/peran');
 
 // Membuat daftar chip "keadaan contoh" untuk pemilih prototipe.
 const states = (base, current, list) =>
   list.map(([key, label]) => ({ href: key ? `${base}?contoh=${key}` : base, label, active: (current || '') === key }));
 
-function halamanRouter({ pool, cfg }) {
+function halamanRouter({ pool, cfg, jam }) {
   const r = express.Router();
+
+  // ---- Login staf (UC-01). Formulir mengirim JSON ke POST /api/v1/auth/masuk. ----
+  r.get('/masuk', (req, res) => {
+    const ke = jalurAman(req.query.ke);
+    if (req.pengguna) return res.redirect(ke || berandaPeran(req.pengguna.peran));
+    res.set('Cache-Control', 'no-store');
+    return res.render('pages/masuk', { title: 'Masuk staf', ke, scripts: ['/js/pages/masuk.js'] });
+  });
+
+  // Keluar lewat formulir POST biasa (tanpa JavaScript). Cookie SameSite=Strict menahan permintaan dari situs lain.
+  r.post('/keluar', (req, res, next) => {
+    req.session.destroy((err) => {
+      if (err) return next(err);
+      res.clearCookie(cfg.sesi.nama, { httpOnly: true, sameSite: 'strict', secure: cfg.sesi.cookieSecure });
+      return res.redirect(303, '/masuk');
+    });
+  });
 
   r.get('/', (req, res) => res.render('pages/index', { title: 'Prototipe' }));
 
@@ -92,28 +112,59 @@ function halamanRouter({ pool, cfg }) {
     });
   });
 
-  // ---- Presensi instruktur (masih data contoh) ----
-  r.get('/instruktur/presensi', (req, res) => {
-    const contoh = req.query.contoh || '';
-    res.render('pages/presensi', {
-      title: 'Presensi', contoh, ...data, sesiAktif: 8,
-      states: states('/instruktur/presensi', contoh, [
-        ['', 'Online'], ['offline', 'Offline · 5 tertahan'],
-      ]),
-      scripts: ['/js/pages/presensi.js'],
-    });
+  // ---- Presensi instruktur (REQ-F03, REQ-N02): kelas BERJALAN yang diampu, satu sesi per halaman. ----
+  // Halaman ini disimpan Service Worker agar tetap terbuka tanpa sinyal; isinya hanya nama peserta (REQ-N01).
+  r.get('/instruktur/presensi', halamanPeran('INSTRUKTUR'), async (req, res, next) => {
+    try {
+      const daftarKelas = await presensi.kelasDiampu(pool, req.pengguna.id);
+      const kelas = daftarKelas.find((k) => String(k.id) === String(req.query.kelas)) || daftarKelas[0] || null;
+      const d = kelas
+        ? await presensi.dataSesi(pool, { kelasId: kelas.id, nomorSesi: Number(req.query.sesi), cfg, sekarang: jam() })
+        : { sesi: [], aktif: null, peserta: [] };
+      res.set('Cache-Control', 'no-store');
+      return res.render('pages/presensi', {
+        title: 'Presensi', daftarKelas, kelas, ...d, ujiSinyal: !cfg.produksi,
+        modules: ['/js/pages/presensi.js'],
+      });
+    } catch (err) { return next(err); }
   });
 
-  // ---- Antrean seleksi (masih data contoh) ----
-  r.get('/selektor/antrean', (req, res) => {
-    const contoh = req.query.contoh || '';
-    res.render('pages/antrean', {
-      title: 'Antrean seleksi', contoh, ...data, kelas: data.KELAS[0],
-      states: states('/selektor/antrean', contoh, [
-        ['', 'Normal'], ['kuota-409', 'Galat: kuota baru penuh'], ['sudah-diputuskan', 'Galat: sudah diputuskan'], ['kosong', 'Antrean kosong'],
-      ]),
-      scripts: ['/js/pages/antrean.js'],
-    });
+  // ---- Antrean seleksi (REQ-F02, REQ-D01): Selektor memutuskan; Pengurus inti hanya melihat. ----
+  r.get('/selektor/antrean', halamanPeran('SELEKTOR', 'PENGURUS'), async (req, res, next) => {
+    try {
+      const daftarKelas = await kelasPublik(pool);
+      const pilih = daftarKelas.find((k) => String(k.id) === String(req.query.kelas))
+        || daftarKelas.find((k) => k.status === 'DIBUKA') || daftarKelas[0] || null;
+      const hasil = pilih ? await seleksi.antrean(pool, pilih.id, { cfg, sekarang: jam() }) : null;
+      res.set('Cache-Control', 'no-store');
+      return res.render('pages/antrean', {
+        title: 'Antrean seleksi',
+        daftarKelas,
+        kelas: hasil ? hasil.kelas : null,
+        antrean: hasil ? hasil.antrean : [],
+        bolehPutuskan: req.pengguna.peran === 'SELEKTOR',
+        ALASAN_TOLAK: seleksi.ALASAN_SARAN,
+        scripts: ['/js/pages/antrean.js'],
+      });
+    } catch (err) { return next(err); }
+  });
+
+  // Detail pendaftar. NIK utuh hanya untuk Selektor (REQ-N01); Pengurus inti melihat NIK samaran.
+  r.get('/selektor/antrean/:id', halamanPeran('SELEKTOR', 'PENGURUS'), async (req, res, next) => {
+    try {
+      const id = Number(req.params.id);
+      const d = Number.isSafeInteger(id) && id > 0
+        ? await seleksi.detail(pool, id, { cfg, sekarang: jam(), pelaku: req.pengguna }) : null;
+      if (!d) return res.status(404).type('text/plain; charset=utf-8').send('Pendaftaran tidak ditemukan');
+      res.set('Cache-Control', 'no-store');
+      return res.render('pages/antrean-detail', {
+        title: 'Detail pendaftar',
+        d,
+        bolehPutuskan: req.pengguna.peran === 'SELEKTOR' && d.status_pendaftaran === 'DIAJUKAN',
+        ALASAN_TOLAK: seleksi.ALASAN_SARAN,
+        scripts: ['/js/pages/antrean.js'],
+      });
+    } catch (err) { return next(err); }
   });
 
   // ---- Status & surat pemuda (masih data contoh) ----

@@ -4,8 +4,9 @@ const express = require('express');
 const helmet = require('helmet');
 const { icon, iconSprite, iconUse } = require('./lib/icons');
 const { status } = require('./lib/labels');
+const { formatTanggal } = require('./lib/waktu');
 const { buatSesi } = require('./middleware/sesi');
-const { muatPengguna } = require('./middleware/peran');
+const { muatPengguna, NAMA_PERAN } = require('./middleware/peran');
 const { penanganGalat } = require('./middleware/galat');
 const { apiRouter } = require('./routes/api');
 const { halamanRouter } = require('./routes/halaman');
@@ -27,6 +28,8 @@ function buatApp({ pool, cfg, jam = () => new Date(), log = console }) {
   app.locals.iconSprite = iconSprite;
   app.locals.iconUse = iconUse;
   app.locals.status = status;
+  app.locals.NAMA_PERAN = NAMA_PERAN;
+  app.locals.formatTanggal = formatTanggal;
   app.locals.angka = (n, digit = 2) =>
     Number(n).toLocaleString('id-ID', { minimumFractionDigits: digit, maximumFractionDigits: digit });
 
@@ -49,6 +52,15 @@ function buatApp({ pool, cfg, jam = () => new Date(), log = console }) {
   }));
 
   app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
+  app.get('/vendor/idb.js', (req, res) => {
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.type('text/javascript').sendFile(require.resolve('idb/build/index.js'));
+  });
+  // Service Worker presensi offline (REQ-N02). Dilayani dari akar agar cakupannya seluruh situs.
+  app.get('/sw.js', (req, res) => {
+    res.set('Cache-Control', 'no-cache');
+    res.sendFile(path.join(__dirname, 'public', 'js', 'sw.js'));
+  });
   app.get('/vendor/alpine.js', (req, res) => {
     res.set('Cache-Control', 'public, max-age=86400');
     res.sendFile(require.resolve('alpinejs/dist/cdn.min.js'));
@@ -58,9 +70,10 @@ function buatApp({ pool, cfg, jam = () => new Date(), log = console }) {
   app.locals.sesiStore = sesi.store;
   app.use(sesi.middleware);
   app.use(muatPengguna(pool));
+  app.use((req, res, next) => { res.locals.pengguna = req.pengguna; next(); });
 
   app.use('/api/v1', apiRouter({ pool, cfg, jam }));
-  app.use(halamanRouter({ pool, cfg }));
+  app.use(halamanRouter({ pool, cfg, jam }));
 
   app.use((req, res) => res.status(404).type('text/plain; charset=utf-8').send('Halaman tidak ditemukan'));
   app.use(penanganGalat(log));

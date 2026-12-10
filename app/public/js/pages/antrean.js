@@ -1,18 +1,16 @@
-/* Antrean seleksi (prototipe). Keputusan final: tidak ada tombol Urungkan (REQ-F02).
-   Contoh galat dari server: 409 ERR_QUOTA_FULL dan 409 ERR_ALREADY_DECIDED (REQ-D01). */
+/* Antrean seleksi: keputusan dikirim ke PATCH /api/v1/seleksi/{id} (REQ-F02, REQ-D01).
+   Keputusan final: tidak ada tombol Urungkan. Galat 409 dari server (kuota baru penuh,
+   sudah diputuskan Selektor lain) ditampilkan di dialog lalu antrean dimuat ulang. */
 (function () {
   'use strict';
 
-  var GALAT = {
-    'kuota-409': {
-      judul: 'Kuota baru saja penuh',
-      isi: 'Selektor lain baru saja menyetujui pendaftar terakhir, jadi kuota sudah terisi semua. Pendaftar ini tidak bisa disetujui dan sisa antrean ditolak otomatis oleh sistem.',
-    },
-    'sudah-diputuskan': {
-      judul: 'Sudah diputuskan',
-      isi: 'Pendaftaran ini sudah diputuskan oleh Selektor lain. Keputusan tidak bisa diubah. Antrean akan dimuat ulang.',
-    },
+  var JUDUL = {
+    ERR_QUOTA_FULL: 'Kuota baru saja penuh',
+    ERR_ALREADY_DECIDED: 'Sudah diputuskan',
+    ERR_CLASS_NOT_OPEN: 'Kelas tidak membuka pendaftaran',
+    ERR_NOT_FOUND: 'Pendaftaran tidak ditemukan',
   };
+  var PESAN_SIMPAN = 'dm.pesan';
 
   document.addEventListener('alpine:init', function () {
     window.Alpine.data('antrean', function (cfg) {
@@ -22,13 +20,23 @@
         jumlah: cfg.jumlah,
         target: { id: null, nama: '' },
         alasan: '',
+        sibuk: false,
         galat: { judul: '', isi: '' },
 
+        init: function () {
+          // Pesan dari halaman sebelumnya (detail → antrean, atau muat ulang setelah kuota penuh).
+          var pesan = sessionStorage.getItem(PESAN_SIMPAN);
+          if (pesan) {
+            sessionStorage.removeItem(PESAN_SIMPAN);
+            setTimeout(function () { window.M3.snackbar(pesan); }, 300);
+          }
+        },
+
         buka: function (id, aksi) {
+          if (this.sibuk) return;
           this.target = { id: id, nama: cfg.nama[id] };
           this.alasan = '';
-          var field = document.querySelector('#dlg-tolak [data-field="alasan"]');
-          if (field) { field.classList.remove('field-error'); field.querySelector('[data-support]').textContent = 'Wajib diisi, maksimal 255 karakter.'; }
+          this.tandaiAlasan(null);
           window.M3.openDialog(aksi === 'tolak' ? 'dlg-tolak' : 'dlg-setujui');
         },
 
@@ -37,41 +45,89 @@
           this.$refs.alasan.focus();
         },
 
-        // Galat simulasi dari server (pemilih keadaan contoh).
-        cekGalat: function () {
-          var g = GALAT[cfg.contoh];
-          if (!g) return false;
-          var self = this;
-          setTimeout(function () { self.galat = g; window.M3.openDialog('dlg-galat'); }, 250);
-          return true;
+        tandaiAlasan: function (pesan) {
+          var field = document.querySelector('#dlg-tolak [data-field="alasan"]');
+          if (!field) return;
+          field.classList.toggle('field-error', !!pesan);
+          field.querySelector('[data-support]').textContent = pesan || 'Wajib diisi, maksimal 255 karakter.';
+          if (this.$refs.alasan) {
+            if (pesan) this.$refs.alasan.setAttribute('aria-invalid', 'true');
+            else this.$refs.alasan.removeAttribute('aria-invalid');
+          }
         },
 
         tolak: function (e) {
           if (!e.submitter || e.submitter.value !== 'ok') return; // Batal
           if (!this.alasan.trim()) {
-            e.preventDefault();
-            var field = e.target.querySelector('[data-field="alasan"]');
-            field.classList.add('field-error');
-            field.querySelector('[data-support]').textContent = 'Alasan penolakan wajib diisi.';
-            this.$refs.alasan.setAttribute('aria-invalid', 'true');
+            e.preventDefault(); // dialog tetap terbuka
+            this.tandaiAlasan('Alasan penolakan wajib diisi.');
             this.$refs.alasan.focus();
             return;
           }
-          if (this.cekGalat()) return;
-          this.selesai('Pendaftaran ' + this.target.nama + ' ditolak.');
+          this.kirim({ keputusan: 'TOLAK', alasan_penolakan: this.alasan.trim() }, 'Pendaftaran ' + this.target.nama + ' ditolak.');
         },
 
         setujui: function (e) {
           if (!e.submitter || e.submitter.value !== 'ok') return;
-          if (this.cekGalat()) return;
-          this.terisi += 1;
-          this.selesai(this.target.nama + ' disetujui.');
+          this.kirim({ keputusan: 'SETUJUI' }, this.target.nama + ' disetujui.');
+        },
+
+        kirim: function (data, pesanBerhasil) {
+          var self = this;
+          var id = self.target.id;
+          self.sibuk = true;
+          fetch('/api/v1/seleksi/' + encodeURIComponent(id), {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(data),
+          }).then(function (res) {
+            return res.json().catch(function () { return null; }).then(function (body) { return { res: res, body: body }; });
+          }).then(function (r) {
+            var hasil = r.body && r.body.data;
+            var err = r.body && r.body.error;
+            if (r.res.ok && hasil) {
+              var pesan = pesanBerhasil;
+              if (hasil.ditolak_otomatis > 0) {
+                pesan += ' Kuota penuh: ' + hasil.ditolak_otomatis + ' pendaftar lain ditolak otomatis.';
+              } else if (hasil.kuota_penuh && hasil.status_pendaftaran === 'DISETUJUI') {
+                pesan += ' Kuota kelas kini penuh.';
+              }
+              if (cfg.kembali || hasil.ditolak_otomatis > 0) {
+                sessionStorage.setItem(PESAN_SIMPAN, pesan);
+                window.location.href = cfg.kembali || window.location.href;
+                return;
+              }
+              self.sibuk = false;
+              self.terisi = hasil.kuota_disetujui;
+              self.selesai(id, pesan);
+              return;
+            }
+            self.sibuk = false;
+            if (r.res.status === 401) {
+              window.location.href = '/masuk?ke=' + encodeURIComponent(window.location.pathname + window.location.search);
+              return;
+            }
+            if (err && JUDUL[err.code]) {
+              self.galat = { judul: JUDUL[err.code], isi: err.message };
+              window.M3.openDialog('dlg-galat');
+              return;
+            }
+            window.M3.snackbar(err ? err.message : 'Keputusan belum tersimpan. Coba lagi.');
+          }).catch(function () {
+            self.sibuk = false;
+            window.M3.snackbar('Tidak bisa menghubungi server. Keputusan belum tersimpan.');
+          });
+        },
+
+        muatUlang: function () {
+          window.location.href = cfg.kembali || window.location.href;
         },
 
         // Kartu keluar dengan animasi (emphasized accelerate), lalu dihapus dari daftar.
-        selesai: function (pesan) {
+        selesai: function (id, pesan) {
           var self = this;
-          var el = document.getElementById('a-' + this.target.id);
+          var el = document.getElementById('a-' + id);
           this.jumlah -= 1;
           window.M3.snackbar(pesan);
           if (!el) return;

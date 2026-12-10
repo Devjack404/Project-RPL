@@ -1,6 +1,7 @@
   <div class="snackbar-host" id="snackbar-host" role="status" aria-live="polite"></div>
   <script src="/js/m3.js" defer></script>
   <% (locals.scripts || []).forEach(function (src) { %><script src="<%= src %>" defer></script>
+  <% }) %><% (locals.modules || []).forEach(function (src) { %><script type="module" src="<%= src %>"></script>
   <% }) %><script src="/vendor/alpine.js" defer></script>
 </body>
 </html>

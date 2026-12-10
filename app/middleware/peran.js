@@ -38,4 +38,29 @@ function wajibPeran(...peran) {
   }];
 }
 
-module.exports = { muatPengguna, wajibMasuk, wajibPeran };
+// Halaman awal tiap peran sesudah login.
+const BERANDA = { SELEKTOR: '/selektor/antrean', PENGURUS: '/selektor/antrean', INSTRUKTUR: '/instruktur/presensi' };
+const berandaPeran = (peran) => BERANDA[peran] || '/';
+
+const NAMA_PERAN = { SELEKTOR: 'Selektor', INSTRUKTUR: 'Instruktur', PENGURUS: 'Pengurus inti' };
+
+/** Alamat tujuan sesudah login: hanya jalur di situs ini (cegah open redirect ke situs lain). */
+function jalurAman(ke) {
+  return typeof ke === 'string' && ke.length <= 200 && /^\/(?![/\\])/.test(ke) ? ke : null;
+}
+
+/**
+ * Penjaga halaman EJS: belum login → ke /masuk (lalu kembali ke halaman ini); peran lain → 403.
+ * Untuk API pakai wajibPeran (jawaban JSON).
+ */
+function halamanPeran(...peran) {
+  return (req, res, next) => {
+    if (!req.pengguna) return res.redirect('/masuk?ke=' + encodeURIComponent(req.originalUrl));
+    if (peran.includes(req.pengguna.peran)) return next();
+    return res.status(403).render('pages/terlarang', {
+      title: 'Tidak berhak', pengguna: req.pengguna, beranda: berandaPeran(req.pengguna.peran),
+    });
+  };
+}
+
+module.exports = { muatPengguna, wajibMasuk, wajibPeran, halamanPeran, berandaPeran, jalurAman, NAMA_PERAN };

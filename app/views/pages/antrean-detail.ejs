@@ -1,0 +1,60 @@
+<%- include('../partials/head') %>
+<% var kembali = '/selektor/antrean?kelas=' + d.kelas.id; %>
+<div x-data="antrean(<%= JSON.stringify({ kuota: d.kelas.kuota, terisi: d.kelas.disetujui, jumlah: 1,
+      nama: { [d.pendaftaran_id]: d.nama }, kembali: kembali }) %>)">
+<%- include('../partials/top-app-bar', { bar: { title: 'Detail pendaftar', back: kembali, actions: [{ icon: 'logout', label: 'Keluar', post: '/keluar' }] } }) %>
+
+<main class="mx-auto max-w-md px-4 pb-12 pt-4">
+  <div class="flex items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="text-label-l text-primary"><%= d.kelas.nama %></p>
+      <h2 class="text-headline-s"><%= d.nama %></h2>
+      <p class="text-body-m text-on-surface-variant"><%= d.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' %> · <%= d.usia %> tahun</p>
+    </div>
+    <%- include('../partials/status-chip', { chip: { code: d.status_pendaftaran } }) %>
+  </div>
+
+  <% if (d.wilayah_berbeda) { %>
+    <div class="mt-4"><%- include('../partials/banner', { banner: { tone: 'warning', icon: 'warning',
+          text: 'Kode wilayah di NIK berbeda dari desa ini. Periksa domisili pendaftar sebelum memutuskan.' } }) %></div>
+  <% } %>
+
+  <section class="card card-outlined mt-4" aria-label="Data pendaftar">
+    <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-m">
+      <dt class="text-on-surface-variant">NIK</dt>
+      <% if (d.nik) { %>
+        <dd class="font-mono tracking-wide text-on-surface" data-nik-utuh><%= d.nik %></dd>
+      <% } else { %>
+        <dd class="font-mono tracking-wide"><%= d.nik_samaran %></dd>
+      <% } %>
+      <dt class="text-on-surface-variant">Tanggal lahir</dt><dd><%= formatTanggal(d.tanggal_lahir) %></dd>
+      <dt class="text-on-surface-variant">Domisili</dt><dd><%= d.dusun_rw %></dd>
+      <dt class="text-on-surface-variant">WhatsApp</dt><dd><%= d.no_wa %></dd>
+      <dt class="text-on-surface-variant">Kode peserta</dt><dd class="font-mono"><%= d.kode_peserta %></dd>
+      <dt class="text-on-surface-variant">Daftar</dt><dd><%= d.daftar %><%= d.dibantu ? ' · dibantu Selektor' : '' %></dd>
+    </dl>
+  </section>
+  <p class="mt-2 flex gap-2 text-body-s text-on-surface-variant"><%- icon('lock', { cls: 'icon-18 flex-none' }) %>
+    <% if (d.nik) { %><span>NIK utuh hanya tampil di halaman ini untuk Selektor. Setiap pembukaan dicatat di jejak audit. Jangan disalin atau difoto.</span>
+    <% } else { %><span>NIK utuh hanya bisa dilihat Selektor.</span><% } %></p>
+
+  <% if (d.status_pendaftaran !== 'DIAJUKAN') { %>
+    <section class="card card-filled mt-4" aria-label="Keputusan">
+      <p class="text-label-l text-on-surface-variant">Keputusan</p>
+      <p class="mt-1 text-body-m"><%= status(d.status_pendaftaran).label %> · <%= d.pemutus %> · <%= d.diputuskan %></p>
+      <% if (d.alasan_penolakan) { %><p class="mt-1 text-body-m">Alasan: <%= d.alasan_penolakan %></p><% } %>
+      <p class="mt-2 text-body-s text-on-surface-variant">Keputusan final dan tidak bisa diubah.</p>
+    </section>
+  <% } %>
+
+  <% if (bolehPutuskan) { %>
+    <div class="mt-6 flex gap-3">
+      <%- include('../partials/button', { btn: { label: 'Tolak', variant: 'outlined', cls: 'flex-1', attrs: ':disabled="sibuk" @click="buka(' + d.pendaftaran_id + ', \'tolak\')"' } }) %>
+      <%- include('../partials/button', { btn: { label: 'Setujui', cls: 'flex-1', attrs: ':disabled="sibuk" @click="buka(' + d.pendaftaran_id + ', \'setujui\')"' } }) %>
+    </div>
+  <% } %>
+</main>
+
+<% if (bolehPutuskan) { %><%- include('./_parts/dialog-seleksi') %><% } %>
+</div>
+<%- include('../partials/foot') %>

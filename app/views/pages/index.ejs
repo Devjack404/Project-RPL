@@ -1,12 +1,13 @@
 <%- include('../partials/head') %>
 <%- include('../partials/top-app-bar', { bar: { title: 'Prototipe DayaMuda' } }) %>
 <main class="mx-auto max-w-md px-4 pb-12 pt-2">
-  <p class="text-body-m text-on-surface-variant">Prototipe UI mobile (360–412 px) dengan data contoh. Belum terhubung ke server/basis data.</p>
+  <p class="text-body-m text-on-surface-variant">Prototipe UI mobile (360–412 px). Pendaftaran, login staf, dan antrean seleksi sudah tersambung ke basis data; presensi dan status pemuda masih data contoh.</p>
   <ul class="mt-4 flex flex-col gap-3">
     <% [
       { href: '/pendaftaran', icon: 'how_to_reg', title: 'Pendaftaran pemuda', sub: 'Publik · REQ-F01, D03, D04' },
-      { href: '/instruktur/presensi', icon: 'fact_check', title: 'Presensi instruktur', sub: 'Instruktur · REQ-F03, N02, N03' },
-      { href: '/selektor/antrean', icon: 'groups', title: 'Antrean seleksi', sub: 'Selektor · REQ-F02, D01' },
+      { href: '/masuk', icon: 'login', title: 'Masuk staf', sub: 'Selektor, Instruktur, Pengurus inti · UC-01' },
+      { href: '/instruktur/presensi', icon: 'fact_check', title: 'Presensi instruktur', sub: 'Instruktur (login) · data contoh · REQ-F03, N02, N03' },
+      { href: '/selektor/antrean', icon: 'groups', title: 'Antrean seleksi', sub: 'Selektor (login) · REQ-F02, D01, N01' },
       { href: '/pemuda/status', icon: 'description', title: 'Status & surat pemuda', sub: 'Pemuda · REQ-F06, D02, D06' },
       { href: '/komponen', icon: 'edit_note', title: 'Katalog komponen', sub: 'Partial EJS + token M3' },
     ].forEach(function (p) { %>

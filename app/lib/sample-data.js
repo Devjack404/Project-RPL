@@ -1,4 +1,5 @@
-// Data contoh statis untuk prototipe UI (belum ada backend/basis data).
+// Data contoh statis untuk layar yang belum tersambung ke basis data (presensi, status pemuda).
+// Antrean seleksi sudah memakai data sungguhan (services/seleksi.js).
 // Semua nama, NIK, dan PIN di sini fiktif. NIK utuh tidak dipakai di layar mana pun
 // selain halaman detail Selektor (REQ-N01): di sini hanya ada NIK samaran.
 
@@ -12,21 +13,6 @@ const KELAS = [
     mulai: '12 Jan 2027', selesai: '23 Feb 2027' },
   { id: 3, nama: 'Barista Kopi Lokal', jenis: 'Tata boga', status: 'KUOTA_PENUH', kuota: 30, disetujui: 30,
     mulai: '6 Jan 2027', selesai: '17 Feb 2027' },
-];
-
-// Antrean seleksi: urut created_at naik (REQ-F02). NIK hanya samaran.
-const ANTREAN = [
-  { id: 101, nama: 'Budi Santoso', nikSamaran: '3302xxxxxxxx0012', jk: 'L', usia: 21, dusun: 'Dusun II / RW 03', daftar: '3 Des 2026, 08.12' },
-  { id: 102, nama: 'Rina Wulandari', nikSamaran: '3302xxxxxxxx0047', jk: 'P', usia: 19, dusun: 'Dusun I / RW 01', daftar: '3 Des 2026, 09.40' },
-  { id: 103, nama: 'Agus Prasetyo', nikSamaran: '3374xxxxxxxx0003', jk: 'L', usia: 26, dusun: 'Dusun III / RW 05', daftar: '4 Des 2026, 13.05', wilayahBeda: true },
-  { id: 104, nama: 'Siti Nurhaliza', nikSamaran: '3302xxxxxxxx0021', jk: 'P', usia: 23, dusun: 'Dusun I / RW 02', daftar: '5 Des 2026, 07.58' },
-  { id: 105, nama: 'Dimas Saputra', nikSamaran: '3302xxxxxxxx0105', jk: 'L', usia: 18, dusun: 'Dusun II / RW 04', daftar: '6 Des 2026, 16.21' },
-];
-
-const ALASAN_TOLAK = [
-  'Domisili di luar wilayah desa yang dilayani',
-  'Data tidak sesuai saat verifikasi langsung',
-  'Pendaftar membatalkan sendiri',
 ];
 
 // Peserta kelas untuk presensi: hanya nama (tanpa NIK), sesuai data yang boleh disimpan di HP.
@@ -56,4 +42,4 @@ const PRESENSI_PEMUDA = {
   berjalan: ['HADIR', 'HADIR', 'IZIN', 'HADIR', 'HADIR', 'HADIR', null, null, null, null],
 };
 
-module.exports = { DESA, KELAS, ANTREAN, ALASAN_TOLAK, PESERTA_KELAS, SESI, PEMUDA, PRESENSI_PEMUDA };
+module.exports = { DESA, KELAS, PESERTA_KELAS, SESI, PEMUDA, PRESENSI_PEMUDA };
