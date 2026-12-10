@@ -9,6 +9,7 @@ const pendaftaran = require('../services/pendaftaran');
 const { kelasPublik } = require('../services/kelas');
 const seleksi = require('../services/seleksi');
 const presensi = require('../services/presensi');
+const evaluasi = require('../services/evaluasi');
 
 /**
  * @param {{ pool: import('mariadb').Pool, cfg: object, jam: () => Date }} deps
@@ -149,6 +150,22 @@ function apiRouter({ pool, cfg, jam }) {
   r.post('/presensi/batch-sync', wajibPeran('INSTRUKTUR'), async (req, res, next) => {
     try {
       const data = await presensi.sinkron(pool, req.body, { pelaku: req.pengguna, sekarang: jam() });
+      res.json({ status: 'success', data });
+    } catch (err) { next(err); }
+  });
+
+  // ---- Nilai uji praktik (REQ-F04) · Instruktur kelas itu, setelah sesi ke-10 berlangsung ----
+  r.put('/evaluasi/:id', wajibPeran('INSTRUKTUR'), async (req, res, next) => {
+    try {
+      const data = await evaluasi.simpanNilai(pool, Number(req.params.id), req.body, { pelaku: req.pengguna, sekarang: jam() });
+      res.json({ status: 'success', data });
+    } catch (err) { next(err); }
+  });
+
+  // ---- Pengesahan kelulusan satu kelas (REQ-D02, REQ-D05) · Pengurus inti ----
+  r.post('/kelas/:id/pengesahan', wajibPeran('PENGURUS'), async (req, res, next) => {
+    try {
+      const data = await evaluasi.sahkan(pool, Number(req.params.id), req.body, { pelaku: req.pengguna, sekarang: jam(), cfg });
       res.json({ status: 'success', data });
     } catch (err) { next(err); }
   });

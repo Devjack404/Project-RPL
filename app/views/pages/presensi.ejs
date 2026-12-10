@@ -2,7 +2,7 @@
 <% var bisaIsi = !!(kelas && aktif && aktif.dimulai && peserta.length); %>
 <div x-data="presensi(<%= JSON.stringify({ kelasId: kelas ? kelas.id : null, sesiId: aktif ? aktif.id : null,
       peserta: peserta.map(function (p) { return { id: p.id, status: p.status }; }) }) %>)">
-<%- include('../partials/top-app-bar', { bar: { title: 'Presensi', actions: [{ icon: 'logout', label: 'Keluar', post: '/keluar' }] } }) %>
+<%- include('../partials/top-app-bar', { bar: { title: 'Presensi', actions: [{ icon: 'grading', label: 'Nilai praktik', href: '/instruktur/nilai' + (kelas ? '?kelas=' + kelas.id : '') }, { icon: 'logout', label: 'Keluar', post: '/keluar' }] } }) %>
 
 <% if (ujiSinyal) { %>
 <div class="flex items-center justify-between gap-3 bg-surface-container-low px-4 py-1">

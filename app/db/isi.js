@@ -1,6 +1,7 @@
 // Data contoh (G1 REQ-F11: kelas boleh diisi sebagai data contoh untuk prototipe).
 // Akun staf satu per peran (+ Selektor kedua untuk uji kuota bersamaan), dua kelas DIBUKA
-// masing-masing 10 sesi, dan satu kelas BERJALAN berisi peserta untuk mencoba presensi.
+// masing-masing 10 sesi, satu kelas BERJALAN berisi peserta untuk mencoba presensi, dan satu kelas BERJALAN
+// yang sesi ke-10-nya sudah lewat untuk mencoba nilai praktik dan pengesahan kelulusan.
 // Aman dijalankan berulang: data yang sudah ada dilewati.
 //   npm run db:isi
 // Sandi semua akun contoh = SEED_STAFF_PASSWORD di .env (khusus pengembangan). Dijalankan ulang, sandi akun
@@ -93,6 +94,81 @@ async function isiKelasBerjalan(conn, idStaf, { kunci, sekarang, log }) {
   log(`kelas ${nama} (BERJALAN) + 10 sesi + ${PESERTA_BERJALAN.length} peserta DISETUJUI + presensi sesi 1–5`);
 }
 
+// Kelas keempat untuk mencoba nilai praktik dan pengesahan (REQ-F04, REQ-D02): BERJALAN, sesi 1–10 sudah lewat
+// (sesi 10 tiga hari lalu), instruktur yang sama dengan Barista. Setiap baris = [nama, jk, presensi 10 sesi, nilai].
+// H = HADIR, I = IZIN, A = ALFA, '-' = presensi sesi itu belum terkirim ke server.
+const PESERTA_DINILAI = [
+  ['Agus Salim', 'L', 'HHHHIHHHIH', '74.90'], // TC-002: 8 hadir, 74,90 → tidak lulus
+  ['Bella Oktaviani', 'P', 'HHAHHHHAHH', '75.00'], // batas: 8 hadir, 75,00 → lulus
+  ['Candra Wijaya', 'L', 'HIHHIHHIHH', '90.00'], // 7 hadir + 3 izin → tidak lulus
+  ['Dian Puspita', 'P', 'HHHHHHHHHH', '88.50'],
+  ['Erik Gunawan', 'L', 'HHHHHIHHHH', '74.99'], // 74,99 → tidak lulus (tanpa pembulatan)
+  ['Farah Nabila', 'P', 'HHHAHHHHHH', '81.25'],
+  ['Galih Prakoso', 'L', 'HHIHHHAHHH', '79.00'],
+  ['Hesti Wulandari', 'P', 'HHHHHHHHHH', null], // nilai belum diisi → belum dapat dievaluasi
+  ['Irfan Hakim', 'L', 'HHHHHHHHH-', '85.00'], // presensi sesi 10 belum terkirim → belum dapat dievaluasi
+  ['Jihan Aulia', 'P', 'HAHIHAHIHH', '92.00'], // 6 hadir → tidak lulus
+];
+const KODE_HADIR = { H: 'HADIR', I: 'IZIN', A: 'ALFA' };
+
+async function isiKelasDinilai(conn, idStaf, { kunci, sekarang, log }) {
+  const nama = 'Roasting Kopi Lokal';
+  if ((await conn.query('SELECT 1 FROM kelas_pelatihan WHERE nama_kelas = ?', [nama])).length) return;
+  const { tentukanStatus } = require('../lib/kelulusan');
+  const hariIni = tanggalDiZona(sekarang, 'Asia/Jakarta');
+  const tanggalSesi = Array.from({ length: 10 }, (_, i) => tambahHari(hariIni, -30 + i * 3)); // sesi 10 = 3 hari lalu
+  const r = await conn.query(
+    `INSERT INTO kelas_pelatihan (nama_kelas, jenis_keterampilan, tanggal_mulai, tanggal_selesai, kuota_maks,
+       instruktur_id, status_kelas, dibuat_pada) VALUES (?, 'Tata boga', ?, ?, 30, ?, 'BERJALAN', UTC_TIMESTAMP())`,
+    [nama, tanggalSesi[0], tanggalSesi[9], idStaf.instruktur]);
+  const kelasId = r.insertId;
+  const sesiId = [];
+  for (let i = 0; i < 10; i += 1) {
+    const s = await conn.query(
+      'INSERT INTO sesi_pelatihan (kelas_id, nomor_sesi, waktu_mulai, waktu_selesai, durasi_jp) VALUES (?, ?, ?, ?, 4)',
+      [kelasId, i + 1, `${tanggalSesi[i]} ${JAM_MULAI_UTC}`, `${tanggalSesi[i]} ${JAM_SELESAI_UTC}`]);
+    sesiId.push(s.insertId);
+  }
+  const pinHash = await hashRahasia('604281');
+  const waktu = `${tambahHari(tanggalSesi[0], -20)} 02:00:00`;
+  const waktuNilai = `${tanggalSesi[9]} 05:00:00`;
+  for (let i = 0; i < PESERTA_DINILAI.length; i += 1) {
+    const [namaP, jk, pola, nilai] = PESERTA_DINILAI[i];
+    const lahir = { y: 1999 + (i % 8), m: ((i + 3) % 12) + 1, d: ((i + 5) % 27) + 1 };
+    const nik = '330212' + String(lahir.d + (jk === 'P' ? 40 : 0)).padStart(2, '0') + String(lahir.m).padStart(2, '0')
+      + String(lahir.y % 100).padStart(2, '0') + String(9101 + i);
+    const tglLahir = `${lahir.y}-${String(lahir.m).padStart(2, '0')}-${String(lahir.d).padStart(2, '0')}`;
+    const p = await conn.query(
+      `INSERT INTO peserta (kode_peserta, pin_hash, nama, nik_enkripsi, nik_hash, nik_samaran, jenis_kelamin, tanggal_lahir,
+         dusun_rw, no_wa, persetujuan_data_pada, dibuat_pada) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Dusun III / RW 02', '081200000000', ?, ?)`,
+      [buatKodePeserta(), pinHash, namaP, enkripsiNik(nik, kunci.nikEnkripsi), hashNik(nik, kunci.nikHmac), samarkanNik(nik),
+        jk, tglLahir, waktu, waktu]);
+    const d = await conn.query(
+      `INSERT INTO pendaftaran (peserta_id, kelas_id, created_at, status_pendaftaran, diputuskan_oleh, diputuskan_pada)
+       VALUES (?, ?, ?, 'DISETUJUI', ?, ?)`, [p.insertId, kelasId, waktu, idStaf.selektor, waktu]);
+    let tercatat = 0;
+    let hadir = 0;
+    for (let s = 0; s < 10; s += 1) {
+      const kode = KODE_HADIR[pola[s]];
+      if (!kode) continue;
+      tercatat += 1;
+      if (kode === 'HADIR') hadir += 1;
+      await conn.query(
+        `INSERT INTO presensi (pendaftaran_id, sesi_id, status_hadir, dicatat_oleh, dicatat_pada, sync_key)
+         VALUES (?, ?, ?, ?, ?, ?)`, [d.insertId, sesiId[s], kode, idStaf.instruktur, `${tanggalSesi[s]} 03:00:00`, `SEED-K${kelasId}-S${sesiId[s]}-P${d.insertId}`]);
+    }
+    if (nilai !== null) {
+      const e = await conn.query(
+        `INSERT INTO evaluasi_praktik (pendaftaran_id, instruktur_id, nilai_praktik, dinilai_pada, status_kelulusan)
+         VALUES (?, ?, ?, ?, ?)`, [d.insertId, idStaf.instruktur, nilai, waktuNilai, tentukanStatus({ sesiTercatat: tercatat, hadir, nilai })]);
+      await conn.query(
+        `INSERT INTO audit_log (aktor, pengguna_id, entitas, entitas_id, aksi, nilai_sebelum, nilai_sesudah, waktu_aksi)
+         VALUES ('STAF', ?, 'EVALUASI', ?, 'ISI_NILAI', NULL, ?, ?)`, [idStaf.instruktur, e.insertId, nilai, waktuNilai]);
+    }
+  }
+  log(`kelas ${nama} (BERJALAN, sesi 10 sudah lewat) + ${PESERTA_DINILAI.length} peserta + presensi + nilai contoh`);
+}
+
 async function isiContoh(pool, { sandi, kunci = null, sekarang = new Date(), log = () => {} }) {
   if (!sandi || sandi.length < 8) throw new Error('SEED_STAFF_PASSWORD minimal 8 karakter.');
   const conn = await pool.getConnection();
@@ -133,6 +209,7 @@ async function isiContoh(pool, { sandi, kunci = null, sekarang = new Date(), log
       log(`kelas ${k.nama} + 10 sesi`);
     }
     if (kunci && kunci.nikEnkripsi && kunci.nikHmac) await isiKelasBerjalan(conn, idStaf, { kunci, sekarang, log });
+    if (kunci && kunci.nikEnkripsi && kunci.nikHmac) await isiKelasDinilai(conn, idStaf, { kunci, sekarang, log });
     await conn.commit();
     return idStaf;
   } catch (err) {

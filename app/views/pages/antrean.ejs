@@ -1,7 +1,7 @@
 <%- include('../partials/head', { bodyStyle: bolehPutuskan ? '--snackbar-offset: 96px' : '' }) %>
 <div x-data="antrean(<%= JSON.stringify({ kuota: kelas ? kelas.kuota : 0, terisi: kelas ? kelas.disetujui : 0, jumlah: antrean.length,
       nama: Object.fromEntries(antrean.map(function (a) { return [a.pendaftaran_id, a.nama]; })) }) %>)">
-<%- include('../partials/top-app-bar', { bar: { title: 'Antrean seleksi', actions: [{ icon: 'logout', label: 'Keluar', post: '/keluar' }] } }) %>
+<%- include('../partials/top-app-bar', { bar: { title: 'Antrean seleksi', actions: (pengguna.peran === 'PENGURUS' ? [{ icon: 'verified', label: 'Kelulusan', href: '/pengurus/kelulusan' }] : []).concat([{ icon: 'logout', label: 'Keluar', post: '/keluar' }]) } }) %>
 
 <main class="mx-auto max-w-md px-4 pb-28 pt-2">
   <p class="text-body-s text-on-surface-variant">Masuk sebagai <strong class="text-on-surface"><%= pengguna.nama %></strong> · <%= NAMA_PERAN[pengguna.peran] %></p>

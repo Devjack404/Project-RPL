@@ -5,6 +5,7 @@ const data = require('../lib/sample-data');
 const { kelasPublik } = require('../services/kelas');
 const seleksi = require('../services/seleksi');
 const presensi = require('../services/presensi');
+const evaluasi = require('../services/evaluasi');
 const { formatWaktu } = require('../lib/waktu');
 const { halamanPeran, berandaPeran, jalurAman } = require('../middleware/peran');
 
@@ -125,6 +126,38 @@ function halamanRouter({ pool, cfg, jam }) {
       return res.render('pages/presensi', {
         title: 'Presensi', daftarKelas, kelas, ...d, ujiSinyal: !cfg.produksi,
         modules: ['/js/pages/presensi.js'],
+      });
+    } catch (err) { return next(err); }
+  });
+
+  // ---- Nilai uji praktik (REQ-F04) dan kelulusan (REQ-D02) ----
+  // Pilih kelas dari ?kelas=, bila tidak ada pakai kelas pertama yang boleh dilihat.
+  const muatRekap = async (req) => {
+    const daftarKelas = await evaluasi.daftarKelas(pool, req.pengguna);
+    const pilih = daftarKelas.find((k) => String(k.id) === String(req.query.kelas)) || daftarKelas[0] || null;
+    const r = pilih ? await evaluasi.rekap(pool, pilih.id, { cfg, sekarang: jam() }) : null;
+    return { daftarKelas, r };
+  };
+
+  // Instruktur mengisi nilai kelas yang diampu.
+  r.get('/instruktur/nilai', halamanPeran('INSTRUKTUR'), async (req, res, next) => {
+    try {
+      const { daftarKelas, r: rekap } = await muatRekap(req);
+      res.set('Cache-Control', 'no-store');
+      return res.render('pages/nilai', {
+        title: 'Nilai praktik', daftarKelas, rekap, tampil: evaluasi.tampil, scripts: ['/js/pages/nilai.js'],
+      });
+    } catch (err) { return next(err); }
+  });
+
+  // Pengurus inti mengesahkan; Instruktur boleh melihat hasil kelas yang diampu (matriks G1 5.3, UC-07 Lihat).
+  r.get('/pengurus/kelulusan', halamanPeran('PENGURUS', 'INSTRUKTUR'), async (req, res, next) => {
+    try {
+      const { daftarKelas, r: rekap } = await muatRekap(req);
+      res.set('Cache-Control', 'no-store');
+      return res.render('pages/kelulusan', {
+        title: 'Kelulusan', daftarKelas, rekap, bolehSahkan: req.pengguna.peran === 'PENGURUS',
+        scripts: ['/js/pages/kelulusan.js'],
       });
     } catch (err) { return next(err); }
   });

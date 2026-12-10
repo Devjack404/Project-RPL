@@ -1,0 +1,115 @@
+<%# Evaluasi dan pengesahan kelulusan (REQ-D02 P-3.3, P-3.4). Pengurus inti mengesahkan; Instruktur hanya melihat.
+    Tombol Sahkan aktif hanya bila 10 sesi presensi dan nilai semua peserta lengkap. %>
+<% var k = rekap && rekap.kelas;
+   var tampilSahkan = !!(bolehSahkan && k && !rekap.pengesahan && rekap.peserta.length);
+   var koma = function (n) { return String(n).replace('.', ','); }; %>
+<%- include('../partials/head', { bodyStyle: tampilSahkan ? '--snackbar-offset: 128px' : '' }) %>
+<div x-data="kelulusan(<%= JSON.stringify({ kelasId: k ? k.id : null, versi: rekap ? rekap.versi : null }) %>)">
+<%- include('../partials/top-app-bar', { bar: { title: 'Kelulusan', actions: [
+      pengguna.peran === 'PENGURUS'
+        ? { icon: 'fact_check', label: 'Antrean seleksi', href: '/selektor/antrean' }
+        : { icon: 'grading', label: 'Isi nilai', href: '/instruktur/nilai' + (k ? '?kelas=' + k.id : '') },
+      { icon: 'logout', label: 'Keluar', post: '/keluar' } ] } }) %>
+
+<main class="mx-auto max-w-md px-4 pb-40 pt-2">
+  <p class="text-body-s text-on-surface-variant">Masuk sebagai <strong class="text-on-surface"><%= pengguna.nama %></strong> · <%= NAMA_PERAN[pengguna.peran] %></p>
+
+  <% if (daftarKelas.length > 1) { %>
+    <nav class="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4" aria-label="Pilih kelas">
+      <% daftarKelas.forEach(function (d) { %>
+        <a class="chip-hit" href="/pengurus/kelulusan?kelas=<%= d.id %>" <%- k && d.id === k.id ? 'aria-current="page"' : '' %>>
+          <span class="chip <%= k && d.id === k.id ? 'chip-selected' : '' %>"><%= d.nama %></span></a>
+      <% }) %>
+    </nav>
+  <% } %>
+
+<% if (!k) { %>
+  <section class="mt-10 text-center">
+    <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-surface-container-highest text-on-surface-variant"><%- icon('school', { cls: 'icon-36' }) %></span>
+    <h3 class="mt-4 text-title-l">Belum ada kelas untuk dievaluasi</h3>
+    <p class="mt-1 text-body-m text-on-surface-variant">Rekap kelulusan muncul setelah kelas berjalan.</p>
+  </section>
+<% } else { %>
+  <div class="mt-4 flex items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="text-label-l text-primary">Evaluasi kelulusan</p>
+      <h2 class="text-headline-s"><%= k.nama %></h2>
+      <p class="text-body-m text-on-surface-variant">Instruktur: <%= k.instruktur %></p>
+    </div>
+    <%- include('../partials/status-chip', { chip: { code: k.status } }) %>
+  </div>
+
+  <div class="mt-4">
+  <% if (rekap.pengesahan) { %>
+    <%- include('../partials/banner', { banner: { tone: 'success', icon: 'verified', title: 'Hasil sudah disahkan',
+          text: 'Disahkan oleh ' + rekap.pengesahan.oleh + ', ' + rekap.pengesahan.pada + '. Nilai dan status terkunci.' } }) %>
+  <% } else { %>
+    <%- include('../partials/banner', { banner: { tone: 'info', icon: 'hourglass_top', title: 'Menunggu pengesahan',
+          text: 'Status di bawah dihitung otomatis dari data yang sudah diterima server dan baru berlaku setelah disahkan Pengurus inti.' } }) %>
+  <% } %>
+  </div>
+
+  <%# Ringkasan: satu angka per status, label + ikon (bukan warna saja). %>
+  <dl class="mt-4 grid grid-cols-3 gap-2 text-center" aria-label="Ringkasan status">
+    <% [['LULUS', 'bg-success-container text-on-success-container'], ['TIDAK_LULUS', 'bg-error-container text-on-error-container'],
+        ['BELUM_DAPAT_DIEVALUASI', 'bg-surface-container-highest text-on-surface-variant']].forEach(function (x) { var s = status(x[0]); %>
+      <div class="rounded-md px-1 py-3 <%= x[1] %>">
+        <dd class="text-headline-s"><%= rekap.ringkasan[x[0]] %></dd>
+        <dt class="mt-0.5 flex items-center justify-center gap-1 text-label-m"><%- icon(s.icon, { fill: true, cls: 'icon-18 flex-none' }) %><%= s.label %></dt>
+      </div>
+    <% }) %>
+  </dl>
+
+  <p class="mt-4 flex items-start gap-2 text-body-m text-on-surface-variant"><%- icon('info', { cls: 'icon-18 mt-0.5 flex-none' }) %>
+    Lulus bila hadir minimal 8 dari 10 sesi dan nilai praktik minimal 75,00, tanpa pembulatan. Izin tidak dihitung hadir.</p>
+
+  <% if (!rekap.peserta.length) { %>
+    <div class="mt-4"><%- include('../partials/banner', { banner: { tone: 'info', icon: 'group_off', text: 'Belum ada peserta yang diterima di kelas ini.' } }) %></div>
+  <% } %>
+
+  <ul class="mt-3 flex flex-col gap-3">
+    <% rekap.peserta.forEach(function (p) { %>
+      <li class="card card-outlined">
+        <div class="flex items-start justify-between gap-3">
+          <h3 class="min-w-0 truncate text-title-m"><%= p.nama %></h3>
+          <%- include('../partials/status-chip', { chip: { code: p.kode, small: true } }) %>
+        </div>
+        <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-m">
+          <dt class="text-on-surface-variant">Hadir</dt>
+          <dd><strong class="<%= p.sesiTercatat === 10 && p.hadir < 8 ? 'text-error' : '' %>"><%= p.hadir %></strong> dari 10 sesi<%= p.izin ? ' · izin ' + p.izin : '' %></dd>
+          <dt class="text-on-surface-variant">Nilai</dt>
+          <dd><% if (p.nilai === null) { %><span class="text-on-surface-variant">Belum diisi</span><% } else { %>
+            <strong class="<%= Number(p.nilai) < 75 ? 'text-error' : '' %>"><%= koma(p.nilai) %></strong><% } %></dd>
+        </dl>
+        <% if (p.alasan) { %>
+          <p class="mt-2 flex items-start gap-1.5 text-body-s text-on-surface-variant"><%- icon('pending', { cls: 'icon-18 flex-none' }) %><%= p.alasan %></p>
+        <% } %>
+      </li>
+    <% }) %>
+  </ul>
+<% } %>
+</main>
+
+<% if (tampilSahkan) { %>
+<div class="bottom-actions flex-col gap-2">
+  <% if (!rekap.bisaSahkan) { %>
+    <p class="flex items-start gap-1.5 text-body-s text-on-surface-variant" id="sahkan-ket"><%- icon('lock', { cls: 'icon-18 flex-none' }) %>
+      Presensi 10 sesi atau nilai belum lengkap (<%= rekap.ringkasan.BELUM_DAPAT_DIEVALUASI %> peserta). Sahkan belum bisa ditekan.</p>
+  <% } %>
+  <%- include('../partials/button', { btn: { label: 'Sahkan hasil kelas', icon: 'verified', size: 'lg', block: true,
+        disabled: !rekap.bisaSahkan,
+        attrs: (rekap.bisaSahkan ? ':disabled="sibuk" @click="buka()"' : 'aria-describedby="sahkan-ket"') + ' data-sahkan' } }) %>
+</div>
+
+<%- include('../partials/dialog', { dlg: { id: 'dlg-sahkan', icon: 'verified', headline: 'Sahkan hasil ' + k.nama + '?',
+      body: rekap.ringkasan.LULUS + ' peserta lulus dan ' + rekap.ringkasan.TIDAK_LULUS + ' peserta tidak lulus. Setelah disahkan, nilai dan status tidak bisa diubah lagi, dan pengesahan tercatat atas nama Anda.',
+      formAttrs: '@submit="sahkan($event)"',
+      actions: [ { label: 'Batal', variant: 'text', type: 'submit', attrs: 'value="batal"' },
+                 { label: 'Sahkan', variant: 'text', type: 'submit', attrs: 'value="ok"' } ] } }) %>
+
+<%- include('../partials/dialog', { dlg: { id: 'dlg-galat', icon: 'error', iconCls: 'text-error', headline: 'Belum bisa disahkan',
+      content: '../pages/_parts/galat-isi', attrs: '@close="muatUlang()"',
+      actions: [ { label: 'Muat ulang', variant: 'text', type: 'submit', attrs: 'value="ok"' } ] } }) %>
+<% } %>
+</div>
+<%- include('../partials/foot') %>
