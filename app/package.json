@@ -10,6 +10,7 @@
     "watch:css": "tailwindcss -i src/css/app.css -o public/css/app.css --watch",
     "build": "npm run build:css",
     "env": "node scripts/buat-env.mjs",
+    "prestart": "npm run -s build:css",
     "start": "node --env-file-if-exists=.env server.js",
     "dev": "npm run build:css && node scripts/dev.mjs",
     "db:siapkan": "node --env-file-if-exists=.env db/siapkan.js",

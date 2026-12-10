@@ -1,11 +1,12 @@
-<%- include('../partials/head') %>
+<%- include('../partials/head', { rail: locals.pengguna ? Object.assign(navUtama(pengguna.peran, 'daftarkan'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) : null }) %>
 <%- include('../partials/top-app-bar', { bar: { title: 'Daftar pelatihan', back: '/' } }) %>
 <%- include('../partials/proto-switcher', { states }) %>
 
-<main class="mx-auto max-w-md px-4 pb-12 pt-4">
+<main class="page-form pb-12 pt-4 medium:pt-8">
 <% if (contoh === 'terkirim') { %>
   <%# ---------- Tanda terima (REQ-F01: status DIAJUKAN + kode peserta, waktu server) ---------- %>
-  <section class="card card-outlined text-center" aria-labelledby="terima-judul">
+  <div class="medium:mx-auto medium:max-w-[560px]">
+  <section class="card card-outlined text-center medium:p-8" aria-labelledby="terima-judul">
     <span class="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-success-container text-on-success-container">
       <%- icon('task_alt', { cls: 'icon-36' }) %>
     </span>
@@ -29,13 +30,14 @@
     <%- include('../partials/button', { btn: { label: 'Lihat status pendaftaran', href: '/pemuda/masuk', size: 'lg', block: true } }) %>
     <%- include('../partials/button', { btn: { label: 'Daftar kelas lain', variant: 'text', href: '/pendaftaran', block: true } }) %>
   </div>
+</div>
 <% } else if (!KELAS.some(function (k) { return k.status === 'DIBUKA'; })) { %>
   <%- include('../partials/banner', { banner: { tone: 'info', icon: 'info', title: 'Belum ada kelas yang dibuka',
         text: 'Pendaftaran akan dibuka bila ada kelas baru. Tanyakan jadwalnya ke pengurus Karang Taruna.' } }) %>
 <% } else { %>
   <% var kelasPilih = KELAS.find(function (k) { return String(k.id) === String(form.kelas); }) || KELAS[0]; %>
   <form novalidate x-data="pendaftaran(<%= JSON.stringify({ kelas: KELAS, kodeKecamatan: DESA.kodeKecamatan }) %>)"
-        x-init="init()" @submit.prevent="kirim()" @change="cekSatu($event.target)" class="flex flex-col gap-5">
+        x-init="init()" @submit.prevent="kirim()" @change="cekSatu($event.target)" class="pane flex flex-col gap-5">
 
     <% if (alert) { %><%- include('../partials/banner', { banner: alert }) %><% } %>
 
@@ -54,7 +56,7 @@
           attrs: 'x-model="kelasId"' } }) %>
 
     <%# Ringkasan kelas terpilih (bukan kartu dalam kartu: berdiri sendiri) %>
-    <section class="card card-filled -mt-2" aria-live="polite">
+    <section class="card card-filled -mt-2 medium:bg-surface-container" aria-live="polite">
       <div class="flex items-baseline justify-between gap-3">
         <div class="min-w-0">
           <p class="text-title-m" x-text="kelas.nama"><%= kelasPilih.nama %></p>
@@ -68,6 +70,8 @@
     </section>
 
     <h2 class="mt-2 text-title-m text-on-surface">Data diri</h2>
+    <%# Dua kolom di layar ≥ 600 px; urutan baca tetap kiri-kanan, atas-bawah. %>
+    <div class="grid gap-5 medium:grid-cols-2 medium:gap-x-6">
 
     <%- include('../partials/text-field', { field: { id: 'nama', name: 'nama', label: 'Nama lengkap', required: true,
           value: form.nama, autocomplete: 'name', support: 'Sesuai KTP/KK', error: errors.nama } }) %>
@@ -99,11 +103,14 @@
 
     <%- include('../partials/text-field', { field: { id: 'wa', name: 'wa', label: 'Nomor WhatsApp', type: 'tel', required: true,
           value: form.wa, inputmode: 'tel', autocomplete: 'tel', support: 'Contoh: 081234567890', error: errors.wa } }) %>
+    </div>
 
     <h2 class="mt-2 text-title-m text-on-surface">PIN untuk masuk</h2>
+    <div class="grid gap-5 medium:grid-cols-2 medium:gap-x-6">
     <%- include('../partials/text-field', { field: { id: 'pin', name: 'pin', label: 'PIN 6 angka', type: 'password', required: true,
           inputmode: 'numeric', maxlength: 6, autocomplete: 'new-password',
           support: 'Dipakai bersama kode peserta untuk melihat hasil. Jangan beri tahu orang lain.', error: errors.pin } }) %>
+    </div>
 
     <div class="field <%= errors.persetujuan ? 'field-error' : '' %>" data-field="persetujuan">
       <label class="choice items-start py-3">
@@ -115,9 +122,9 @@
       </p>
     </div>
 
-    <%- include('../partials/button', { btn: { label: 'Kirim pendaftaran', type: 'submit', size: 'lg', block: true,
+    <%- include('../partials/button', { btn: { label: 'Kirim pendaftaran', type: 'submit', size: 'lg', block: true, cls: 'medium:ml-auto medium:w-auto medium:min-w-[240px]',
           attrs: ':disabled="mengirim"', labelAttrs: 'x-text="mengirim ? \'Mengirim…\' : \'Kirim pendaftaran\'"' } }) %>
-    <p class="-mt-2 text-center text-body-s text-on-surface-variant">Data diperiksa ulang oleh server saat dikirim.</p>
+    <p class="-mt-2 text-center text-body-s text-on-surface-variant medium:text-right">Data diperiksa ulang oleh server saat dikirim.</p>
   </form>
 <% } %>
 </main>

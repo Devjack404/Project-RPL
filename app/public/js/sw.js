@@ -1,9 +1,11 @@
 /* Service Worker DayaMuda (REQ-N02): halaman presensi tetap terbuka tanpa sinyal.
-   - Berkas aplikasi (CSS, JS, Alpine, idb): disimpan saat dipasang, lalu stale-while-revalidate.
+   - Berkas aplikasi (CSS, JS, Alpine, idb): halaman memuatnya dengan ?v=<sidik> (lib/aset.js). URL bersidik
+     tidak pernah berubah isinya, jadi diambil dari cache bila ada, selain itu dari jaringan lalu disimpan.
+     Tanpa sinyal dan versi itu belum tersimpan, dipakai salinan terakhir berkas yang sama (abaikan ?v).
    - Halaman /instruktur/presensi: network-first; salinan terakhir dipakai saat offline.
      Salinan hanya berisi nama peserta dan status, tanpa NIK (REQ-N01). Dihapus saat membuka /masuk (keluar).
    - Permintaan lain (API, halaman lain) tidak disentuh: presensi tertahan disimpan di IndexedDB, bukan di sini. */
-const VERSI = 'v1';
+const VERSI = 'v2'; // v2: aset bersidik; cache v1 (CSS lama) dihapus saat aktif
 const ASET = `dm-aset-${VERSI}`;
 const HALAMAN = 'dm-halaman';
 const DAFTAR_ASET = ['/css/app.css', '/js/m3.js', '/js/pages/presensi.js', '/vendor/alpine.js', '/vendor/idb.js'];
@@ -48,9 +50,28 @@ self.addEventListener('fetch', (e) => {
   if (DAFTAR_ASET.includes(url.pathname)) {
     e.respondWith((async () => {
       const c = await caches.open(ASET);
-      const simpan = await c.match(url.pathname);
-      const baru = fetch(req).then((res) => { if (res.ok) c.put(url.pathname, res.clone()); return res; }).catch(() => null);
-      return simpan || (await baru) || Response.error();
+      const kunci = url.pathname + url.search;
+      if (url.search) {
+        const tepat = await c.match(kunci);
+        if (tepat) return tepat;
+      }
+      try {
+        const res = await fetch(req);
+        if (res.ok) {
+          c.put(kunci, res.clone());
+          if (url.search) c.put(url.pathname, res.clone()); // salinan terbaru untuk cadangan offline
+          // Buang versi lama berkas yang sama agar cache tidak terus membesar.
+          if (url.search) {
+            c.keys().then((ks) => ks.forEach((k) => {
+              const u = new URL(k.url);
+              if (u.pathname === url.pathname && u.search && u.search !== url.search) c.delete(k);
+            }));
+          }
+        }
+        return res;
+      } catch {
+        return (await c.match(url.pathname)) || (await c.match(req, { ignoreSearch: true })) || Response.error();
+      }
     })());
   }
 });

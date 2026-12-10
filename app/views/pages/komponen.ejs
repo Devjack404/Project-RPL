@@ -1,6 +1,17 @@
 <%- include('../partials/head') %>
 <%- include('../partials/top-app-bar', { bar: { title: 'Katalog komponen', back: '/', actions: [{ icon: 'more_vert', label: 'Menu lainnya' }] } }) %>
-<main x-data class="mx-auto flex max-w-md flex-col gap-8 px-4 pb-16 pt-2">
+<main x-data class="page flex flex-col gap-8 pb-16 pt-2 expanded:grid expanded:grid-cols-2 expanded:items-start expanded:gap-x-12 expanded:gap-y-10">
+
+  <section class="expanded:col-span-2">
+    <h2 class="mb-3 text-title-l">Tata letak adaptif</h2>
+    <p class="text-body-m text-on-surface-variant">Mengikuti window size class M3. Satu halaman EJS untuk semua ukuran, bukan halaman terpisah.</p>
+    <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-body-m medium:grid-cols-[auto_1fr_auto_1fr]">
+      <dt class="text-label-l">Compact &lt; 600</dt><dd class="text-on-surface-variant">Top app bar + navigation bar bawah, daftar kartu</dd>
+      <dt class="text-label-l">Medium 600–839</dt><dd class="text-on-surface-variant">Navigation rail 80 px, isi lebih lebar</dd>
+      <dt class="text-label-l">Expanded 840–1199</dt><dd class="text-on-surface-variant">Rail + tabel data dan panel samping</dd>
+      <dt class="text-label-l">≥ 1200</dt><dd class="text-on-surface-variant">Navigation drawer standar 280 px</dd>
+    </dl>
+  </section>
 
   <section>
     <h2 class="mb-3 text-title-l">Tombol</h2>

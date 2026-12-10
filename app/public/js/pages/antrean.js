@@ -22,6 +22,9 @@
         alasan: '',
         sibuk: false,
         galat: { judul: '', isi: '' },
+        // Layar expanded: pendaftar yang ringkasannya tampil di panel kanan (NIK tetap tersamar).
+        pilih: cfg.pertama || null,
+        rinci: cfg.rinci || {},
 
         init: function () {
           // Pesan dari halaman sebelumnya (detail → antrean, atau muat ulang setelah kuota penuh).
@@ -38,6 +41,15 @@
           this.alasan = '';
           this.tandaiAlasan(null);
           window.M3.openDialog(aksi === 'tolak' ? 'dlg-tolak' : 'dlg-setujui');
+        },
+
+        // Di layar ≥ 840 px klik nama memilih baris (panel kanan); di HP tautan tetap membuka halaman detail.
+        // Ctrl/⌘/Shift-klik tetap membuka tautan seperti biasa.
+        pilihBaris: function (e, id) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+          if (!window.matchMedia('(min-width: 840px)').matches) return;
+          e.preventDefault();
+          this.pilih = id;
         },
 
         pakaiAlasan: function (teks) {
@@ -129,6 +141,11 @@
           var self = this;
           var el = document.getElementById('a-' + id);
           this.jumlah -= 1;
+          if (this.pilih === id) {
+            // Pilih baris berikutnya (atau sebelumnya) agar panel tidak kosong.
+            var lain = el && (el.nextElementSibling || el.previousElementSibling);
+            this.pilih = lain ? Number(lain.id.slice(2)) : null;
+          }
           window.M3.snackbar(pesan);
           if (!el) return;
           var h = el.offsetHeight;
@@ -142,9 +159,12 @@
         },
 
         nomorUlang: function () {
+          var self = this;
           document.querySelectorAll('[id^="a-"] [aria-label^="Urutan"]').forEach(function (b, i) {
             b.textContent = i + 1;
             b.setAttribute('aria-label', 'Urutan ' + (i + 1));
+            var rid = Number(b.closest('[id^="a-"]').id.slice(2));
+            if (self.rinci[rid]) self.rinci[rid].urut = i + 1;
           });
         },
       };

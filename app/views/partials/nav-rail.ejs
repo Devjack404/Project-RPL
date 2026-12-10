@@ -1,0 +1,32 @@
+<%# Navigasi adaptif M3: tersembunyi di compact (< 600 px, pakai bottom nav / aksi top app bar),
+    navigation rail 80 px di medium & expanded (600–1199 px), navigation drawer standar 280 px di ≥ 1200 px.
+    rail: { items: [{ href, label, icon, active }], nama, peran } %>
+<nav class="nav-rail" aria-label="Navigasi utama">
+  <div class="nav-rail-brand">
+    <span class="flex h-12 w-12 flex-none items-center justify-center rounded-lg bg-primary-container text-on-primary-container"><%- icon('diversity_3') %></span>
+    <span class="nav-rail-wide min-w-0">
+      <span class="block text-title-m text-on-surface">DayaMuda</span>
+      <span class="block truncate text-body-s text-on-surface-variant">Karang Taruna</span>
+    </span>
+  </div>
+  <div class="flex w-full flex-col gap-3 nav-rail-list">
+    <% rail.items.forEach(function (n) { %>
+      <a class="rail-item" href="<%= n.href %>" <% if (n.active) { %>aria-current="page"<% } %>>
+        <span class="rail-indicator"><%- icon(n.icon, { fill: !!n.active }) %></span>
+        <span class="rail-label"><%= n.label %></span>
+      </a>
+    <% }) %>
+  </div>
+  <div class="mt-auto flex w-full flex-col gap-2">
+    <% if (rail.nama) { %>
+      <p class="nav-rail-wide px-4 text-body-s text-on-surface-variant">
+        <span class="block truncate text-label-l text-on-surface"><%= rail.nama %></span><%= rail.peran %></p>
+    <% } %>
+    <form method="post" action="/keluar" class="contents">
+      <button type="submit" class="rail-item" title="Keluar">
+        <span class="rail-indicator"><%- icon('logout') %></span>
+        <span class="rail-label">Keluar</span>
+      </button>
+    </form>
+  </div>
+</nav>

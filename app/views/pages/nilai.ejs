@@ -3,20 +3,21 @@
 <% var k = rekap && rekap.kelas;
    var bisaIsi = !!(k && !rekap.pengesahan && k.sesiAkhirMulai && rekap.peserta.length);
    var koma = function (n) { return n === null ? '' : String(n).replace('.', ','); }; %>
-<%- include('../partials/head', { bodyStyle: bisaIsi ? '--snackbar-offset: 96px' : '' }) %>
+<%- include('../partials/head', { bodyStyle: bisaIsi ? '--snackbar-offset: 96px' : '',
+      rail: Object.assign(navUtama('INSTRUKTUR', 'nilai', { kelas: k && k.id }), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
 <div x-data="nilai(<%= JSON.stringify({ bisaIsi: bisaIsi, baris: rekap ? rekap.peserta.map(function (p) {
       return { id: p.id, nama: p.nama, nilai: koma(p.nilai), asli: koma(p.nilai), tampil: tampil(p.kode) }; }) : [] }) %>)">
 <%- include('../partials/top-app-bar', { bar: { title: 'Nilai praktik', actions: [
-      { icon: 'fact_check', label: 'Presensi', href: '/instruktur/presensi' },
-      { icon: 'verified', label: 'Hasil kelulusan', href: '/pengurus/kelulusan' + (k ? '?kelas=' + k.id : '') },
-      { icon: 'logout', label: 'Keluar', post: '/keluar' } ] } }) %>
+      { icon: 'fact_check', label: 'Presensi', href: '/instruktur/presensi', compact: true },
+      { icon: 'verified', label: 'Hasil kelulusan', href: '/pengurus/kelulusan' + (k ? '?kelas=' + k.id : ''), compact: true },
+      { icon: 'logout', label: 'Keluar', post: '/keluar', compact: true } ] } }) %>
 
 <%- iconSprite([['school', true], ['cancel', true], ['pending', true], ['error', true]]) %>
-<main class="mx-auto max-w-md pb-32">
-  <p class="px-4 pt-2 text-body-s text-on-surface-variant">Masuk sebagai <strong class="text-on-surface"><%= pengguna.nama %></strong> · <%= NAMA_PERAN[pengguna.peran] %></p>
+<main class="page px-0 pb-32 medium:px-6 expanded:max-w-[1040px]">
+  <p class="px-4 pt-2 medium:px-0 text-body-s text-on-surface-variant">Masuk sebagai <strong class="text-on-surface"><%= pengguna.nama %></strong> · <%= NAMA_PERAN[pengguna.peran] %></p>
 
   <% if (daftarKelas.length > 1) { %>
-    <nav class="mt-2 flex gap-2 overflow-x-auto px-4" aria-label="Pilih kelas">
+    <nav class="mt-2 flex gap-2 overflow-x-auto px-4 medium:flex-wrap medium:px-0" aria-label="Pilih kelas">
       <% daftarKelas.forEach(function (d) { %>
         <a class="chip-hit" href="/instruktur/nilai?kelas=<%= d.id %>" <%- k && d.id === k.id ? 'aria-current="page"' : '' %>>
           <span class="chip <%= k && d.id === k.id ? 'chip-selected' : '' %>"><%= d.nama %></span></a>
@@ -25,13 +26,13 @@
   <% } %>
 
 <% if (!k) { %>
-  <section class="mt-10 px-4 text-center">
+  <section class="mt-10 px-4 text-center medium:px-0">
     <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-surface-container-highest text-on-surface-variant"><%- icon('grading', { cls: 'icon-36' }) %></span>
     <h3 class="mt-4 text-title-l">Belum ada kelas untuk dinilai</h3>
     <p class="mt-1 text-body-m text-on-surface-variant">Nilai bisa diisi untuk kelas yang Anda ampu setelah kelas berjalan.</p>
   </section>
 <% } else { %>
-  <section class="flex items-start justify-between gap-3 px-4 pt-4">
+  <section class="flex items-start justify-between gap-3 px-4 pt-4 medium:px-0">
     <div class="min-w-0">
       <p class="text-label-l text-primary">Uji praktik</p>
       <h2 class="text-headline-s"><%= k.nama %></h2>
@@ -39,7 +40,7 @@
     <%- include('../partials/status-chip', { chip: { code: k.status } }) %>
   </section>
 
-  <div class="mt-4 px-4">
+  <div class="mt-4 px-4 medium:px-0">
   <% if (rekap.pengesahan) { %>
     <%- include('../partials/banner', { banner: { tone: 'success', icon: 'lock', title: 'Hasil sudah disahkan',
           text: 'Disahkan oleh ' + rekap.pengesahan.oleh + ', ' + rekap.pengesahan.pada + '. Nilai terkunci dan tidak bisa diubah.' } }) %>
@@ -55,10 +56,10 @@
   </div>
 
   <% if (rekap.peserta.length) { %>
-  <h3 class="mt-5 px-4 text-title-s text-on-surface-variant"><%= rekap.peserta.length %> peserta diterima</h3>
-  <ul class="mt-1">
+  <h3 class="mt-5 px-4 medium:px-0 text-title-s text-on-surface-variant"><%= rekap.peserta.length %> peserta diterima</h3>
+  <ul class="mt-1 medium:mt-2 medium:overflow-hidden medium:rounded-md medium:border medium:border-outline-variant medium:bg-surface-container-lowest">
     <% rekap.peserta.forEach(function (p, i) { %>
-      <li class="px-4 py-3 <%= i ? 'divider' : '' %>">
+      <li class="px-4 py-3 <%= i ? 'divider' : '' %> medium:grid medium:grid-cols-[minmax(0,1fr)_200px] medium:items-start medium:gap-6">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
             <p id="n-<%= p.id %>" class="truncate text-title-m"><%= p.nama %></p>
@@ -73,7 +74,7 @@
             <span x-text="baris[<%= i %>].tampil.label"><%= tampil(p.kode).label %></span>
           </span>
         </div>
-        <div class="field mt-3" :class="baris[<%= i %>].galat && 'field-error'">
+        <div class="field field-surface-lowest-md mt-3 medium:mt-1" :class="baris[<%= i %>].galat && 'field-error'">
           <input id="nilai-<%= p.id %>" type="text" class="field-control" placeholder=" " inputmode="decimal" maxlength="6" autocomplete="off"
             value="<%= koma(p.nilai) %>" aria-describedby="nilai-<%= p.id %>-support" x-model="baris[<%= i %>].nilai"
             :aria-invalid="baris[<%= i %>].galat ? 'true' : null" @input="baris[<%= i %>].galat = ''" @keydown.enter.prevent="simpan()"
@@ -93,7 +94,7 @@
 
 <% if (bisaIsi) { %>
 <div class="bottom-actions">
-  <%- include('../partials/button', { btn: { label: 'Simpan nilai', icon: 'save', size: 'lg', cls: 'flex-1',
+  <%- include('../partials/button', { btn: { label: 'Simpan nilai', icon: 'save', size: 'lg', cls: 'flex-1 medium:flex-none medium:min-w-[200px]',
         labelAttrs: 'x-text="jumlahUbah() ? \'Simpan nilai (\' + jumlahUbah() + \')\' : \'Simpan nilai\'"',
         attrs: ':disabled="sibuk || !jumlahUbah()" @click="simpan()"' } }) %>
 </div>

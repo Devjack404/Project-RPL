@@ -3,19 +3,20 @@
 <% var k = rekap && rekap.kelas;
    var tampilSahkan = !!(bolehSahkan && k && !rekap.pengesahan && rekap.peserta.length);
    var koma = function (n) { return String(n).replace('.', ','); }; %>
-<%- include('../partials/head', { bodyStyle: tampilSahkan ? '--snackbar-offset: 128px' : '' }) %>
+<%- include('../partials/head', { bodyStyle: tampilSahkan ? '--snackbar-offset: 128px' : '',
+      rail: Object.assign(navUtama(pengguna.peran, 'kelulusan', { kelas: k && k.id }), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
 <div x-data="kelulusan(<%= JSON.stringify({ kelasId: k ? k.id : null, versi: rekap ? rekap.versi : null }) %>)">
 <%- include('../partials/top-app-bar', { bar: { title: 'Kelulusan', actions: [
       pengguna.peran === 'PENGURUS'
-        ? { icon: 'fact_check', label: 'Antrean seleksi', href: '/selektor/antrean' }
-        : { icon: 'grading', label: 'Isi nilai', href: '/instruktur/nilai' + (k ? '?kelas=' + k.id : '') },
-      { icon: 'logout', label: 'Keluar', post: '/keluar' } ] } }) %>
+        ? { icon: 'fact_check', label: 'Antrean seleksi', href: '/selektor/antrean', compact: true }
+        : { icon: 'grading', label: 'Isi nilai', href: '/instruktur/nilai' + (k ? '?kelas=' + k.id : ''), compact: true },
+      { icon: 'logout', label: 'Keluar', post: '/keluar', compact: true } ] } }) %>
 
-<main class="mx-auto max-w-md px-4 pb-40 pt-2">
+<main class="page pb-40 pt-2 medium:pb-32">
   <p class="text-body-s text-on-surface-variant">Masuk sebagai <strong class="text-on-surface"><%= pengguna.nama %></strong> · <%= NAMA_PERAN[pengguna.peran] %></p>
 
   <% if (daftarKelas.length > 1) { %>
-    <nav class="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4" aria-label="Pilih kelas">
+    <nav class="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 medium:mx-0 medium:flex-wrap medium:px-0" aria-label="Pilih kelas">
       <% daftarKelas.forEach(function (d) { %>
         <a class="chip-hit" href="/pengurus/kelulusan?kelas=<%= d.id %>" <%- k && d.id === k.id ? 'aria-current="page"' : '' %>>
           <span class="chip <%= k && d.id === k.id ? 'chip-selected' : '' %>"><%= d.nama %></span></a>
@@ -50,7 +51,7 @@
   </div>
 
   <%# Ringkasan: satu angka per status, label + ikon (bukan warna saja). %>
-  <dl class="mt-4 grid grid-cols-3 gap-2 text-center" aria-label="Ringkasan status">
+  <dl class="mt-4 grid grid-cols-3 gap-2 text-center medium:gap-3" aria-label="Ringkasan status">
     <% [['LULUS', 'bg-success-container text-on-success-container'], ['TIDAK_LULUS', 'bg-error-container text-on-error-container'],
         ['BELUM_DAPAT_DIEVALUASI', 'bg-surface-container-highest text-on-surface-variant']].forEach(function (x) { var s = status(x[0]); %>
       <div class="rounded-md px-1 py-3 <%= x[1] %>">
@@ -67,14 +68,17 @@
     <div class="mt-4"><%- include('../partials/banner', { banner: { tone: 'info', icon: 'group_off', text: 'Belum ada peserta yang diterima di kelas ini.' } }) %></div>
   <% } %>
 
-  <ul class="mt-3 flex flex-col gap-3">
+  <% if (rekap.peserta.length) { %>
+  <div class="mt-3 data-table" style="--cols: minmax(0,1.3fr) 184px 88px 196px minmax(0,1.4fr)">
+  <div class="data-head" aria-hidden="true"><span>Peserta</span><span>Hadir</span><span>Nilai</span><span>Status</span><span>Keterangan</span></div>
+  <ul class="flex flex-col gap-3 expanded:gap-0">
     <% rekap.peserta.forEach(function (p) { %>
-      <li class="card card-outlined">
-        <div class="flex items-start justify-between gap-3">
-          <h3 class="min-w-0 truncate text-title-m"><%= p.nama %></h3>
-          <%- include('../partials/status-chip', { chip: { code: p.kode, small: true } }) %>
+      <li class="card card-outlined data-row">
+        <div class="flex items-start justify-between gap-3 expanded:contents">
+          <h3 class="min-w-0 truncate text-title-m expanded:text-body-l"><%= p.nama %></h3>
+          <span class="flex-none expanded:col-start-4 expanded:row-start-1"><%- include('../partials/status-chip', { chip: { code: p.kode, small: true } }) %></span>
         </div>
-        <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-m">
+        <dl class="data-cells mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-m expanded:contents">
           <dt class="text-on-surface-variant">Hadir</dt>
           <dd><strong class="<%= p.sesiTercatat === 10 && p.hadir < 8 ? 'text-error' : '' %>"><%= p.hadir %></strong> dari 10 sesi<%= p.izin ? ' · izin ' + p.izin : '' %></dd>
           <dt class="text-on-surface-variant">Nilai</dt>
@@ -82,21 +86,23 @@
             <strong class="<%= Number(p.nilai) < 75 ? 'text-error' : '' %>"><%= koma(p.nilai) %></strong><% } %></dd>
         </dl>
         <% if (p.alasan) { %>
-          <p class="mt-2 flex items-start gap-1.5 text-body-s text-on-surface-variant"><%- icon('pending', { cls: 'icon-18 flex-none' }) %><%= p.alasan %></p>
+          <p class="mt-2 flex items-start gap-1.5 text-body-s text-on-surface-variant expanded:mt-0"><%- icon('pending', { cls: 'icon-18 flex-none' }) %><%= p.alasan %></p>
         <% } %>
       </li>
     <% }) %>
   </ul>
+  </div>
+  <% } %>
 <% } %>
 </main>
 
 <% if (tampilSahkan) { %>
-<div class="bottom-actions flex-col gap-2">
+<div class="bottom-actions flex-col gap-2 medium:flex-row medium:gap-6">
   <% if (!rekap.bisaSahkan) { %>
-    <p class="flex items-start gap-1.5 text-body-s text-on-surface-variant" id="sahkan-ket"><%- icon('lock', { cls: 'icon-18 flex-none' }) %>
+    <p class="flex items-start gap-1.5 text-body-s text-on-surface-variant medium:flex-1 medium:text-body-m" id="sahkan-ket"><%- icon('lock', { cls: 'icon-18 flex-none' }) %>
       Presensi 10 sesi atau nilai belum lengkap (<%= rekap.ringkasan.BELUM_DAPAT_DIEVALUASI %> peserta). Sahkan belum bisa ditekan.</p>
   <% } %>
-  <%- include('../partials/button', { btn: { label: 'Sahkan hasil kelas', icon: 'verified', size: 'lg', block: true,
+  <%- include('../partials/button', { btn: { label: 'Sahkan hasil kelas', icon: 'verified', size: 'lg', block: true, cls: 'medium:w-auto medium:flex-none',
         disabled: !rekap.bisaSahkan,
         attrs: (rekap.bisaSahkan ? ':disabled="sibuk" @click="buka()"' : 'aria-describedby="sahkan-ket"') + ' data-sahkan' } }) %>
 </div>

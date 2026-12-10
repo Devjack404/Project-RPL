@@ -1,20 +1,21 @@
-<%- include('../partials/head', { bodyStyle: '--snackbar-offset: 96px' }) %>
+<%- include('../partials/head', { bodyStyle: '--snackbar-offset: 96px',
+      rail: Object.assign(navUtama('PEMUDA', 'beranda'), { nama: saya.nama, peran: 'Pemuda · ' + saya.kode }) }) %>
 <%# Status saya (REQ-F06): hanya data milik Pemuda yang login. Tanpa NIK dan tanpa tanggal lahir (REQ-N01). %>
-<%- include('../partials/top-app-bar', { bar: { title: 'DayaMuda', actions: [{ icon: 'logout', label: 'Keluar', post: '/keluar' }] } }) %>
+<%- include('../partials/top-app-bar', { bar: { title: 'DayaMuda', actions: [{ icon: 'logout', label: 'Keluar', post: '/keluar', compact: true }] } }) %>
 
-<main class="mx-auto flex max-w-md flex-col gap-4 px-4 pb-28 pt-4">
-  <section>
+<main class="page flex flex-col gap-4 pb-28 pt-4 medium:pb-12 expanded:grid expanded:max-w-[1040px] expanded:grid-cols-2 expanded:items-start expanded:gap-6">
+  <section class="expanded:col-span-2">
     <h2 class="text-headline-s">Halo, <%= saya.nama.split(' ')[0] %></h2>
     <p class="text-body-m text-on-surface-variant">Kode peserta <span class="font-mono text-on-surface"><%= saya.kode %></span></p>
   </section>
 
   <% if (!daftar.length) { %>
-    <%- include('../partials/banner', { banner: { tone: 'info', icon: 'info', text: 'Belum ada pendaftaran atas kode peserta ini.' } }) %>
+    <div class="expanded:col-span-2"><%- include('../partials/banner', { banner: { tone: 'info', icon: 'info', text: 'Belum ada pendaftaran atas kode peserta ini.' } }) %></div>
   <% } %>
 
   <% daftar.forEach(function (d, urut) { var k = d.kelas; %>
   <%# ---------- Pendaftaran ---------- %>
-  <section class="card card-outlined" data-pendaftaran="<%= d.pendaftaran_id %>" <% if (urut === 0) { %>id="pendaftaran"<% } %>>
+  <section class="card card-outlined expanded:col-span-2" data-pendaftaran="<%= d.pendaftaran_id %>" <% if (urut === 0) { %>id="pendaftaran"<% } %>>
     <%- include('../partials/card-header', { head: { title: k.nama, subtitle: k.tanggal_mulai + ' – ' + k.tanggal_selesai + ' · ' + d.jumlah_sesi + ' sesi', chip: { code: d.status_pendaftaran } } }) %>
     <% if (d.status_pendaftaran === 'DIAJUKAN') { %>
       <p class="mt-3 text-body-m text-on-surface-variant">Pendaftaranmu sedang diperiksa Selektor sesuai urutan daftar. Hasilnya akan muncul di halaman ini.</p>
@@ -24,7 +25,7 @@
       <p class="text-label-l text-on-surface-variant">Alasan</p>
       <p class="mt-1 text-body-l"><%= d.alasan_penolakan %></p>
       <% if (d.diputuskan) { %><p class="mt-1 text-body-s text-on-surface-variant">Diputuskan oleh <%= d.diputuskan.oleh %>, <%= d.diputuskan.pada %></p><% } %>
-      <div class="mt-4"><%- include('../partials/button', { btn: { label: 'Lihat kelas lain yang dibuka', variant: 'tonal', href: '/pendaftaran', block: true } }) %></div>
+      <div class="mt-4"><%- include('../partials/button', { btn: { label: 'Lihat kelas lain yang dibuka', variant: 'tonal', href: '/pendaftaran', block: true, cls: 'medium:w-auto' } }) %></div>
     <% } else if (d.status_pendaftaran === 'DISETUJUI') { %>
       <p class="mt-3 text-body-m text-on-surface-variant">Kamu diterima sebagai peserta. Datang tepat waktu di Balai <%= DESA.nama %>.</p>
     <% } else { %>
@@ -37,7 +38,7 @@
   <section class="card card-outlined" aria-labelledby="judul-presensi-<%= d.pendaftaran_id %>" <% if (urut === 0) { %>id="kehadiran"<% } %>>
     <h2 id="judul-presensi-<%= d.pendaftaran_id %>" class="text-title-m">Kehadiran</h2>
     <p class="mt-1"><span class="text-display-s"><%= d.hadir %></span><span class="text-title-l text-on-surface-variant"> / <%= d.jumlah_sesi %> sesi hadir</span></p>
-    <ol class="mt-3 grid grid-cols-5 gap-2">
+    <ol class="mt-3 grid grid-cols-5 gap-2 medium:grid-cols-10 expanded:grid-cols-5">
       <% d.presensi.forEach(function (p) { var s = status(p.status_hadir || 'BELUM_DIISI');
            var ket = p.status_hadir ? s.label : (p.sudah_mulai ? 'belum dicatat' : 'belum berlangsung'); %>
         <li class="flex flex-col items-center gap-0.5 rounded-sm py-2 <%= s.chip %>" aria-label="Sesi <%= p.nomor_sesi %>, <%= p.tanggal %>: <%= ket %>" title="<%= p.tanggal %>">
@@ -88,7 +89,7 @@
 
   <% if (d.surat) { %>
   <%# ---------- Surat (REQ-D06): tanpa kata "sertifikat" sebagai nama dokumen ---------- %>
-  <section class="card card-outlined" aria-labelledby="judul-surat-<%= d.pendaftaran_id %>" <% if (urut === 0) { %>id="surat"<% } %>>
+  <section class="card card-outlined expanded:col-span-2" aria-labelledby="judul-surat-<%= d.pendaftaran_id %>" <% if (urut === 0) { %>id="surat"<% } %>>
     <div class="flex items-start gap-3">
       <span class="flex h-12 w-12 flex-none items-center justify-center rounded-md bg-primary-container text-on-primary-container"><%- icon('description') %></span>
       <div class="min-w-0 flex-1">
@@ -96,7 +97,7 @@
         <p class="text-body-m text-on-surface-variant">DayaMuda · <%= k.nama %></p>
       </div>
     </div>
-    <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-m">
+    <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-m medium:grid-cols-[auto_1fr_auto_1fr] medium:gap-x-6">
       <dt class="text-on-surface-variant">Nomor registrasi</dt><dd class="font-mono"><%= d.surat.nomor_registrasi || 'Diberikan saat diunduh' %></dd>
       <dt class="text-on-surface-variant">Total pelatihan</dt><dd><%= d.surat.total_jp %> JP (<%= d.jumlah_sesi %> sesi)</dd>
       <% if (d.surat.tanggal_terbit) { %><dt class="text-on-surface-variant">Tanggal terbit</dt><dd><%= d.surat.tanggal_terbit %></dd><% } %>
@@ -107,7 +108,7 @@
     </p>
     <div class="mt-4">
       <% if (d.surat.tersedia) { %>
-        <%- include('../partials/button', { btn: { label: 'Unduh PDF', icon: 'download', size: 'lg', block: true, href: d.surat.unduh, attrs: 'download' } }) %>
+        <%- include('../partials/button', { btn: { label: 'Unduh PDF', icon: 'download', size: 'lg', block: true, cls: 'medium:w-auto', href: d.surat.unduh, attrs: 'download' } }) %>
       <% } else { %>
         <%- include('../partials/banner', { banner: { tone: 'error', icon: 'block', text: 'Surat ini sudah dibatalkan. Hubungi Pengurus inti.' } }) %>
       <% } %>

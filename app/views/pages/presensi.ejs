@@ -1,9 +1,10 @@
-<%- include('../partials/head', { bodyStyle: '--snackbar-offset: 96px' }) %>
+<%- include('../partials/head', { bodyStyle: '--snackbar-offset: 96px',
+      rail: Object.assign(navUtama('INSTRUKTUR', 'presensi', { kelas: kelas && kelas.id }), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
 <% var terkunci = typeof terkunci !== 'undefined' ? terkunci : null;
    var bisaIsi = !!(kelas && aktif && aktif.dimulai && peserta.length && !terkunci); %>
-<div x-data="presensi(<%= JSON.stringify({ kelasId: kelas ? kelas.id : null, sesiId: aktif ? aktif.id : null,
+<div <% if (bisaIsi) { %>@keydown.ctrl.s.prevent.window="simpan()" <% } %>x-data="presensi(<%= JSON.stringify({ kelasId: kelas ? kelas.id : null, sesiId: aktif ? aktif.id : null,
       peserta: peserta.map(function (p) { return { id: p.id, status: p.status }; }) }) %>)">
-<%- include('../partials/top-app-bar', { bar: { title: 'Presensi', actions: [{ icon: 'grading', label: 'Nilai praktik', href: '/instruktur/nilai' + (kelas ? '?kelas=' + kelas.id : '') }, { icon: 'logout', label: 'Keluar', post: '/keluar' }] } }) %>
+<%- include('../partials/top-app-bar', { bar: { title: 'Presensi', actions: [{ icon: 'grading', label: 'Nilai praktik', href: '/instruktur/nilai' + (kelas ? '?kelas=' + kelas.id : ''), compact: true }, { icon: 'logout', label: 'Keluar', post: '/keluar', compact: true }] } }) %>
 
 <% if (ujiSinyal) { %>
 <div class="flex items-center justify-between gap-3 bg-surface-container-low px-4 py-1">
@@ -18,11 +19,11 @@
 <% } %>
 
 <%- iconSprite([['check_circle', true], ['event_busy', true], ['cancel', true], ['cloud_upload', false]]) %>
-<main class="mx-auto max-w-md pb-32">
-  <p class="px-4 pt-2 text-body-s text-on-surface-variant">Masuk sebagai <strong class="text-on-surface"><%= pengguna.nama %></strong> · <%= NAMA_PERAN[pengguna.peran] %></p>
+<main class="page px-0 pb-32 medium:px-6 expanded:max-w-[1040px]">
+  <p class="px-4 pt-2 medium:px-0 text-body-s text-on-surface-variant">Masuk sebagai <strong class="text-on-surface"><%= pengguna.nama %></strong> · <%= NAMA_PERAN[pengguna.peran] %></p>
 
   <% if (daftarKelas.length > 1) { %>
-    <nav class="mt-2 flex gap-2 overflow-x-auto px-4" aria-label="Pilih kelas">
+    <nav class="mt-2 flex gap-2 overflow-x-auto px-4 medium:flex-wrap medium:px-0" aria-label="Pilih kelas">
       <% daftarKelas.forEach(function (k) { %>
         <a class="chip-hit" href="/instruktur/presensi?kelas=<%= k.id %>"><span class="chip <%= kelas && k.id === kelas.id ? 'chip-selected' : '' %>"><%= k.nama %></span></a>
       <% }) %>
@@ -30,7 +31,7 @@
   <% } %>
 
   <%# ---------- Pita offline (kuning, G1 5.2): muncul tanpa sinyal atau bila ada data tertahan di HP ---------- %>
-  <div class="px-4 pt-3" x-show="!$store.presensi.online || $store.presensi.tertahan > 0" x-cloak x-transition.opacity.duration.200ms>
+  <div class="px-4 pt-3 medium:px-0" x-show="!$store.presensi.online || $store.presensi.tertahan > 0" x-cloak x-transition.opacity.duration.200ms>
     <div class="banner banner-warning items-center" role="status">
       <span><%- icon('cloud_off', { cls: 'icon-20' }) %></span>
       <p class="min-w-0 flex-1">
@@ -45,20 +46,20 @@
   </div>
 
 <% if (!kelas) { %>
-  <section class="mt-10 px-4 text-center">
+  <section class="mt-10 px-4 text-center medium:px-0">
     <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-surface-container-highest text-on-surface-variant"><%- icon('event_busy', { cls: 'icon-36' }) %></span>
     <h3 class="mt-4 text-title-l">Belum ada kelas berjalan</h3>
     <p class="mt-1 text-body-m text-on-surface-variant">Presensi bisa diisi setelah kelas yang Anda ampu berstatus Sedang berjalan.</p>
   </section>
 <% } else { %>
   <%# ---------- Kepala: kelas & sesi ---------- %>
-  <section class="px-4 pt-4">
+  <section class="px-4 pt-4 medium:px-0">
     <p class="text-label-l text-primary"><%= kelas.nama %></p>
     <h2 class="text-headline-s">Sesi <%= aktif.nomor %> dari <%= sesi.length %></h2>
     <p class="text-body-m text-on-surface-variant"><%= aktif.jadwal %> · <%= aktif.jp %> JP</p>
   </section>
 
-  <nav class="mt-2 flex gap-2 overflow-x-auto px-4" aria-label="Pilih sesi" x-init="$el.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' })">
+  <nav class="mt-2 flex gap-2 overflow-x-auto px-4 medium:flex-wrap medium:px-0" aria-label="Pilih sesi" x-init="$el.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' })">
     <% sesi.forEach(function (s) { var pilih = s.nomor === aktif.nomor; %>
       <% if (s.dimulai) { %>
         <a class="chip-hit" href="/instruktur/presensi?kelas=<%= kelas.id %>&amp;sesi=<%= s.nomor %>" <%- pilih ? 'aria-current="page"' : '' %> title="<%= s.tanggal %>">
@@ -71,19 +72,19 @@
 
   <% if (terkunci) { %>
     <%# Keputusan sementara di luar G1: setelah hasil kelas disahkan, presensi tidak bisa diubah lagi. %>
-    <div class="mt-4 px-4" data-presensi-terkunci><%- include('../partials/banner', { banner: { tone: 'info', icon: 'lock',
+    <div class="mt-4 px-4 medium:px-0" data-presensi-terkunci><%- include('../partials/banner', { banner: { tone: 'info', icon: 'lock',
           title: 'Presensi terkunci',
           text: 'Hasil kelas ini sudah disahkan ' + terkunci.oleh + ' (Pengurus inti) pada ' + terkunci.pada + '. Presensi hanya bisa dilihat dan tidak bisa diubah lagi.' } }) %></div>
   <% } %>
 
   <% if (!aktif.dimulai) { %>
-    <div class="mt-4 px-4"><%- include('../partials/banner', { banner: { tone: 'info', icon: 'schedule',
+    <div class="mt-4 px-4 medium:px-0"><%- include('../partials/banner', { banner: { tone: 'info', icon: 'schedule',
           text: 'Sesi ' + aktif.nomor + ' belum dimulai. Presensi bisa diisi mulai ' + aktif.jadwal + '.' } }) %></div>
   <% } else if (!peserta.length) { %>
-    <div class="mt-4 px-4"><%- include('../partials/banner', { banner: { tone: 'info', icon: 'group_off', text: 'Belum ada peserta yang diterima di kelas ini.' } }) %></div>
+    <div class="mt-4 px-4 medium:px-0"><%- include('../partials/banner', { banner: { tone: 'info', icon: 'group_off', text: 'Belum ada peserta yang diterima di kelas ini.' } }) %></div>
   <% } else { %>
   <%# ---------- Ringkasan hitungan ---------- %>
-  <dl class="mt-3 grid grid-cols-4 gap-2 px-4 text-center" aria-label="Ringkasan sesi ini">
+  <dl class="mt-3 grid grid-cols-4 gap-2 px-4 text-center medium:mt-4 medium:gap-3 medium:px-0" aria-label="Ringkasan sesi ini">
     <div class="rounded-sm bg-success-container py-2 text-on-success-container"><dt class="text-label-m">Hadir</dt><dd class="text-title-l" x-text="hitung('HADIR')">0</dd></div>
     <div class="rounded-sm bg-warning-container py-2 text-on-warning-container"><dt class="text-label-m">Izin</dt><dd class="text-title-l" x-text="hitung('IZIN')">0</dd></div>
     <div class="rounded-sm bg-error-container py-2 text-on-error-container"><dt class="text-label-m">Alfa</dt><dd class="text-title-l" x-text="hitung('ALFA')">0</dd></div>
@@ -91,18 +92,22 @@
   </dl>
 
   <%# ---------- Daftar peserta (nama saja, tanpa NIK: REQ-N01) ---------- %>
-  <h3 class="mt-4 px-4 text-title-s text-on-surface-variant"><%= peserta.length %> peserta diterima</h3>
-  <ul class="mt-1">
+  <div class="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 px-4 medium:px-0">
+    <h3 class="text-title-s text-on-surface-variant"><%= peserta.length %> peserta diterima</h3>
+    <% if (!terkunci) { %><p class="hidden items-center gap-1.5 text-body-s text-on-surface-variant expanded:flex"><%- icon('keyboard', { cls: 'icon-18' }) %>
+      Pintasan: <kbd class="font-mono">H</kbd> hadir, <kbd class="font-mono">I</kbd> izin, <kbd class="font-mono">A</kbd> alfa (lalu pindah ke peserta berikutnya) · <kbd class="font-mono">Ctrl</kbd>+<kbd class="font-mono">S</kbd> simpan</p><% } %>
+  </div>
+  <ul class="mt-1 medium:mt-2 medium:overflow-hidden medium:rounded-md medium:border medium:border-outline-variant medium:bg-surface-container-lowest">
     <% peserta.forEach(function (p, i) { %>
-      <li class="px-4 py-3 <%= i ? 'divider' : '' %>">
-        <div class="mb-2 flex items-baseline justify-between gap-2">
+      <li class="px-4 py-3 <%= i ? 'divider' : '' %> medium:grid medium:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] medium:items-center medium:gap-6">
+        <div class="mb-2 flex items-baseline justify-between gap-2 medium:mb-0 medium:min-w-0 medium:flex-col medium:items-start medium:gap-0">
           <p id="p-<%= p.id %>" class="truncate text-title-m"><%= p.nama %></p>
           <span class="flex flex-none items-center gap-1 text-body-s text-on-surface-variant">
             <span x-show="lokal[<%= p.id %>]" x-cloak class="inline-flex items-center gap-1 text-warning"><%- iconUse('cloud_upload', { cls: 'icon-18' }) %>Di HP ·</span>
             <span>Hadir <%= p.hadirSebelumnya %>/<%= aktif.nomor - 1 %></span>
           </span>
         </div>
-        <div class="seg" role="radiogroup" aria-labelledby="p-<%= p.id %>">
+        <div class="seg" role="radiogroup" aria-labelledby="p-<%= p.id %>" @keydown="pintas($event, <%= p.id %>)">
           <% ['HADIR', 'IZIN', 'ALFA'].forEach(function (code) { var s = status(code); %>
             <label class="seg-item seg-<%= code.toLowerCase() %>">
               <input type="radio" name="p<%= p.id %>" value="<%= code %>" x-model="isian[<%= p.id %>]" <%= p.status === code ? 'checked' : '' %> <%= terkunci ? 'disabled' : '' %>>
@@ -120,8 +125,8 @@
 <% if (bisaIsi) { %>
 <%# ---------- Aksi menempel di bawah (target 56px) ---------- %>
 <div class="bottom-actions">
-  <%- include('../partials/button', { btn: { label: 'Semua hadir', variant: 'tonal', icon: 'done_all', size: 'lg', cls: 'flex-1 px-4', attrs: '@click="semuaHadir()"' } }) %>
-  <%- include('../partials/button', { btn: { label: 'Simpan', icon: 'check', size: 'lg', cls: 'flex-1', attrs: '@click="simpan()"' } }) %>
+  <%- include('../partials/button', { btn: { label: 'Semua hadir', variant: 'tonal', icon: 'done_all', size: 'lg', cls: 'flex-1 px-4 medium:flex-none medium:px-6', attrs: '@click="semuaHadir()"' } }) %>
+  <%- include('../partials/button', { btn: { label: 'Simpan', icon: 'check', size: 'lg', cls: 'flex-1 medium:flex-none medium:min-w-[160px]', attrs: '@click="simpan()"' } }) %>
 </div>
 
 <%# Koreksi presensi yang sudah tersimpan di server wajib beralasan (REQ-F03 kriteria 2). %>

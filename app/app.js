@@ -5,6 +5,8 @@ const helmet = require('helmet');
 const { icon, iconSprite, iconUse } = require('./lib/icons');
 const { status } = require('./lib/labels');
 const { formatTanggal } = require('./lib/waktu');
+const { navUtama } = require('./lib/navigasi');
+const { aset } = require('./lib/aset');
 const { buatSesi } = require('./middleware/sesi');
 const { muatPengguna, NAMA_PERAN } = require('./middleware/peran');
 const { muatPeserta } = require('./services/pemuda');
@@ -30,6 +32,8 @@ function buatApp({ pool, cfg, jam = () => new Date(), log = console }) {
   app.locals.iconUse = iconUse;
   app.locals.status = status;
   app.locals.NAMA_PERAN = NAMA_PERAN;
+  app.locals.navUtama = navUtama;
+  app.locals.aset = aset;
   app.locals.formatTanggal = formatTanggal;
   app.locals.angka = (n, digit = 2) =>
     Number(n).toLocaleString('id-ID', { minimumFractionDigits: digit, maximumFractionDigits: digit });

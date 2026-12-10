@@ -20,6 +20,20 @@ npm test                                # uji unit + integrasi (memakai database
 npm run dev                             # http://localhost:3000/pendaftaran
 ```
 
+### CSS dan cache browser
+
+`public/css/app.css` adalah hasil build Tailwind dari `src/css/app.css` dan **tidak ikut Git** (ada di `.gitignore`), jadi clone baru wajib membangunnya:
+
+| Perintah | Yang terjadi |
+|---|---|
+| `npm run dev` | build CSS sekali, lalu Tailwind `--watch` + server `node --watch` (CSS dan kode server otomatis diperbarui) |
+| `npm start` | `prestart` membangun CSS dulu, lalu menjalankan server |
+| `npm run build:css` | build CSS saja (mis. sesudah `git pull` saat server sudah jalan) |
+
+CSS dan JS dimuat dengan sidik versi (`/css/app.css?v=…`, `lib/aset.js`), jadi browser dan Service Worker
+presensi (`public/js/sw.js`) langsung memakai berkas terbaru tanpa hapus cache. Bila tampilan tetap terlihat
+"polos" (tanpa gaya) setelah memperbarui kode lama, muat ulang halaman sekali (Ctrl+Shift+R).
+
 Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`, `instruktur2`) ada di `SEED_STAFF_PASSWORD` dalam `.env`.
 `npm run db:ulang` mengosongkan dan membuat ulang database pengembangan (lalu jalankan `db:isi`).
 

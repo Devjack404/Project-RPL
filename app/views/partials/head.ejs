@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f8f9ff">
   <title><%= title %> · DayaMuda</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="<%= aset('/css/app.css') %>">
 </head>
-<body class="<%= locals.bodyClass || '' %>" style="<%= locals.bodyStyle || '' %>">
+<body class="<%= locals.rail ? 'has-rail ' : '' %><%= locals.bodyClass || '' %>" style="<%= locals.bodyStyle || '' %>">
+<% if (locals.rail) { %><%- include('nav-rail', { rail: locals.rail }) %><% } %>

@@ -193,6 +193,19 @@ document.addEventListener('alpine:init', () => {
         });
       },
 
+      // Pintasan keyboard di layar lebar: H/I/A mengisi status baris yang sedang fokus lalu pindah ke
+      // peserta berikutnya. Panah kiri/kanan dan Tab tetap bawaan radio. Ctrl+S menyimpan.
+      pintas(e, id) {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.target.disabled) return;
+        const kode = { h: 'HADIR', i: 'IZIN', a: 'ALFA' }[e.key.toLowerCase()];
+        if (!kode) return;
+        e.preventDefault();
+        this.isian[id] = kode;
+        const baris = e.target.closest('li');
+        const lanjut = baris && baris.nextElementSibling && baris.nextElementSibling.querySelector('input:checked, input');
+        if (lanjut) lanjut.focus();
+      },
+
       hitung(code) {
         return Object.keys(this.isian).filter((id) => this.isian[id] === code).length;
       },
