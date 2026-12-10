@@ -1,0 +1,35 @@
+<%- include('../partials/head') %>
+<%- include('../partials/top-app-bar', { bar: { title: 'Cek status', back: '/pendaftaran' } }) %>
+
+<main class="mx-auto max-w-md px-4 pb-12 pt-6">
+  <div class="flex items-center gap-3">
+    <span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-primary-container text-on-primary-container"><%- icon('person') %></span>
+    <div>
+      <h2 class="text-headline-s">Status pendaftaranmu</h2>
+      <p class="text-body-m text-on-surface-variant">Masuk dengan kode peserta dari tanda terima dan PIN 6 angka yang kamu buat saat mendaftar.</p>
+    </div>
+  </div>
+
+  <form class="mt-6 flex flex-col gap-4" novalidate x-data="masukPemuda" @submit.prevent="kirim">
+    <template x-if="galat">
+      <div class="banner banner-error" role="alert" tabindex="-1" x-ref="galat">
+        <span class="mt-0.5"><%- icon('error', { fill: true, cls: 'icon-20' }) %></span>
+        <p class="min-w-0 flex-1" x-text="galat"></p>
+      </div>
+    </template>
+
+    <%- include('../partials/text-field', { field: { id: 'kode_peserta', name: 'kode_peserta', label: 'Kode peserta', required: true,
+          maxlength: 12, support: 'Contoh: DM-7K3Q9P', autocomplete: 'username',
+          attrs: 'x-model="kode" autocapitalize="characters" spellcheck="false"' } }) %>
+    <%- include('../partials/text-field', { field: { id: 'pin', name: 'pin', label: 'PIN 6 angka', type: 'password', required: true,
+          inputmode: 'numeric', maxlength: 6, autocomplete: 'current-password', attrs: 'x-model="pin" pattern="[0-9]*"' } }) %>
+
+    <%- include('../partials/button', { btn: { label: 'Lihat status', type: 'submit', size: 'lg', block: true,
+          attrs: ':disabled="mengirim"', labelAttrs: 'x-text="mengirim ? \'Memeriksa…\' : \'Lihat status\'"' } }) %>
+  </form>
+
+  <p class="mt-6 flex gap-2 text-body-m text-on-surface-variant"><%- icon('info', { cls: 'icon-18 mt-0.5 flex-none' }) %>
+    <span>Setelah 5 kali PIN salah dalam 15 menit, login dikunci sementara. Lupa PIN? Datang ke Selektor di balai desa.</span></p>
+  <p class="mt-2 text-body-m text-on-surface-variant">Belum mendaftar? <a class="text-primary underline" href="/pendaftaran">Buka formulir pendaftaran</a>.</p>
+</main>
+<%- include('../partials/foot') %>

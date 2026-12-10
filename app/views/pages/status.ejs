@@ -1,56 +1,48 @@
 <%- include('../partials/head', { bodyStyle: '--snackbar-offset: 96px' }) %>
-<%
-  var P = PRESENSI_PEMUDA;
-  var KEADAAN = {
-    diajukan: { daftar: 'DIAJUKAN' },
-    ditolak: { daftar: 'DITOLAK', alasan: 'Kuota kelas telah terpenuhi (30 peserta)', oleh: 'Sistem, 9 Des 2026' },
-    berjalan: { daftar: 'DISETUJUI', presensi: P.berjalan },
-    menunggu: { daftar: 'DISETUJUI', presensi: P.lulus, nilai: 82.5, hasil: 'MENUNGGU_PENGESAHAN' },
-    'tidak-lulus': { daftar: 'DISETUJUI', presensi: P.tidakLulus, nilai: 90, hasil: 'TIDAK_LULUS', sah: '18 Feb 2027' },
-    lulus: { daftar: 'DISETUJUI', presensi: P.lulus, nilai: 82.5, hasil: 'LULUS', sah: '18 Feb 2027',
-      surat: { nomor: 'SKHP/DM/2027/0001', jp: SESI.reduce(function (t, s) { return t + s.jp; }, 0), terbit: '19 Feb 2027' } },
-  };
-  var k = KEADAAN[contoh] || KEADAAN.lulus;
-  var hadir = k.presensi ? k.presensi.filter(function (x) { return x === 'HADIR'; }).length : 0;
-  var terisi = k.presensi ? k.presensi.filter(Boolean).length : 0;
-  var kelas = PEMUDA.kelas;
-%>
-<%- include('../partials/top-app-bar', { bar: { title: 'DayaMuda', actions: [{ icon: 'logout', label: 'Keluar' }] } }) %>
-<%- include('../partials/proto-switcher', { states }) %>
+<%# Status saya (REQ-F06): hanya data milik Pemuda yang login. Tanpa NIK dan tanpa tanggal lahir (REQ-N01). %>
+<%- include('../partials/top-app-bar', { bar: { title: 'DayaMuda', actions: [{ icon: 'logout', label: 'Keluar', post: '/keluar' }] } }) %>
 
-<main x-data class="mx-auto flex max-w-md flex-col gap-4 px-4 pb-28 pt-4">
+<main class="mx-auto flex max-w-md flex-col gap-4 px-4 pb-28 pt-4">
   <section>
-    <h2 class="text-headline-s">Halo, <%= PEMUDA.nama.split(' ')[0] %></h2>
-    <p class="text-body-m text-on-surface-variant">Kode peserta <span class="font-mono text-on-surface"><%= PEMUDA.kode %></span></p>
+    <h2 class="text-headline-s">Halo, <%= saya.nama.split(' ')[0] %></h2>
+    <p class="text-body-m text-on-surface-variant">Kode peserta <span class="font-mono text-on-surface"><%= saya.kode %></span></p>
   </section>
 
+  <% if (!daftar.length) { %>
+    <%- include('../partials/banner', { banner: { tone: 'info', icon: 'info', text: 'Belum ada pendaftaran atas kode peserta ini.' } }) %>
+  <% } %>
+
+  <% daftar.forEach(function (d, urut) { var k = d.kelas; %>
   <%# ---------- Pendaftaran ---------- %>
-  <section class="card card-outlined">
-    <%- include('../partials/card-header', { head: { title: kelas.nama, subtitle: kelas.mulai + ' – ' + kelas.selesai + ' · 10 sesi', chip: { code: k.daftar } } }) %>
-    <% if (k.daftar === 'DIAJUKAN') { %>
+  <section class="card card-outlined" data-pendaftaran="<%= d.pendaftaran_id %>" <% if (urut === 0) { %>id="pendaftaran"<% } %>>
+    <%- include('../partials/card-header', { head: { title: k.nama, subtitle: k.tanggal_mulai + ' – ' + k.tanggal_selesai + ' · ' + d.jumlah_sesi + ' sesi', chip: { code: d.status_pendaftaran } } }) %>
+    <% if (d.status_pendaftaran === 'DIAJUKAN') { %>
       <p class="mt-3 text-body-m text-on-surface-variant">Pendaftaranmu sedang diperiksa Selektor sesuai urutan daftar. Hasilnya akan muncul di halaman ini.</p>
-      <p class="mt-2 text-body-s text-on-surface-variant">Didaftarkan 10 Des 2026, 18.45 WIB</p>
-    <% } else if (k.daftar === 'DITOLAK') { %>
+      <p class="mt-2 text-body-s text-on-surface-variant">Didaftarkan <%= d.didaftarkan_pada %></p>
+    <% } else if (d.status_pendaftaran === 'DITOLAK') { %>
       <div class="divider my-3"></div>
       <p class="text-label-l text-on-surface-variant">Alasan</p>
-      <p class="mt-1 text-body-l"><%= k.alasan %></p>
-      <p class="mt-1 text-body-s text-on-surface-variant">Diputuskan oleh <%= k.oleh %></p>
+      <p class="mt-1 text-body-l"><%= d.alasan_penolakan %></p>
+      <% if (d.diputuskan) { %><p class="mt-1 text-body-s text-on-surface-variant">Diputuskan oleh <%= d.diputuskan.oleh %>, <%= d.diputuskan.pada %></p><% } %>
       <div class="mt-4"><%- include('../partials/button', { btn: { label: 'Lihat kelas lain yang dibuka', variant: 'tonal', href: '/pendaftaran', block: true } }) %></div>
+    <% } else if (d.status_pendaftaran === 'DISETUJUI') { %>
+      <p class="mt-3 text-body-m text-on-surface-variant">Kamu diterima sebagai peserta. Datang tepat waktu di Balai <%= DESA.nama %>.</p>
     <% } else { %>
-      <p class="mt-3 text-body-m text-on-surface-variant">Kamu diterima sebagai peserta. Datang tepat waktu di Balai Desa <%= DESA.nama.replace('Desa ', '') %>.</p>
+      <p class="mt-3 text-body-m text-on-surface-variant">Kamu sudah mengundurkan diri dari kelas ini.</p>
     <% } %>
   </section>
 
-  <% if (k.presensi) { %>
-  <%# ---------- Presensi ---------- %>
-  <section class="card card-outlined" aria-labelledby="judul-presensi">
-    <h2 id="judul-presensi" class="text-title-m">Kehadiran</h2>
-    <p class="mt-1"><span class="text-display-s"><%= hadir %></span><span class="text-title-l text-on-surface-variant"> / 10 sesi hadir</span></p>
+  <% if (d.status_pendaftaran === 'DISETUJUI') { var terisi = d.sesi_tercatat; %>
+  <%# ---------- Kehadiran ---------- %>
+  <section class="card card-outlined" aria-labelledby="judul-presensi-<%= d.pendaftaran_id %>" <% if (urut === 0) { %>id="kehadiran"<% } %>>
+    <h2 id="judul-presensi-<%= d.pendaftaran_id %>" class="text-title-m">Kehadiran</h2>
+    <p class="mt-1"><span class="text-display-s"><%= d.hadir %></span><span class="text-title-l text-on-surface-variant"> / <%= d.jumlah_sesi %> sesi hadir</span></p>
     <ol class="mt-3 grid grid-cols-5 gap-2">
-      <% k.presensi.forEach(function (code, i) { var s = status(code || 'BELUM_DIISI'); %>
-        <li class="flex flex-col items-center gap-0.5 rounded-sm py-2 <%= s.chip %>" aria-label="Sesi <%= i + 1 %>: <%= code ? s.label : 'belum berlangsung' %>">
-          <%- icon(s.icon, { fill: !!code, cls: 'icon-20' }) %>
-          <span class="text-label-m">S<%= i + 1 %></span>
+      <% d.presensi.forEach(function (p) { var s = status(p.status_hadir || 'BELUM_DIISI');
+           var ket = p.status_hadir ? s.label : (p.sudah_mulai ? 'belum dicatat' : 'belum berlangsung'); %>
+        <li class="flex flex-col items-center gap-0.5 rounded-sm py-2 <%= s.chip %>" aria-label="Sesi <%= p.nomor_sesi %>, <%= p.tanggal %>: <%= ket %>" title="<%= p.tanggal %>">
+          <%- icon(s.icon, { fill: !!p.status_hadir, cls: 'icon-20' }) %>
+          <span class="text-label-m">S<%= p.nomor_sesi %></span>
         </li>
       <% }) %>
     </ol>
@@ -59,22 +51,21 @@
     </div>
     <p class="mt-2 text-body-s text-on-surface-variant">Izin tidak dihitung sebagai hadir.</p>
   </section>
-  <% } %>
 
-  <% if (k.presensi && k.daftar === 'DISETUJUI') { %>
   <%# ---------- Nilai & kelulusan (REQ-D02: dua syarat) ---------- %>
-  <section class="card card-outlined" aria-labelledby="judul-hasil">
+  <section class="card card-outlined" aria-labelledby="judul-hasil-<%= d.pendaftaran_id %>">
     <div class="flex items-start justify-between gap-3">
-      <h2 id="judul-hasil" class="text-title-m">Hasil pelatihan</h2>
-      <% if (k.hasil) { %><%- include('../partials/status-chip', { chip: { code: k.hasil } }) %><% } %>
+      <h2 id="judul-hasil-<%= d.pendaftaran_id %>" class="text-title-m">Hasil pelatihan</h2>
+      <% if (d.hasil) { %><%- include('../partials/status-chip', { chip: { code: d.hasil } }) %><% } %>
     </div>
-    <% if (!k.hasil) { %>
+    <% if (!d.hasil) { %>
       <p class="mt-2 text-body-m text-on-surface-variant">Nilai uji praktik diisi Instruktur setelah sesi ke-10. Hasil muncul setelah disahkan Pengurus inti.</p>
     <% } %>
     <ul class="mt-3 flex flex-col">
-      <% [
-           { syarat: 'Hadir minimal 8 dari 10 sesi', nilai: terisi === 10 ? hadir + ' sesi' : 'Belum lengkap', ok: terisi === 10 ? hadir >= 8 : null },
-           { syarat: 'Nilai uji praktik minimal 75,00', nilai: k.nilai != null ? angka(k.nilai) : 'Belum diisi', ok: k.nilai != null ? k.nilai >= 75 : null },
+      <% var nilaiAda = d.nilai_praktik !== null;
+         [
+           { syarat: 'Hadir minimal 8 dari 10 sesi', nilai: terisi === d.jumlah_sesi ? d.hadir + ' sesi' : 'Belum lengkap', ok: terisi === d.jumlah_sesi ? d.hadir >= 8 : null },
+           { syarat: 'Nilai uji praktik minimal 75,00', nilai: nilaiAda ? angka(d.nilai_praktik) : 'Belum diisi', ok: nilaiAda ? Number(d.nilai_praktik) >= 75 : null },
          ].forEach(function (r, i) { %>
         <li class="flex items-center gap-3 py-2 <%= i ? 'divider' : '' %>">
           <span class="<%= r.ok === null ? 'text-on-surface-variant' : (r.ok ? 'text-success' : 'text-error') %>">
@@ -85,45 +76,49 @@
         </li>
       <% }) %>
     </ul>
-    <% if (k.hasil === 'MENUNGGU_PENGESAHAN') { %>
-      <p class="mt-2 text-body-m text-on-surface-variant">Hasil sudah dihitung, tetapi baru berlaku setelah disahkan Pengurus inti.</p>
-    <% } else if (k.hasil === 'TIDAK_LULUS') { %>
-      <p class="mt-2 text-body-m text-on-surface-variant">Belum memenuhi syarat kehadiran. Disahkan <%= k.sah %>. Kamu bisa mendaftar lagi di kelas berikutnya.</p>
-    <% } else if (k.hasil === 'LULUS') { %>
-      <p class="mt-2 text-body-m text-on-surface-variant">Disahkan Pengurus inti pada <%= k.sah %>.</p>
+    <% if (d.hasil === 'MENUNGGU_PENGESAHAN') { %>
+      <p class="mt-2 text-body-m text-on-surface-variant">Data sudah lengkap, tetapi hasil baru berlaku setelah disahkan Pengurus inti.</p>
+    <% } else if (d.hasil === 'TIDAK_LULUS') { %>
+      <p class="mt-2 text-body-m text-on-surface-variant">Belum memenuhi dua syarat kelulusan. Disahkan <%= d.disahkan_pada %>. Kamu bisa mendaftar lagi di kelas berikutnya.</p>
+    <% } else if (d.hasil === 'LULUS') { %>
+      <p class="mt-2 text-body-m text-on-surface-variant">Disahkan Pengurus inti pada <%= d.disahkan_pada %>.</p>
     <% } %>
   </section>
   <% } %>
 
-  <% if (k.surat) { %>
+  <% if (d.surat) { %>
   <%# ---------- Surat (REQ-D06): tanpa kata "sertifikat" sebagai nama dokumen ---------- %>
-  <section class="card card-outlined" aria-labelledby="judul-surat">
+  <section class="card card-outlined" aria-labelledby="judul-surat-<%= d.pendaftaran_id %>" <% if (urut === 0) { %>id="surat"<% } %>>
     <div class="flex items-start gap-3">
       <span class="flex h-12 w-12 flex-none items-center justify-center rounded-md bg-primary-container text-on-primary-container"><%- icon('description') %></span>
       <div class="min-w-0 flex-1">
-        <h2 id="judul-surat" class="text-title-m">Surat Keterangan Hasil Pelatihan</h2>
-        <p class="text-body-m text-on-surface-variant">DayaMuda · <%= kelas.nama %></p>
+        <h2 id="judul-surat-<%= d.pendaftaran_id %>" class="text-title-m">Surat Keterangan Hasil Pelatihan</h2>
+        <p class="text-body-m text-on-surface-variant">DayaMuda · <%= k.nama %></p>
       </div>
     </div>
     <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-m">
-      <dt class="text-on-surface-variant">Nomor registrasi</dt><dd class="font-mono"><%= k.surat.nomor %></dd>
-      <dt class="text-on-surface-variant">Total pelatihan</dt><dd><%= k.surat.jp %> JP (10 sesi)</dd>
-      <dt class="text-on-surface-variant">Tanggal terbit</dt><dd><%= k.surat.terbit %></dd>
+      <dt class="text-on-surface-variant">Nomor registrasi</dt><dd class="font-mono"><%= d.surat.nomor_registrasi || 'Diberikan saat diunduh' %></dd>
+      <dt class="text-on-surface-variant">Total pelatihan</dt><dd><%= d.surat.total_jp %> JP (<%= d.jumlah_sesi %> sesi)</dd>
+      <% if (d.surat.tanggal_terbit) { %><dt class="text-on-surface-variant">Tanggal terbit</dt><dd><%= d.surat.tanggal_terbit %></dd><% } %>
     </dl>
     <p class="mt-3 flex gap-2 rounded-sm bg-surface-container-high px-3 py-2 text-body-s text-on-surface-variant">
       <%- icon('info', { cls: 'icon-18 flex-none' }) %>
       <span>Dokumen internal Karang Taruna, bukan sertifikat kompetensi.</span>
     </p>
     <div class="mt-4">
-      <%- include('../partials/button', { btn: { label: 'Unduh PDF', icon: 'download', size: 'lg', block: true,
-            attrs: '@click="M3.snackbar(\'Prototipe: PDF belum dibuat.\')"' } }) %>
+      <% if (d.surat.tersedia) { %>
+        <%- include('../partials/button', { btn: { label: 'Unduh PDF', icon: 'download', size: 'lg', block: true, href: d.surat.unduh, attrs: 'download' } }) %>
+      <% } else { %>
+        <%- include('../partials/banner', { banner: { tone: 'error', icon: 'block', text: 'Surat ini sudah dibatalkan. Hubungi Pengurus inti.' } }) %>
+      <% } %>
     </div>
   </section>
   <% } %>
+  <% }) %>
 </main>
 
 <%- include('../partials/bottom-nav', { nav: [
-      { href: '/pemuda/status', label: 'Beranda', icon: 'home', active: true },
-      { href: '#', label: 'Kehadiran', icon: 'fact_check' },
-      { href: '#', label: 'Surat', icon: 'description' } ] }) %>
+      { href: '#pendaftaran', label: 'Beranda', icon: 'home', active: true },
+      { href: '#kehadiran', label: 'Kehadiran', icon: 'fact_check' },
+      { href: '#surat', label: 'Surat', icon: 'description' } ] }) %>
 <%- include('../partials/foot') %>

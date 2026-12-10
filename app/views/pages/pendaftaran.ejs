@@ -26,7 +26,7 @@
     <p>Simpan kode ini. Untuk melihat hasil seleksi, masuk dengan <strong>kode peserta</strong> dan <strong>PIN 6 angka</strong> yang tadi kamu buat.</p>
   </div>
   <div class="mt-6 flex flex-col gap-3">
-    <%- include('../partials/button', { btn: { label: 'Lihat status pendaftaran', href: '/pemuda/status?contoh=diajukan', size: 'lg', block: true } }) %>
+    <%- include('../partials/button', { btn: { label: 'Lihat status pendaftaran', href: '/pemuda/masuk', size: 'lg', block: true } }) %>
     <%- include('../partials/button', { btn: { label: 'Daftar kelas lain', variant: 'text', href: '/pendaftaran', block: true } }) %>
   </div>
 <% } else if (!KELAS.some(function (k) { return k.status === 'DIBUKA'; })) { %>

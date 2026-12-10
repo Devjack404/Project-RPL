@@ -7,6 +7,7 @@ const aturan = require('../lib/kelulusan');
 const { status: label } = require('../lib/labels');
 const { formatWaktu, formatSesi } = require('../lib/waktu');
 const { transaksi, keSql, keDate } = require('../db/pool');
+const surat = require('./surat');
 
 // Kelas yang sudah mulai berjalan; nilai dan pengesahan hanya untuk kelas ini.
 const STATUS_KELAS_DINILAI = ['BERJALAN', 'SELESAI'];
@@ -221,11 +222,15 @@ async function sahkan(pool, kelasId, body, { pelaku, sekarang, cfg }) {
       await audit(conn, { penggunaId: pelaku.id, entitas: 'EVALUASI', id: p.evaluasiId, aksi: 'SAHKAN',
         sebelum: 'BELUM_SAH', sesudah: p.kode, alasan: `Dasar: HADIR ${p.hadir} dari ${aturan.JUMLAH_SESI} sesi, nilai ${p.nilai}`, waktu });
     }
+    // REQ-D06: surat terbit untuk yang LULUS di transaksi yang sama (nomor urut + audit TERBITKAN_SURAT).
+    const suratIds = await surat.terbitkanKelas(conn, kelasId, { sekarang, cfg });
     return {
       kelas_id: kelasId,
       disahkan: r.peserta.length,
       lulus: r.ringkasan.LULUS,
       tidak_lulus: r.ringkasan.TIDAK_LULUS,
+      surat_terbit: suratIds.length,
+      surat_ids: suratIds,
       disahkan_pada: new Date(Math.floor(sekarang.getTime() / 1000) * 1000).toISOString(),
     };
   });

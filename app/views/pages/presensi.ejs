@@ -1,5 +1,6 @@
 <%- include('../partials/head', { bodyStyle: '--snackbar-offset: 96px' }) %>
-<% var bisaIsi = !!(kelas && aktif && aktif.dimulai && peserta.length); %>
+<% var terkunci = typeof terkunci !== 'undefined' ? terkunci : null;
+   var bisaIsi = !!(kelas && aktif && aktif.dimulai && peserta.length && !terkunci); %>
 <div x-data="presensi(<%= JSON.stringify({ kelasId: kelas ? kelas.id : null, sesiId: aktif ? aktif.id : null,
       peserta: peserta.map(function (p) { return { id: p.id, status: p.status }; }) }) %>)">
 <%- include('../partials/top-app-bar', { bar: { title: 'Presensi', actions: [{ icon: 'grading', label: 'Nilai praktik', href: '/instruktur/nilai' + (kelas ? '?kelas=' + kelas.id : '') }, { icon: 'logout', label: 'Keluar', post: '/keluar' }] } }) %>
@@ -68,6 +69,13 @@
     <% }) %>
   </nav>
 
+  <% if (terkunci) { %>
+    <%# Keputusan sementara di luar G1: setelah hasil kelas disahkan, presensi tidak bisa diubah lagi. %>
+    <div class="mt-4 px-4" data-presensi-terkunci><%- include('../partials/banner', { banner: { tone: 'info', icon: 'lock',
+          title: 'Presensi terkunci',
+          text: 'Hasil kelas ini sudah disahkan ' + terkunci.oleh + ' (Pengurus inti) pada ' + terkunci.pada + '. Presensi hanya bisa dilihat dan tidak bisa diubah lagi.' } }) %></div>
+  <% } %>
+
   <% if (!aktif.dimulai) { %>
     <div class="mt-4 px-4"><%- include('../partials/banner', { banner: { tone: 'info', icon: 'schedule',
           text: 'Sesi ' + aktif.nomor + ' belum dimulai. Presensi bisa diisi mulai ' + aktif.jadwal + '.' } }) %></div>
@@ -97,7 +105,7 @@
         <div class="seg" role="radiogroup" aria-labelledby="p-<%= p.id %>">
           <% ['HADIR', 'IZIN', 'ALFA'].forEach(function (code) { var s = status(code); %>
             <label class="seg-item seg-<%= code.toLowerCase() %>">
-              <input type="radio" name="p<%= p.id %>" value="<%= code %>" x-model="isian[<%= p.id %>]" <%= p.status === code ? 'checked' : '' %>>
+              <input type="radio" name="p<%= p.id %>" value="<%= code %>" x-model="isian[<%= p.id %>]" <%= p.status === code ? 'checked' : '' %> <%= terkunci ? 'disabled' : '' %>>
               <span class="seg-face"><%- iconUse(s.icon, { fill: true }) %><%= s.label %></span>
             </label>
           <% }) %>

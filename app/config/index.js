@@ -1,5 +1,6 @@
 // Konfigurasi dari variabel lingkungan (.env). Rahasia hanya dibaca di server
 // dan tidak pernah dikirim ke peramban.
+const path = require('node:path');
 const desa = require('./desa');
 
 const env = process.env;
@@ -57,6 +58,10 @@ const config = {
     get jendelaMs() { return this.menit * 60 * 1000; },
   },
   batasMasuk: { maks: 5, jendelaMs: 15 * 60 * 1000 },
+
+  // Folder berkas PDF Surat Keterangan Hasil Pelatihan (REQ-D06). Di luar public/: hanya diunduh lewat
+  // /pemuda/surat/{id} setelah pemeriksaan pemilik. Berkas yang hilang dibuat ulang dari basis data.
+  suratDir: env.SURAT_DIR || path.join(__dirname, '..', 'storage', 'surat'),
 
   desa,
 };

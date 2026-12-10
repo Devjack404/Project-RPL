@@ -136,6 +136,15 @@ test('pendaftaran (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD/DB_MIGRAS
     assert.deepEqual(hasil.map((h) => h.status).sort(), [201, 409]);
   });
 
+  await t.test('NIK sama, 3 pengajuan bersamaan, 15 putaran (deadlock MariaDB 1213 tidak boleh jadi 500)', async () => {
+    for (let i = 0; i < 15; i += 1) {
+      const body = isian();
+      const hasil = await Promise.all([daftar(body), daftar(body), daftar(body)]);
+      assert.deepEqual(hasil.map((h) => h.status).sort(), [201, 409, 409], `putaran ${i}`);
+      assert.ok(hasil.filter((h) => h.status === 409).every((h) => h.json.error.code === 'ERR_DUPLICATE_REGISTRATION'));
+    }
+  });
+
   await t.test('NIK sama di kelas lain: PIN lama → 201 kode sama; PIN beda → 409 ERR_PIN_MISMATCH', async () => {
     const body = isian();
     const pertama = await daftar(body);

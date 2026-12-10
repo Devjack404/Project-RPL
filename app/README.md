@@ -3,8 +3,9 @@
 Express 5 + EJS + Tailwind (token Material Design 3) + Alpine.js + MariaDB. API JSON dengan cookie sesi (tanpa Bearer).
 Slice yang sudah tersambung ke basis data: **pendaftaran** (`/pendaftaran`, `POST /api/v1/pendaftaran`),
 **login staf** (`/masuk`, `/keluar`) dan **antrean seleksi** (`/selektor/antrean`, `PATCH /api/v1/seleksi/{id}`).
-**presensi Instruktur offline-first** (`/instruktur/presensi`, `POST /api/v1/presensi/batch-sync`).
-Hanya halaman status pemuda yang masih memakai data contoh (`lib/sample-data.js`).
+**presensi Instruktur offline-first** (`/instruktur/presensi`, `POST /api/v1/presensi/batch-sync`), **nilai dan kelulusan**
+(`/instruktur/nilai`, `/pengurus/kelulusan`), **akses Pemuda** (`/pemuda/masuk`, `/pemuda/status`) dan
+**Surat Keterangan Hasil Pelatihan PDF** (`/pemuda/surat/{pendaftaran_id}`).
 
 ## Menjalankan pertama kali
 
@@ -31,7 +32,7 @@ Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`,
 | `db/` | `pool.js` (koneksi), `migrasi.js`, `siapkan.js` (SQL akun), `isi.js` (data contoh) |
 | `lib/` | `aturan.js` (REQ-D03 usia, REQ-D04 NIK), `keamanan.js` (Argon2id, AES-256-GCM, HMAC), `waktu.js` |
 | `middleware/` | sesi cookie (disimpan di tabel `sesi_login`), peran (`wajibPeran`), penanganan galat |
-| `services/` | logika bisnis (`pendaftaran.js`, `kelas.js`) |
+| `services/` | logika bisnis (`pendaftaran.js`, `kelas.js`, `seleksi.js`, `presensi.js`, `evaluasi.js`, `pemuda.js`, `surat.js`) |
 | `routes/` | `api.js` (`/api/v1/...`), `halaman.js` (EJS) |
 | `test/` | `node:test`; integrasi butuh MariaDB berjalan |
 | `views/`, `public/`, `src/css/` | tampilan (partial EJS, Alpine, Tailwind M3) |
@@ -44,7 +45,11 @@ Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`,
 | `GET /api/v1/kelas` | publik | kelas DIBUKA / KUOTA_PENUH + jumlah disetujui |
 | `POST /api/v1/pendaftaran` | publik; cookie Selektor bila dibantu | G1 5.5 API 1; 201 / 400 `ERR_INVALID_NIK` / 400 `ERR_AGE_OUT_OF_RANGE` / 400 `ERR_VALIDATION` / 409 `ERR_DUPLICATE_REGISTRATION` / 409 `ERR_CLASS_NOT_OPEN` / 409 `ERR_PIN_MISMATCH` / 422 `ERR_DATA_CONSENT_REQUIRED` / 429 `ERR_TOO_MANY_REQUESTS` |
 | `POST /api/v1/auth/masuk`, `POST /api/v1/auth/keluar`, `GET /api/v1/auth/saya` | staf | dikunci 5× gagal / 15 menit |
+| `POST /api/v1/auth/pemuda/masuk` | publik | REQ-F06: `{ "kode_peserta": "DM-7K3Q9P", "pin": "604281" }`; 200 / 400 `ERR_VALIDATION` / 401 `ERR_INVALID_CREDENTIALS` / 429 `ERR_LOGIN_LOCKED` (5× PIN salah / 15 menit per kode) |
+| `GET /api/v1/pemuda/saya` | Pemuda | semua pendaftaran milik sendiri: status, alasan tolak, presensi 10 sesi, nilai, hasil, surat. Tanpa NIK / tanggal lahir |
+| `GET /api/v1/pemuda/pendaftaran/{id}` | Pemuda | satu pendaftaran; milik orang lain **atau tidak ada** → 403 `ERR_FORBIDDEN_OWNER` (jawaban sama, cegah IDOR) |
 | `GET /api/v1/seleksi?kelas_id=` | Selektor, Pengurus inti | antrean DIAJUKAN urut `created_at` naik; NIK hanya samaran |
+| `POST /api/v1/kelas/{id}/pengesahan` | Pengurus inti | REQ-D02; `{ "versi_rekap": "…" }`; jawaban memuat `surat_terbit` (REQ-D06) |
 | `PATCH /api/v1/seleksi/{id}` | Selektor | G1 5.5 API 2; `{ "keputusan": "SETUJUI" }` atau `{ "keputusan": "TOLAK", "alasan_penolakan": "…" }`; 200 / 403 `ERR_FORBIDDEN_ROLE` / 404 / 409 `ERR_QUOTA_FULL` / 409 `ERR_ALREADY_DECIDED` / 409 `ERR_CLASS_NOT_OPEN` / 422 `ERR_REASON_MANDATORY` |
 
 ## Halaman staf
@@ -57,7 +62,69 @@ Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`,
 | `/selektor/antrean/{id}` | Selektor; Pengurus inti hanya lihat | **NIK utuh hanya untuk Selektor** (REQ-N01), tiap pembukaan dicatat `LIHAT_NIK` di audit; Pengurus melihat NIK samaran |
 | `/instruktur/presensi?kelas=&sesi=` | Instruktur (kelas BERJALAN yang diampu) | peserta DISETUJUI (nama saja), 10 sesi; tersimpan di HP (IndexedDB) lalu dikirim saat ada sinyal |
 
-Belum login → dialihkan ke `/masuk?ke=…`; peran lain → 403. Login Pemuda (REQ-F06) belum dikerjakan.
+Belum login → dialihkan ke `/masuk?ke=…`; peran lain → 403.
+
+## Pemuda (REQ-F06) dan surat (REQ-D06)
+
+| Halaman | Catatan |
+|---|---|
+| `/pemuda/masuk` | kode peserta (boleh huruf kecil / tanpa `DM-`) + PIN 6 angka; dikunci 5× salah / 15 menit per kode |
+| `/pemuda/status` | "Status saya": semua pendaftaran milik sendiri, kehadiran 10 sesi, nilai, hasil (Lulus/Tidak lulus hanya setelah disahkan; sebelumnya "Menunggu pengesahan"), kartu surat |
+| `/pemuda/surat/{pendaftaran_id}` | PDF; hanya pemilik (lainnya 403) dan hanya LULUS yang sudah disahkan (lainnya 409 `ERR_LETTER_NOT_AVAILABLE`) |
+| `POST /keluar` | sesi Pemuda berakhir, kembali ke `/pemuda/masuk` |
+
+Sesi Pemuda (`pesertaId`) terpisah dari sesi staf (`penggunaId`) di cookie yang sama; login salah satunya mengganti ID sesi.
+
+**Surat** (`services/surat.js`, `lib/surat-pdf.js`, pustaka `pdfkit`, font standar PDF, tanpa peramban headless; ±3 kB per PDF):
+terbit di **transaksi pengesahan yang sama** untuk setiap peserta LULUS (tanggal terbit = tanggal pengesahan, metrik M4).
+Nomor `SKHP/DM/<tahun>/<urut 4 digit>` urut per tahun (baris surat tahun itu dikunci, UNIQUE sebagai pengaman terakhir).
+`total_jp` = jumlah `durasi_jp` 10 sesi. Audit: aktor `SISTEM`, entitas `SURAT`, aksi `TERBITKAN_SURAT`, nilai sesudah = nomor.
+Berkas ditulis ke `SURAT_DIR` (bawaan `storage/surat/`, di luar `public/`, tidak masuk git) sesudah commit; bila berkas hilang,
+dibuat ulang dari basis data saat diunduh. Kelas yang sudah disahkan sebelum fitur ini ada: suratnya terbit saat pertama diunduh.
+Nama dokumen "Surat Keterangan Hasil Pelatihan DayaMuda"; kata "sertifikat" hanya muncul di kalimat wajib
+"Dokumen internal Karang Taruna, bukan sertifikat kompetensi." Isi: nama, dusun/RW, kelas, periode, total JP (dengan rincian per sesi),
+kehadiran, nilai, tanggal pengesahan, nama pengesah. **Tanpa NIK, tanggal lahir, dan kode peserta.**
+
+### Usulan kasus uji REQ-D06 (G1 Bab 9 belum punya)
+
+| ID | Skenario | Hasil yang diharapkan |
+|---|---|---|
+| TC-006 | Kelas 10 sesi dengan JP 3,4,4,4,4,4,4,4,4,5; peserta 9 HADIR + nilai 88,50 dan peserta 8 HADIR + 74,90; Pengurus inti mengesahkan; Pemuda mengunduh surat | Hanya peserta LULUS dapat surat (yang lain 409); nomor `SKHP/DM/2027/0001`, `…/0002` unik; total 40 JP; PDF memuat kalimat penafian dan kata "sertifikat" hanya di kalimat itu; Pemuda lain → 403; audit `TERBITKAN_SURAT` tanpa NIK |
+
+Diuji di `test/pemuda.test.js` (integrasi) dan `test/pemuda-unit.test.js`.
+
+## Keputusan sementara (di luar G1)
+
+- **Presensi terkunci setelah pengesahan** (disetujui Deveror, 10 Des 2026). Begitu hasil kelulusan satu kelas disahkan, `batch-sync`
+  menolak setiap perubahan presensi kelas itu **per item** dengan kode `PRESENSI_TERKUNCI` (jawaban 200 + `presensi_terkunci: true`),
+  bukan 409 untuk seluruh paket: HP Instruktur membuang antrean yang tidak mungkin diterima, jadi tidak mengirim ulang terus-menerus.
+  Kiriman ulang yang isinya sama tetap dihitung `duplikat_dilewati`. Halaman presensi menampilkan pita "Presensi terkunci" (siapa dan kapan
+  disahkan), pilihan status dinonaktifkan, tombol Simpan disembunyikan. G1 hanya mengunci nilai (REQ-F04); bila tim memutuskan lain,
+  ubah `TOLAK.PRESENSI_TERKUNCI` di `services/presensi.js`.
+
+## Keputusan penilaian (G1 ambigu)
+
+- **Nama Selektor tidak ditampilkan ke Pemuda**: "Diputuskan oleh Selektor" atau "Sistem" (tolak otomatis). G1 hanya meminta status + alasan.
+- **Nilai tampil ke Pemuda sebelum disahkan** (matriks G1 5.3: UC-06 Lihat milik sendiri), tetapi status Lulus/Tidak lulus baru tampil setelah sah.
+- **Surat tanpa kode peserta dan tanggal lahir**: kode peserta adalah separuh data login; tanggal lahir tidak perlu untuk keterangan internal.
+- **Unduhan surat tidak diaudit**, hanya penerbitannya (REQ-D05 menyebut "surat"; dibaca sebagai penerbitan).
+- **Staf belum bisa mengunduh surat** peserta; G1 hanya menyebut Pemuda.
+
+## Celah yang diketahui
+
+- **Alur PIN sementara (REQ-F06, Fitur_MVP 7)**: G1 menulis "Selektor membuat PIN sementara; tercatat di audit", tetapi belum ada use case,
+  endpoint, atau kolom penanda. **Belum dikerjakan.** Halaman masuk Pemuda hanya menulis "Lupa PIN? Datang ke Selektor".
+- Penghitung login gagal (staf dan Pemuda) disimpan di memori proses (`lib/batas-masuk.js`): hilang saat server dimulai ulang.
+- PDF memakai font standar (WinAnsi): nama dengan huruf di luar Latin tidak tercetak benar.
+- Pembatalan surat (`status_surat = DIBATALKAN`) sudah dihormati saat unduh, tetapi belum ada layar untuk membatalkan.
+
+### Mencoba alur lengkap (kelas Roasting Kopi Lokal)
+
+`npm run db:isi` mencetak kode peserta kelas *Roasting Kopi Lokal* (`DM-RSTK22` … `DM-RSTK33`, PIN semua `604281`).
+1. Masuk `instruktur` → `/instruktur/nilai`: isi nilai Hesti Wulandari. `/instruktur/presensi` sesi 10: isi presensi Irfan Hakim.
+2. Masuk `pengurus` → `/pengurus/kelulusan` → Sahkan (surat terbit untuk yang lulus).
+3. `/instruktur/presensi` kelas Roasting sekarang menampilkan "Presensi terkunci".
+4. `/pemuda/masuk` dengan `DM-RSTK25` (Dian Puspita, lulus) → Status saya → Unduh PDF. `DM-RSTK22` (Agus Salim, 74,90) melihat "Tidak lulus" tanpa surat.
 
 ## Presensi offline (REQ-F03, REQ-N02)
 

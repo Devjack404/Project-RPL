@@ -153,13 +153,17 @@ async function daftar(pool, body, { cfg, sekarang, pelaku }) {
     };
   });
 
-  try {
-    return await jalankan();
-  } catch (err) {
-    // Dua pengajuan NIK baru yang sama tiba bersamaan: yang kalah diulang sekali dan akan
-    // menemukan peserta yang sudah ada (lalu ditolak dobel atau diperiksa PIN-nya).
-    if (err.code === 'ER_DUP_ENTRY' && /uq_peserta_nik_hash/.test(err.message)) return jalankan();
-    throw err;
+  // Dua pengajuan NIK baru yang sama tiba bersamaan. SELECT ... FOR UPDATE pada NIK yang belum ada hanya
+  // memasang gap lock (keduanya boleh), lalu kedua INSERT saling menunggu: MariaDB membatalkan salah satu
+  // dengan deadlock (1213), atau yang kalah menabrak UNIQUE nik_hash. Yang kalah diulang dan akan menemukan
+  // peserta yang sudah ada (lalu ditolak dobel 409 atau diperiksa PIN-nya), bukan 500.
+  for (let coba = 1; ; coba += 1) {
+    try {
+      return await jalankan();
+    } catch (err) {
+      const balapan = err.errno === 1213 || (err.code === 'ER_DUP_ENTRY' && /uq_peserta_nik_hash/.test(err.message));
+      if (!balapan || coba >= 3) throw err;
+    }
   }
 }
 

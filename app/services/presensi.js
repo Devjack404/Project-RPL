@@ -3,7 +3,7 @@
 // pendaftaran–sesi yang sudah ada dengan kunci lain adalah koreksi dan dicatat di audit beserta alasan.
 // Data ke HP hanya nama peserta (tanpa NIK).
 const { AppError } = require('../lib/galat');
-const { formatSesi, formatTanggalPendek } = require('../lib/waktu');
+const { formatSesi, formatTanggalPendek, formatWaktu } = require('../lib/waktu');
 const { transaksi, keSql, keDate } = require('../db/pool');
 
 const STATUS = ['HADIR', 'IZIN', 'ALFA'];
@@ -18,7 +18,24 @@ const TOLAK = {
   BUKAN_PESERTA_KELAS: 'Peserta ini tidak terdaftar sebagai peserta diterima di kelas ini.',
   KUNCI_BENTROK: 'Kode sinkron sudah dipakai untuk peserta atau sesi lain.',
   ALASAN_KOREKSI_WAJIB: 'Presensi ini sudah tersimpan di server. Mengubahnya wajib disertai alasan koreksi.',
+  // Keputusan sementara di luar G1 (README "Keputusan sementara"): setelah hasil kelas disahkan, presensi terkunci.
+  PRESENSI_TERKUNCI: 'Hasil kelas ini sudah disahkan Pengurus inti. Presensi terkunci dan tidak bisa diubah lagi.',
 };
+
+/**
+ * Pengesahan kelulusan kelas ini (REQ-D02 P-3.4), atau null bila belum disahkan.
+ * Pengesahan berlaku untuk semua peserta satu kelas sekaligus (services/evaluasi.js sahkan).
+ * @param db pool atau koneksi transaksi
+ */
+async function pengesahanKelas(db, kelasId) {
+  const [r] = await db.query(
+    `SELECT e.disahkan_pada, u.nama FROM evaluasi_praktik e
+       JOIN pendaftaran d ON d.pendaftaran_id = e.pendaftaran_id
+       JOIN pengguna u ON u.pengguna_id = e.disahkan_oleh
+      WHERE d.kelas_id = ? AND e.disahkan_oleh IS NOT NULL
+      ORDER BY e.disahkan_pada LIMIT 1`, [kelasId]);
+  return r ? { pada: keDate(r.disahkan_pada), oleh: r.nama } : null;
+}
 
 const angkaPositif = (v) => Number.isSafeInteger(v) && v > 0;
 
@@ -49,7 +66,9 @@ async function dataSesi(pool, { kelasId, nomorSesi, cfg, sekarang }) {
       jadwal: formatSesi(mulai, keDate(s.waktu_selesai), cfg.zonaWaktu),
     };
   });
-  if (!sesi.length) return { sesi, aktif: null, peserta: [] };
+  const sah = await pengesahanKelas(pool, kelasId);
+  const terkunci = sah ? { oleh: sah.oleh, pada: formatWaktu(sah.pada, cfg.zonaWaktu) } : null;
+  if (!sesi.length) return { sesi, aktif: null, peserta: [], terkunci };
   const sudah = sesi.filter((s) => s.dimulai);
   const aktif = sesi.find((s) => s.nomor === nomorSesi && s.dimulai) || sudah[sudah.length - 1] || sesi[0];
 
@@ -64,6 +83,7 @@ async function dataSesi(pool, { kelasId, nomorSesi, cfg, sekarang }) {
   return {
     sesi,
     aktif,
+    terkunci,
     peserta: peserta.map((p) => ({
       id: p.pendaftaran_id, nama: p.nama, status: p.status_server || null, hadirSebelumnya: Number(p.hadir_sebelumnya),
     })),
@@ -128,6 +148,11 @@ async function sinkron(pool, body, { pelaku, sekarang }) {
       kode, pesan: TOLAK[kode],
     });
 
+    // Presensi terkunci setelah pengesahan. Ditolak per item (bukan 409 seluruh paket) agar HP Instruktur
+    // menerima jawaban sukses, membuang antrean yang tidak mungkin diterima, dan tidak mengirim ulang terus-menerus.
+    const terkunci = Boolean(await pengesahanKelas(conn, kelasId));
+    if (terkunci) hasil.presensi_terkunci = true;
+
     const pesertaSah = new Set((await conn.query(
       "SELECT pendaftaran_id FROM pendaftaran WHERE kelas_id = ? AND status_pendaftaran = 'DISETUJUI'", [kelasId],
     )).map((r) => r.pendaftaran_id));
@@ -147,6 +172,8 @@ async function sinkron(pool, body, { pelaku, sekarang }) {
 
       const [ada] = await conn.query(
         'SELECT presensi_id, status_hadir FROM presensi WHERE pendaftaran_id = ? AND sesi_id = ? FOR UPDATE', [it.pendaftaranId, sesiId]);
+      if (ada && ada.status_hadir === it.status) { hasil.duplikat_dilewati += 1; continue; } // isi sama, kunci lain: tidak ada perubahan
+      if (terkunci) { tolak(mentah, 'PRESENSI_TERKUNCI'); continue; }
       if (!ada) {
         await conn.query(
           `INSERT INTO presensi (pendaftaran_id, sesi_id, status_hadir, dicatat_oleh, dicatat_pada, sync_key)
@@ -154,7 +181,6 @@ async function sinkron(pool, body, { pelaku, sekarang }) {
         hasil.berhasil_disimpan += 1;
         continue;
       }
-      if (ada.status_hadir === it.status) { hasil.duplikat_dilewati += 1; continue; } // isi sama, kunci lain: tidak ada perubahan
       if (!it.alasan) { tolak(mentah, 'ALASAN_KOREKSI_WAJIB'); continue; }
 
       // Koreksi setelah tersimpan di server (REQ-F03 kriteria 2, REQ-D05).
@@ -181,4 +207,4 @@ async function sinkron(pool, body, { pelaku, sekarang }) {
   }
 }
 
-module.exports = { kelasDiampu, dataSesi, sinkron, STATUS, TOLAK };
+module.exports = { kelasDiampu, dataSesi, sinkron, pengesahanKelas, STATUS, TOLAK };

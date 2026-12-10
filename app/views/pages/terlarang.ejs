@@ -1,9 +1,15 @@
 <%- include('../partials/head') %>
-<%- include('../partials/top-app-bar', { bar: { title: 'Tidak berhak', actions: [{ icon: 'logout', label: 'Keluar', post: '/keluar' }] } }) %>
+<% var judul = typeof title !== 'undefined' ? title : 'Tidak berhak'; %>
+<%- include('../partials/top-app-bar', { bar: { title: judul, actions: [{ icon: 'logout', label: 'Keluar', post: '/keluar' }] } }) %>
 <main class="mx-auto max-w-md px-4 pb-12 pt-10 text-center">
   <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-error-container text-on-error-container"><%- icon('block', { cls: 'icon-36' }) %></span>
-  <h2 class="mt-4 text-title-l">Halaman ini bukan untuk peran Anda</h2>
-  <p class="mt-1 text-body-m text-on-surface-variant">Anda masuk sebagai <%= pengguna.nama %> (<%= NAMA_PERAN[pengguna.peran] %>).</p>
+  <% if (pengguna) { %>
+    <h2 class="mt-4 text-title-l">Halaman ini bukan untuk peran Anda</h2>
+    <p class="mt-1 text-body-m text-on-surface-variant">Anda masuk sebagai <%= pengguna.nama %> (<%= NAMA_PERAN[pengguna.peran] %>).</p>
+  <% } else { %>
+    <h2 class="mt-4 text-title-l"><%= judul %></h2>
+    <p class="mt-1 text-body-m text-on-surface-variant"><%= typeof pesan !== 'undefined' ? pesan : 'Data ini bukan milik Anda.' %></p>
+  <% } %>
   <div class="mt-6 flex justify-center"><%- include('../partials/button', { btn: { label: 'Ke halaman saya', href: beranda } }) %></div>
 </main>
 <%- include('../partials/foot') %>

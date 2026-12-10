@@ -29,9 +29,16 @@ function formatSesi(mulai, selesai, zona) {
   return `${hari} · ${jam(mulai)}–${jam(selesai)} ${SINGKATAN_ZONA[zona] || zona}`;
 }
 
+/** "5 Januari 2027" dari DATE 'YYYY-MM-DD' (untuk surat). */
+function formatTanggalPanjang(teks) {
+  const [y, m, d] = String(teks).slice(0, 10).split('-').map(Number);
+  return new Intl.DateTimeFormat('id-ID', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' })
+    .format(new Date(Date.UTC(y, m - 1, d)));
+}
+
 /** "5 Jan" untuk chip sesi. */
 function formatTanggalPendek(date, zona) {
   return new Intl.DateTimeFormat('id-ID', { timeZone: zona, day: 'numeric', month: 'short' }).format(date);
 }
 
-module.exports = { tanggalDiZona, formatWaktu, formatTanggal, formatSesi, formatTanggalPendek };
+module.exports = { tanggalDiZona, formatWaktu, formatTanggal, formatTanggalPanjang, formatSesi, formatTanggalPendek };

@@ -1,6 +1,10 @@
 // Alat bantu uji integrasi: basis data uji terpisah (DB_NAME_UJI), dibuat ulang tiap berkas uji.
 // Butuh MariaDB berjalan dan akun migrasi dari .env (npm run db:siapkan).
 const crypto = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const zlib = require('node:zlib');
 const { config } = require('../config');
 const { buatPool } = require('../db/pool');
 const { migrasi, ulangDatabase } = require('../db/migrasi');
@@ -18,6 +22,7 @@ function cfgUji(ubah = {}) {
     sesi: { ...config.sesi, rahasia: crypto.randomBytes(48).toString('base64'), cookieSecure: false },
     kunci: { nikEnkripsi: crypto.randomBytes(32), nikHmac: crypto.randomBytes(32) },
     batasDaftar: { maks: 1000, menit: 1, jendelaMs: 60 * 1000 },
+    suratDir: fs.mkdtempSync(path.join(os.tmpdir(), 'dayamuda-surat-')),
     ...ubah,
   };
 }
@@ -44,6 +49,23 @@ function jalankan(pool, cfg, jam) {
   });
 }
 
+/**
+ * Teks dari PDF buatan pdfkit (font standar): buka stream FlateDecode lalu ambil string hex di operator TJ.
+ * Cukup untuk memeriksa isi surat di pengujian tanpa pustaka pembaca PDF.
+ */
+function teksPdf(buf) {
+  const s = buf.toString('latin1');
+  const baris = [];
+  for (const m of s.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
+    let isi = Buffer.from(m[1], 'latin1');
+    try { isi = zlib.inflateSync(isi); } catch { /* stream tidak dimampatkan */ }
+    for (const tj of isi.toString('latin1').matchAll(/\[(.*?)\] TJ/g)) {
+      baris.push([...tj[1].matchAll(/<([0-9a-fA-F]*)>/g)].map((h) => Buffer.from(h[1], 'hex').toString('latin1')).join(''));
+    }
+  }
+  return baris.join('\n');
+}
+
 /** POST/GET JSON dengan cookie opsional. */
 async function api(url, jalur, { method = 'GET', body, cookie } = {}) {
   const res = await fetch(url + jalur, {
@@ -52,11 +74,16 @@ async function api(url, jalur, { method = 'GET', body, cookie } = {}) {
     body: body !== undefined ? JSON.stringify(body) : undefined,
     redirect: 'manual',
   });
+  const tipe = res.headers.get('content-type') || '';
+  if (tipe.startsWith('application/pdf')) {
+    const pdf = Buffer.from(await res.arrayBuffer());
+    return { status: res.status, json: null, teks: '', pdf, headers: res.headers, cookie: null };
+  }
   const teks = await res.text();
   let json = null;
   try { json = JSON.parse(teks); } catch { /* bukan JSON */ }
   const setCookie = res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
-  return { status: res.status, json, teks, cookie: setCookie || null };
+  return { status: res.status, json, teks, headers: res.headers, cookie: setCookie || null };
 }
 
 /** NIK sintetis yang lolos REQ-D04 untuk tanggal lahir & jenis kelamin tertentu. */
@@ -86,4 +113,4 @@ function isian(ubah = {}) {
   };
 }
 
-module.exports = { adaDb, cfgUji, siapkanDb, jalankan, api, buatNik, isian, SANDI_UJI };
+module.exports = { adaDb, cfgUji, siapkanDb, jalankan, api, buatNik, isian, teksPdf, SANDI_UJI };

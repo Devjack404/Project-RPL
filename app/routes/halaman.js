@@ -1,11 +1,13 @@
-// Halaman EJS. Pendaftaran, login staf, dan antrean seleksi sudah tersambung ke basis data;
-// presensi dan status pemuda masih memakai data contoh dari lib/sample-data.js.
+// Halaman EJS. Semua halaman tersambung ke basis data; lib/sample-data.js hanya dipakai katalog
+// komponen dan pratinjau tanda terima (?contoh=1).
 const express = require('express');
 const data = require('../lib/sample-data');
 const { kelasPublik } = require('../services/kelas');
 const seleksi = require('../services/seleksi');
 const presensi = require('../services/presensi');
 const evaluasi = require('../services/evaluasi');
+const pemuda = require('../services/pemuda');
+const surat = require('../services/surat');
 const { formatWaktu } = require('../lib/waktu');
 const { halamanPeran, berandaPeran, jalurAman } = require('../middleware/peran');
 
@@ -26,10 +28,11 @@ function halamanRouter({ pool, cfg, jam }) {
 
   // Keluar lewat formulir POST biasa (tanpa JavaScript). Cookie SameSite=Strict menahan permintaan dari situs lain.
   r.post('/keluar', (req, res, next) => {
+    const pemudaKeluar = Boolean(req.peserta) && !req.pengguna;
     req.session.destroy((err) => {
       if (err) return next(err);
       res.clearCookie(cfg.sesi.nama, { httpOnly: true, sameSite: 'strict', secure: cfg.sesi.cookieSecure });
-      return res.redirect(303, '/masuk');
+      return res.redirect(303, pemudaKeluar ? '/pemuda/masuk' : '/masuk');
     });
   });
 
@@ -200,16 +203,41 @@ function halamanRouter({ pool, cfg, jam }) {
     } catch (err) { return next(err); }
   });
 
-  // ---- Status & surat pemuda (masih data contoh) ----
-  r.get('/pemuda/status', (req, res) => {
-    const contoh = req.query.contoh || 'lulus';
-    res.render('pages/status', {
-      title: 'Status saya', contoh, ...data,
-      states: states('/pemuda/status', contoh, [
-        ['diajukan', 'Menunggu seleksi'], ['ditolak', 'Ditolak'], ['berjalan', 'Pelatihan berjalan'],
-        ['menunggu', 'Menunggu pengesahan'], ['tidak-lulus', 'Tidak lulus'], ['lulus', 'Lulus + surat'],
-      ]),
-    });
+  // ---- Pemuda (REQ-F06, REQ-D06): login kode peserta + PIN, status milik sendiri, unduh surat ----
+  r.get('/pemuda/masuk', (req, res) => {
+    if (req.peserta) return res.redirect('/pemuda/status');
+    res.set('Cache-Control', 'no-store');
+    return res.render('pages/pemuda-masuk', { title: 'Cek status pendaftaran', scripts: ['/js/pages/pemuda-masuk.js'] });
+  });
+
+  const halamanPemuda = (req, res, next) => (req.peserta ? next() : res.redirect('/pemuda/masuk'));
+
+  r.get('/pemuda/status', halamanPemuda, async (req, res, next) => {
+    try {
+      const daftar = await pemuda.daftarMilik(pool, req.peserta.id, { cfg, sekarang: jam() });
+      res.set('Cache-Control', 'no-store');
+      return res.render('pages/status', { title: 'Status saya', saya: req.peserta, daftar, DESA: cfg.desa });
+    } catch (err) { return next(err); }
+  });
+
+  // PDF hanya untuk pemiliknya (pendaftaran orang lain → 403) dan hanya bila LULUS sudah disahkan.
+  r.get('/pemuda/surat/:id', halamanPemuda, async (req, res, next) => {
+    try {
+      const { pdf, namaBerkas } = await surat.unduh(pool, Number(req.params.id), { pesertaId: req.peserta.id, cfg, sekarang: jam() });
+      res.set('Cache-Control', 'private, no-store');
+      res.type('application/pdf');
+      res.attachment(namaBerkas);
+      return res.send(pdf);
+    } catch (err) {
+      if (err.status === 403 || err.status === 409) {
+        res.set('Cache-Control', 'no-store');
+        return res.status(err.status).render('pages/terlarang', {
+          title: err.status === 403 ? 'Tidak berhak' : 'Surat belum tersedia', pengguna: null,
+          pesan: err.message, beranda: '/pemuda/status',
+        });
+      }
+      return next(err);
+    }
   });
 
   return r;

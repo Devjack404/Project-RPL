@@ -190,7 +190,7 @@ test('nilai praktik dan kelulusan (integrasi MariaDB)', { skip: !adaDb && 'DB_PA
     const r = await sahkan(versiDari(h.teks), pengurus);
     assert.equal(r.status, 200, JSON.stringify(r.json));
     assert.deepEqual({ ...r.json.data, disahkan_pada: undefined },
-      { kelas_id: 1, disahkan: 10, lulus: 7, tidak_lulus: 3, disahkan_pada: undefined });
+      { kelas_id: 1, disahkan: 10, lulus: 7, tidak_lulus: 3, surat_terbit: 7, disahkan_pada: undefined });
 
     const [a] = await q('SELECT evaluasi_id, status_kelulusan, disahkan_oleh, disahkan_pada FROM evaluasi_praktik WHERE pendaftaran_id = ?', [A]);
     assert.equal(a.status_kelulusan, 'TIDAK_LULUS');

@@ -7,6 +7,7 @@ const { status } = require('./lib/labels');
 const { formatTanggal } = require('./lib/waktu');
 const { buatSesi } = require('./middleware/sesi');
 const { muatPengguna, NAMA_PERAN } = require('./middleware/peran');
+const { muatPeserta } = require('./services/pemuda');
 const { penanganGalat } = require('./middleware/galat');
 const { apiRouter } = require('./routes/api');
 const { halamanRouter } = require('./routes/halaman');
@@ -70,9 +71,10 @@ function buatApp({ pool, cfg, jam = () => new Date(), log = console }) {
   app.locals.sesiStore = sesi.store;
   app.use(sesi.middleware);
   app.use(muatPengguna(pool));
-  app.use((req, res, next) => { res.locals.pengguna = req.pengguna; next(); });
+  app.use(muatPeserta(pool));
+  app.use((req, res, next) => { res.locals.pengguna = req.pengguna; res.locals.peserta = req.peserta; next(); });
 
-  app.use('/api/v1', apiRouter({ pool, cfg, jam }));
+  app.use('/api/v1', apiRouter({ pool, cfg, jam, log }));
   app.use(halamanRouter({ pool, cfg, jam }));
 
   app.use((req, res) => res.status(404).type('text/plain; charset=utf-8').send('Halaman tidak ditemukan'));

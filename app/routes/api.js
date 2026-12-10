@@ -10,11 +10,14 @@ const { kelasPublik } = require('../services/kelas');
 const seleksi = require('../services/seleksi');
 const presensi = require('../services/presensi');
 const evaluasi = require('../services/evaluasi');
+const surat = require('../services/surat');
+const pemuda = require('../services/pemuda');
+const { BatasGagal } = require('../lib/batas-masuk');
 
 /**
  * @param {{ pool: import('mariadb').Pool, cfg: object, jam: () => Date }} deps
  */
-function apiRouter({ pool, cfg, jam }) {
+function apiRouter({ pool, cfg, jam, log = console }) {
   const r = express.Router();
   // Isi JSON kecil (10 kB); paket presensi boleh lebih besar (sampai 100 presensi).
   const jsonKecil = express.json({ limit: '10kb' });
@@ -80,20 +83,14 @@ function apiRouter({ pool, cfg, jam }) {
   });
 
   // ---- Login staf (UC-01): nama pengguna + sandi; dikunci 5× gagal / 15 menit ----
-  const gagal = new Map(); // username → [waktu gagal]
-  const terkunci = (u, now) => {
-    const daftar = (gagal.get(u) || []).filter((t) => now - t < cfg.batasMasuk.jendelaMs);
-    gagal.set(u, daftar);
-    return daftar.length >= cfg.batasMasuk.maks;
-  };
+  const batasStaf = new BatasGagal(cfg.batasMasuk);
 
   r.post('/auth/masuk', async (req, res, next) => {
     try {
       const username = typeof req.body.username === 'string' ? req.body.username.trim().toLowerCase() : '';
       const sandi = typeof req.body.sandi === 'string' ? req.body.sandi : '';
-      const now = Date.now();
       if (!username || !sandi) throw new AppError(400, 'ERR_VALIDATION', 'Isi nama pengguna dan sandi.');
-      if (terkunci(username, now)) {
+      if (batasStaf.terkunci(username)) {
         throw new AppError(429, 'ERR_LOGIN_LOCKED', 'Terlalu banyak percobaan masuk. Coba lagi 15 menit lagi.');
       }
       const rows = await pool.query(
@@ -102,14 +99,39 @@ function apiRouter({ pool, cfg, jam }) {
       const akun = rows[0];
       const cocok = akun && akun.aktif ? await cocokRahasia(sandi, akun.password_hash) : await cocokTiruan(sandi);
       if (!cocok) {
-        gagal.get(username).push(now);
+        batasStaf.catatGagal(username);
         throw new AppError(401, 'ERR_INVALID_CREDENTIALS', 'Nama pengguna atau sandi salah.');
       }
-      gagal.delete(username);
-      // Ganti ID sesi saat login (cegah session fixation).
+      batasStaf.berhasil(username);
+      // Ganti ID sesi saat login (cegah session fixation). Sesi Pemuda di peramban yang sama ikut berakhir.
       await new Promise((ok, no) => req.session.regenerate((e) => (e ? no(e) : ok())));
       req.session.penggunaId = akun.pengguna_id;
       res.json({ status: 'success', data: { nama: akun.nama, peran: akun.peran } });
+    } catch (err) { next(err); }
+  });
+
+  // ---- Login Pemuda (REQ-F06, UC-01): kode peserta + PIN 6 digit; dikunci 5× PIN salah / 15 menit per kode ----
+  // NIK dan tanggal lahir sengaja tidak dipakai untuk login (mudah diketahui orang lain, G1 REQ-F06).
+  const batasPemuda = new BatasGagal(cfg.batasMasuk);
+
+  r.post('/auth/pemuda/masuk', async (req, res, next) => {
+    try {
+      const kode = pemuda.bacaKode(req.body.kode_peserta);
+      const pin = typeof req.body.pin === 'string' ? req.body.pin.trim() : '';
+      if (!kode) throw new AppError(400, 'ERR_VALIDATION', 'Kode peserta berbentuk DM- lalu 6 huruf/angka, contoh DM-7K3Q9P.', { field: 'kode_peserta' });
+      if (!/^\d{6}$/.test(pin)) throw new AppError(400, 'ERR_VALIDATION', 'PIN berupa 6 angka.', { field: 'pin' });
+      if (batasPemuda.terkunci(kode)) {
+        throw new AppError(429, 'ERR_LOGIN_LOCKED', 'PIN salah 5 kali. Demi keamanan, coba lagi 15 menit lagi.');
+      }
+      const p = await pemuda.periksaMasuk(pool, kode, pin);
+      if (!p) {
+        batasPemuda.catatGagal(kode);
+        throw new AppError(401, 'ERR_INVALID_CREDENTIALS', 'Kode peserta atau PIN salah.');
+      }
+      batasPemuda.berhasil(kode);
+      await new Promise((ok, no) => req.session.regenerate((e) => (e ? no(e) : ok())));
+      req.session.pesertaId = p.id;
+      res.json({ status: 'success', data: { nama: p.nama, kode_peserta: p.kode } });
     } catch (err) { next(err); }
   });
 
@@ -119,6 +141,21 @@ function apiRouter({ pool, cfg, jam }) {
       res.clearCookie(cfg.sesi.nama, { httpOnly: true, sameSite: 'strict', secure: cfg.sesi.cookieSecure });
       return res.json({ status: 'success', data: null });
     });
+  });
+
+  // ---- Data milik Pemuda yang login (REQ-F06). Tanpa NIK. Pendaftaran orang lain → 403. ----
+  r.get('/pemuda/saya', pemuda.wajibPemuda, async (req, res, next) => {
+    try {
+      const pendaftaran = await pemuda.daftarMilik(pool, req.peserta.id, { cfg, sekarang: jam() });
+      res.json({ status: 'success', data: { nama: req.peserta.nama, kode_peserta: req.peserta.kode, pendaftaran } });
+    } catch (err) { next(err); }
+  });
+
+  r.get('/pemuda/pendaftaran/:id', pemuda.wajibPemuda, async (req, res, next) => {
+    try {
+      const data = await pemuda.satuMilik(pool, req.peserta.id, Number(req.params.id), { cfg, sekarang: jam() });
+      res.json({ status: 'success', data });
+    } catch (err) { next(err); }
   });
 
   r.get('/auth/saya', wajibMasuk, (req, res) => {
@@ -165,7 +202,8 @@ function apiRouter({ pool, cfg, jam }) {
   // ---- Pengesahan kelulusan satu kelas (REQ-D02, REQ-D05) · Pengurus inti ----
   r.post('/kelas/:id/pengesahan', wajibPeran('PENGURUS'), async (req, res, next) => {
     try {
-      const data = await evaluasi.sahkan(pool, Number(req.params.id), req.body, { pelaku: req.pengguna, sekarang: jam(), cfg });
+      const { surat_ids: suratIds, ...data } = await evaluasi.sahkan(pool, Number(req.params.id), req.body, { pelaku: req.pengguna, sekarang: jam(), cfg });
+      await surat.tulisBerkasBaru(pool, suratIds, { cfg, log });
       res.json({ status: 'success', data });
     } catch (err) { next(err); }
   });

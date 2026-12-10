@@ -1,0 +1,277 @@
+// Uji integrasi Slice 5 dengan MariaDB sungguhan:
+// - presensi terkunci setelah pengesahan (keputusan sementara di luar G1, README);
+// - akses Pemuda REQ-F06: kode peserta + PIN, kunci 5× salah / 15 menit, hanya data sendiri (403), tanpa NIK;
+// - REQ-D06 Surat Keterangan Hasil Pelatihan (PDF). G1 belum punya kasus uji D06; usulan TC-006 ada di README.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { adaDb, cfgUji, siapkanDb, jalankan, api, isian, teksPdf, SANDI_UJI } = require('./bantu');
+
+// Menjahit Dasar (kelas 1): sesi 10 = 4 Feb 2027 08.00 WIB.
+const SESUDAH_SESI_10 = new Date('2027-02-05T05:00:00.000Z');
+const KODE = { H: 'HADIR', I: 'IZIN', A: 'ALFA' };
+// Durasi JP per sesi dibuat tidak seragam agar total JP benar-benar dijumlah (bukan 10 × 4).
+const JP = [3, 4, 4, 4, 4, 4, 4, 4, 4, 5]; // total 40
+
+test('akses Pemuda, kunci presensi, dan surat hasil (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD/DB_MIGRASI_PASSWORD belum diisi di .env' }, async (t) => {
+  const db = await siapkanDb();
+  const cfg = cfgUji();
+  const sekarang = SESUDAH_SESI_10;
+  const srv = await jalankan(db.poolApp, cfg, () => sekarang);
+  t.after(async () => { await srv.tutup(); await db.tutup(); fs.rmSync(cfg.suratDir, { recursive: true, force: true }); });
+
+  const q = (sql, p = []) => db.poolMigrasi.query(sql, p);
+  const masukStaf = async (username) => (await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username, sandi: SANDI_UJI } })).cookie;
+  const masukPemuda = (kode_peserta, pin) => api(srv.url, '/api/v1/auth/pemuda/masuk', { method: 'POST', body: { kode_peserta, pin } });
+  const selektor = await masukStaf('selektor');
+  const instruktur = await masukStaf('instruktur');
+  const pengurus = await masukStaf('pengurus');
+
+  // Peserta: [nama, PIN, pola presensi, nilai, keputusan seleksi]
+  const DATA = {
+    lulus: ['Lestari Ayu', '583920', 'HHHHHHHHHI', '88.50', 'SETUJUI'],
+    tidakLulus: ['Agus Salim', '640217', 'HHHHIHHHIH', '74.90', 'SETUJUI'], // TC-002
+    lulus2: ['Bagus Pratama', '719364', 'HHHHHHHHHH', '80.00', 'SETUJUI'],
+    menunggu: ['Wati Suryani', '825146', null, null, null],
+    ditolak: ['Rina Kartika', '371958', null, null, 'TOLAK'],
+  };
+  const P = {};
+  for (const [kunci, [nama, pin, , , keputusan]] of Object.entries(DATA)) {
+    const r = await api(srv.url, '/api/v1/pendaftaran', { method: 'POST', body: isian({ kelas_id: 1, nama, pin, tanggal_lahir: '2003-04-12' }) });
+    assert.equal(r.status, 201, JSON.stringify(r.json));
+    P[kunci] = { id: r.json.data.pendaftaran_id, kode: r.json.data.kode_peserta, pin, nama };
+    if (keputusan) {
+      const body = keputusan === 'TOLAK' ? { keputusan, alasan_penolakan: 'Jadwal bentrok dengan pekerjaan pendaftar' } : { keputusan };
+      assert.equal((await api(srv.url, `/api/v1/seleksi/${P[kunci].id}`, { method: 'PATCH', body, cookie: selektor })).status, 200);
+    }
+  }
+  const nik = await q('SELECT nik_samaran, tanggal_lahir FROM peserta');
+
+  // Kelas berjalan, 10 sesi dengan JP berbeda, presensi dan nilai terisi (langsung di basis data).
+  await q("UPDATE kelas_pelatihan SET status_kelas = 'BERJALAN' WHERE kelas_id = 1");
+  const sesi = (await q('SELECT sesi_id FROM sesi_pelatihan WHERE kelas_id = 1 ORDER BY nomor_sesi')).map((s) => s.sesi_id);
+  for (let i = 0; i < 10; i += 1) await q('UPDATE sesi_pelatihan SET durasi_jp = ? WHERE sesi_id = ?', [JP[i], sesi[i]]);
+  for (const [kunci, [, , pola, nilai]] of Object.entries(DATA)) {
+    if (!pola) continue;
+    for (let s = 0; s < 10; s += 1) {
+      await q(`INSERT INTO presensi (pendaftaran_id, sesi_id, status_hadir, dicatat_oleh, dicatat_pada, sync_key)
+               VALUES (?, ?, ?, ?, '2027-01-05 03:00:00', ?)`, [P[kunci].id, sesi[s], KODE[pola[s]], db.staf.instruktur, `UJI-P${P[kunci].id}-S${s}`]);
+    }
+    await q(`INSERT INTO evaluasi_praktik (pendaftaran_id, instruktur_id, nilai_praktik, dinilai_pada, status_kelulusan)
+             VALUES (?, ?, ?, '2027-02-04 05:00:00', 'BELUM_DAPAT_DIEVALUASI')`, [P[kunci].id, db.staf.instruktur, nilai]);
+  }
+
+  const cookie = {};
+
+  await t.test('REQ-F06: login Pemuda dengan kode peserta + PIN; isian salah ditolak', async () => {
+    for (const [kode, pin, field] of [['DM-12', '583920', 'kode_peserta'], ['', '583920', 'kode_peserta'], [P.lulus.kode, '5839', 'pin'], [P.lulus.kode, 'abcdef', 'pin']]) {
+      const r = await masukPemuda(kode, pin);
+      assert.equal(r.status, 400);
+      assert.equal(r.json.error.field, field);
+    }
+    const salah = await masukPemuda(P.lulus.kode, '583921');
+    assert.equal(salah.status, 401);
+    assert.equal(salah.json.error.code, 'ERR_INVALID_CREDENTIALS');
+    const tidakAda = await masukPemuda('DM-ZZZZZZ', '583920');
+    assert.equal(tidakAda.status, 401);
+    assert.equal(tidakAda.json.error.message, salah.json.error.message, 'kode tidak ada = jawaban sama');
+
+    for (const k of Object.keys(P)) {
+      // Kode boleh diketik huruf kecil / tanpa "DM-".
+      const ketik = k === 'lulus' ? P[k].kode.toLowerCase() : (k === 'lulus2' ? P[k].kode.slice(3) : P[k].kode);
+      const r = await masukPemuda(ketik, P[k].pin);
+      assert.equal(r.status, 200, `${k}: ${JSON.stringify(r.json)}`);
+      assert.deepEqual(r.json.data, { nama: P[k].nama, kode_peserta: P[k].kode });
+      cookie[k] = r.cookie;
+    }
+  });
+
+  await t.test('REQ-F06 (3): 5 PIN salah dalam 15 menit → login dikunci sementara, PIN benar pun ditolak', async () => {
+    for (let i = 0; i < 5; i += 1) assert.equal((await masukPemuda(P.ditolak.kode, '000111')).status, 401);
+    const kunci = await masukPemuda(P.ditolak.kode, P.ditolak.pin);
+    assert.equal(kunci.status, 429);
+    assert.equal(kunci.json.error.code, 'ERR_LOGIN_LOCKED');
+    assert.match(kunci.json.error.message, /15 menit/);
+    // Kode lain tidak ikut terkunci.
+    assert.equal((await masukPemuda(P.menunggu.kode, P.menunggu.pin)).status, 200);
+  });
+
+  await t.test('REQ-F06 (1): hanya data milik sendiri; data peserta lain dijawab 403', async () => {
+    const sendiri = await api(srv.url, `/api/v1/pemuda/pendaftaran/${P.lulus.id}`, { cookie: cookie.lulus });
+    assert.equal(sendiri.status, 200);
+    assert.equal(sendiri.json.data.pendaftaran_id, P.lulus.id);
+    for (const id of [P.tidakLulus.id, P.lulus2.id, 999999, 'abc']) {
+      const r = await api(srv.url, `/api/v1/pemuda/pendaftaran/${id}`, { cookie: cookie.lulus });
+      assert.equal(r.status, 403, `pendaftaran ${id}`);
+      assert.equal(r.json.error.code, 'ERR_FORBIDDEN_OWNER');
+    }
+    const saya = await api(srv.url, '/api/v1/pemuda/saya', { cookie: cookie.lulus });
+    assert.deepEqual(saya.json.data.pendaftaran.map((d) => d.pendaftaran_id), [P.lulus.id]);
+    // Tanpa login, dan staf (bukan Pemuda), tidak bisa membuka data Pemuda.
+    assert.equal((await api(srv.url, '/api/v1/pemuda/saya')).status, 401);
+    assert.equal((await api(srv.url, '/api/v1/pemuda/saya', { cookie: selektor })).status, 401);
+    const tamu = await fetch(srv.url + '/pemuda/status', { redirect: 'manual' });
+    assert.equal(tamu.status, 302);
+    assert.equal(tamu.headers.get('location'), '/pemuda/masuk');
+    // Pemuda tidak bisa membuka halaman staf.
+    assert.equal((await api(srv.url, '/selektor/antrean', { cookie: cookie.lulus })).status, 302);
+  });
+
+  await t.test('REQ-F06: status pendaftaran, alasan penolakan, riwayat presensi; tanpa NIK dan tanggal lahir', async () => {
+    const tunggu = await api(srv.url, '/pemuda/status', { cookie: cookie.menunggu });
+    assert.equal(tunggu.status, 200);
+    assert.match(tunggu.teks, /Halo, Wati/);
+    assert.match(tunggu.teks, /Menunggu seleksi/);
+
+    const tolak = await api(srv.url, '/pemuda/status', { cookie: cookie.ditolak });
+    assert.match(tolak.teks, /Ditolak/);
+    assert.match(tolak.teks, /Jadwal bentrok dengan pekerjaan pendaftar/);
+    assert.match(tolak.teks, /Diputuskan oleh Selektor/);
+
+    const lulus = await api(srv.url, '/pemuda/status', { cookie: cookie.lulus });
+    assert.match(lulus.teks, /Diterima/);
+    assert.match(lulus.teks, /9<\/span><span[^>]*> \/ 10 sesi hadir/);
+    assert.match(lulus.teks, /Menunggu pengesahan/, 'data lengkap tetapi belum disahkan');
+    assert.match(lulus.teks, /88,50/);
+    assert.doesNotMatch(lulus.teks, /Unduh PDF/, 'surat belum ada sebelum pengesahan');
+
+    const json = await api(srv.url, '/api/v1/pemuda/saya', { cookie: cookie.lulus });
+    assert.equal(json.json.data.pendaftaran[0].hasil, 'MENUNGGU_PENGESAHAN');
+    assert.deepEqual(json.json.data.pendaftaran[0].presensi.map((p) => p.status_hadir[0]).join(''), 'HHHHHHHHHI');
+    for (const teks of [tunggu.teks, tolak.teks, lulus.teks, json.teks]) {
+      assert.doesNotMatch(teks, /\d{16}/, 'tidak ada NIK utuh');
+      for (const n of nik) {
+        assert.ok(!teks.includes(n.nik_samaran), 'NIK samaran pun tidak tampil');
+        assert.ok(!teks.includes(n.tanggal_lahir), 'tanggal lahir tidak tampil');
+      }
+    }
+  });
+
+  await t.test('REQ-D06 (1): sebelum disahkan surat tidak bisa diunduh', async () => {
+    const r = await api(srv.url, `/pemuda/surat/${P.lulus.id}`, { cookie: cookie.lulus });
+    assert.equal(r.status, 409);
+    assert.match(r.teks, /Surat hanya untuk peserta yang dinyatakan Lulus/);
+    assert.equal((await q('SELECT COUNT(*) n FROM surat_hasil'))[0].n, 0);
+  });
+
+  await t.test('REQ-D06 (2): pengesahan menerbitkan surat untuk yang LULUS: nomor unik berurutan, total JP = jumlah 10 sesi, audit', async () => {
+    const h = await api(srv.url, '/pengurus/kelulusan', { cookie: pengurus });
+    const versi = (/versi&#34;:&#34;([0-9a-f]{16})/.exec(h.teks) || [])[1];
+    const r = await api(srv.url, '/api/v1/kelas/1/pengesahan', { method: 'POST', body: { versi_rekap: versi }, cookie: pengurus });
+    assert.equal(r.status, 200, JSON.stringify(r.json));
+    assert.equal(r.json.data.lulus, 2);
+    assert.equal(r.json.data.surat_terbit, 2);
+    assert.equal(r.json.data.surat_ids, undefined, 'id internal tidak dikirim');
+
+    const surat = await q('SELECT * FROM surat_hasil ORDER BY surat_id');
+    assert.deepEqual(surat.map((s) => s.pendaftaran_id).sort(), [P.lulus.id, P.lulus2.id].sort());
+    assert.deepEqual(surat.map((s) => s.nomor_registrasi), ['SKHP/DM/2027/0001', 'SKHP/DM/2027/0002']);
+    for (const s of surat) {
+      assert.equal(s.total_jp, JP.reduce((a, b) => a + b, 0));
+      assert.equal(s.tanggal_terbit, '2027-02-05');
+      assert.equal(s.status_surat, 'TERBIT');
+      assert.ok(fs.existsSync(path.join(cfg.suratDir, s.lokasi_file_pdf)), 'berkas PDF tertulis setelah pengesahan');
+    }
+    const log = await q("SELECT * FROM audit_log WHERE entitas = 'SURAT' ORDER BY audit_id");
+    assert.equal(log.length, 2);
+    for (const x of log) {
+      assert.equal(x.aksi, 'TERBITKAN_SURAT');
+      assert.equal(x.aktor, 'SISTEM');
+      assert.match(x.nilai_sesudah, /^SKHP\/DM\/2027\/\d{4}$/);
+      assert.doesNotMatch(`${x.nilai_sebelum} ${x.nilai_sesudah} ${x.alasan}`, /\d{16}/);
+    }
+  });
+
+  await t.test('TC-006 (usulan, REQ-D06): Pemuda LULUS sah mengunduh PDF; isi sesuai tiga kriteria', async () => {
+    const r = await api(srv.url, `/pemuda/surat/${P.lulus.id}`, { cookie: cookie.lulus });
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('content-type'), 'application/pdf');
+    assert.match(r.headers.get('content-disposition'), /attachment; filename="?Surat-Keterangan-Hasil-Pelatihan-SKHP-DM-2027-000\d\.pdf"?$/);
+    assert.match(r.headers.get('cache-control'), /no-store/);
+    assert.equal(r.pdf.subarray(0, 5).toString(), '%PDF-');
+    assert.ok(r.pdf.length < 30000, `PDF ringan (${r.pdf.length} byte)`);
+
+    const teks = teksPdf(r.pdf).replace(/\s+/g, ' ');
+    const [s] = await q('SELECT nomor_registrasi FROM surat_hasil WHERE pendaftaran_id = ?', [P.lulus.id]);
+    assert.match(teks, /SURAT KETERANGAN HASIL PELATIHAN/);
+    assert.ok(teks.includes(`Nomor registrasi: ${s.nomor_registrasi}`));
+    assert.ok(teks.includes('Lestari Ayu'));
+    assert.match(teks, /Total jam pelatihan : 40 JP \(3 \+ 4 \+ 4 \+ 4 \+ 4 \+ 4 \+ 4 \+ 4 \+ 4 \+ 5 JP\)/);
+    assert.match(teks, /9 dari 10 sesi/);
+    assert.match(teks, /88,50/);
+    assert.ok(teks.includes('Dokumen internal Karang Taruna, bukan sertifikat kompetensi.'));
+    assert.equal((teks.match(/sertifikat/gi) || []).length, 1, 'kata "sertifikat" hanya di kalimat penafian');
+    assert.doesNotMatch(teks, /\d{16}/);
+    for (const n of nik) assert.ok(!teks.includes(n.nik_samaran));
+  });
+
+  await t.test('REQ-D06 (1): surat tidak tersedia untuk TIDAK_LULUS, belum diterima, atau milik orang lain', async () => {
+    for (const k of ['tidakLulus', 'menunggu']) {
+      const r = await api(srv.url, `/pemuda/surat/${P[k].id}`, { cookie: cookie[k] });
+      assert.equal(r.status, 409, k);
+    }
+    const lain = await api(srv.url, `/pemuda/surat/${P.lulus2.id}`, { cookie: cookie.lulus });
+    assert.equal(lain.status, 403);
+    assert.equal(lain.pdf, undefined);
+    assert.equal((await fetch(`${srv.url}/pemuda/surat/${P.lulus.id}`, { redirect: 'manual' })).status, 302);
+
+    const st = await api(srv.url, '/pemuda/status', { cookie: cookie.tidakLulus });
+    assert.match(st.teks, /Tidak lulus/);
+    assert.doesNotMatch(st.teks, /Unduh PDF/);
+    const ok = await api(srv.url, '/pemuda/status', { cookie: cookie.lulus });
+    assert.match(ok.teks, /Lulus/);
+    assert.match(ok.teks, /SKHP\/DM\/2027\/000\d/);
+    assert.match(ok.teks, new RegExp(`href="/pemuda/surat/${P.lulus.id}"`));
+    assert.match(ok.teks, /bukan sertifikat kompetensi/);
+  });
+
+  await t.test('REQ-D06: berkas PDF hilang dibuat ulang dari basis data; kelas yang disahkan sebelum ada fitur surat ikut terbit', async () => {
+    const [s] = await q('SELECT surat_id, lokasi_file_pdf, nomor_registrasi FROM surat_hasil WHERE pendaftaran_id = ?', [P.lulus2.id]);
+    fs.rmSync(path.join(cfg.suratDir, s.lokasi_file_pdf));
+    const r = await api(srv.url, `/pemuda/surat/${P.lulus2.id}`, { cookie: cookie.lulus2 });
+    assert.equal(r.status, 200);
+    assert.ok(teksPdf(r.pdf).includes(s.nomor_registrasi));
+    assert.ok(fs.existsSync(path.join(cfg.suratDir, s.lokasi_file_pdf)));
+
+    // Tiru data lama: pengesahan sudah ada tetapi baris surat belum (akun migrasi; akun aplikasi tidak bisa DELETE).
+    await q('DELETE FROM surat_hasil WHERE surat_id = ?', [s.surat_id]);
+    const lagi = await api(srv.url, `/pemuda/surat/${P.lulus2.id}`, { cookie: cookie.lulus2 });
+    assert.equal(lagi.status, 200);
+    const [baru] = await q('SELECT nomor_registrasi FROM surat_hasil WHERE pendaftaran_id = ?', [P.lulus2.id]);
+    assert.equal(baru.nomor_registrasi, 'SKHP/DM/2027/0003', 'nomor baru, tidak memakai ulang nomor lama');
+    assert.equal((await q("SELECT COUNT(*) n FROM audit_log WHERE aksi = 'TERBITKAN_SURAT'"))[0].n, 3);
+  });
+
+  await t.test('Presensi terkunci setelah pengesahan: koreksi lewat batch-sync ditolak per item; halaman menampilkan kunci', async () => {
+    const kirim = (items) => api(srv.url, '/api/v1/presensi/batch-sync', { method: 'POST', cookie: instruktur,
+      body: { kelas_id: 1, sesi_id: sesi[9], presensi_items: items } });
+    const r = await kirim([
+      { pendaftaran_id: P.lulus.id, status_hadir: 'HADIR', sync_key: `KOREKSI-${P.lulus.id}-9`, dicatat_pada: '2027-02-05T02:00:00.000Z', alasan_koreksi: 'Salah tekan' },
+      { pendaftaran_id: P.tidakLulus.id, status_hadir: 'HADIR', sync_key: `UJI-P${P.tidakLulus.id}-S9`, dicatat_pada: '2027-02-04T02:00:00.000Z' }, // kiriman ulang yang sama
+    ]);
+    assert.equal(r.status, 200, JSON.stringify(r.json));
+    assert.equal(r.json.data.presensi_terkunci, true);
+    assert.equal(r.json.data.berhasil_disimpan, 0);
+    assert.equal(r.json.data.duplikat_dilewati, 1, JSON.stringify(r.json.data) + ' kiriman ulang yang sama tetap dianggap sudah diterima');
+    assert.deepEqual(r.json.data.ditolak.map((d) => [d.pendaftaran_id, d.kode]), [[P.lulus.id, 'PRESENSI_TERKUNCI']]);
+    assert.match(r.json.data.ditolak[0].pesan, /sudah disahkan/);
+    const [p] = await q('SELECT status_hadir FROM presensi WHERE pendaftaran_id = ? AND sesi_id = ?', [P.lulus.id, sesi[9]]);
+    assert.equal(p.status_hadir, 'IZIN');
+    assert.equal((await q("SELECT COUNT(*) n FROM audit_log WHERE aksi = 'KOREKSI_PRESENSI'"))[0].n, 0);
+
+    const h = await api(srv.url, '/instruktur/presensi?kelas=1&sesi=10', { cookie: instruktur });
+    assert.equal(h.status, 200);
+    assert.match(h.teks, /Presensi terkunci/);
+    assert.match(h.teks, /sudah disahkan Rahmat Hidayat \(Pengurus inti\)/);
+    assert.match(h.teks, /<input type="radio"[^>]*disabled>/);
+    assert.doesNotMatch(h.teks, /Semua hadir/, 'tanpa tombol Simpan / Semua hadir');
+  });
+
+  await t.test('keluar: sesi Pemuda berakhir dan kembali ke halaman masuk Pemuda', async () => {
+    const res = await fetch(srv.url + '/keluar', { method: 'POST', headers: { Cookie: cookie.menunggu }, redirect: 'manual' });
+    assert.equal(res.status, 303);
+    assert.equal(res.headers.get('location'), '/pemuda/masuk');
+    assert.equal((await api(srv.url, '/api/v1/pemuda/saya', { cookie: cookie.menunggu })).status, 401);
+  });
+});

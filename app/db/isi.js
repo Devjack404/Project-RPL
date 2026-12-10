@@ -110,10 +110,23 @@ const PESERTA_DINILAI = [
   ['Jihan Aulia', 'P', 'HAHIHAHIHH', '92.00'], // 6 hadir → tidak lulus
 ];
 const KODE_HADIR = { H: 'HADIR', I: 'IZIN', A: 'ALFA' };
+// Kode peserta tetap untuk kelas Roasting agar login Pemuda (REQ-F06) dan unduh surat (REQ-D06) mudah dicoba.
+// Semua PIN contoh = 604281. Urutan sama dengan PESERTA_DINILAI.
+const KODE_ROASTING = ['DM-RSTK22', 'DM-RSTK23', 'DM-RSTK24', 'DM-RSTK25', 'DM-RSTK26',
+  'DM-RSTK27', 'DM-RSTK28', 'DM-RSTK29', 'DM-RSTK32', 'DM-RSTK33'];
 
 async function isiKelasDinilai(conn, idStaf, { kunci, sekarang, log }) {
   const nama = 'Roasting Kopi Lokal';
-  if ((await conn.query('SELECT 1 FROM kelas_pelatihan WHERE nama_kelas = ?', [nama])).length) return;
+  const [ada] = await conn.query('SELECT kelas_id FROM kelas_pelatihan WHERE nama_kelas = ?', [nama]);
+  if (ada) {
+    // Basis data lama (kode acak): samakan kode peserta kelas ini dengan KODE_ROASTING.
+    for (let i = 0; i < PESERTA_DINILAI.length; i += 1) {
+      await conn.query(
+        `UPDATE peserta s JOIN pendaftaran d ON d.peserta_id = s.peserta_id SET s.kode_peserta = ?
+          WHERE d.kelas_id = ? AND s.nama = ? AND s.kode_peserta <> ?`, [KODE_ROASTING[i], ada.kelas_id, PESERTA_DINILAI[i][0], KODE_ROASTING[i]]);
+    }
+    return;
+  }
   const { tentukanStatus } = require('../lib/kelulusan');
   const hariIni = tanggalDiZona(sekarang, 'Asia/Jakarta');
   const tanggalSesi = Array.from({ length: 10 }, (_, i) => tambahHari(hariIni, -30 + i * 3)); // sesi 10 = 3 hari lalu
@@ -141,7 +154,7 @@ async function isiKelasDinilai(conn, idStaf, { kunci, sekarang, log }) {
     const p = await conn.query(
       `INSERT INTO peserta (kode_peserta, pin_hash, nama, nik_enkripsi, nik_hash, nik_samaran, jenis_kelamin, tanggal_lahir,
          dusun_rw, no_wa, persetujuan_data_pada, dibuat_pada) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Dusun III / RW 02', '081200000000', ?, ?)`,
-      [buatKodePeserta(), pinHash, namaP, enkripsiNik(nik, kunci.nikEnkripsi), hashNik(nik, kunci.nikHmac), samarkanNik(nik),
+      [KODE_ROASTING[i], pinHash, namaP, enkripsiNik(nik, kunci.nikEnkripsi), hashNik(nik, kunci.nikHmac), samarkanNik(nik),
         jk, tglLahir, waktu, waktu]);
     const d = await conn.query(
       `INSERT INTO pendaftaran (peserta_id, kelas_id, created_at, status_pendaftaran, diputuskan_oleh, diputuskan_pada)
@@ -167,6 +180,11 @@ async function isiKelasDinilai(conn, idStaf, { kunci, sekarang, log }) {
     }
   }
   log(`kelas ${nama} (BERJALAN, sesi 10 sudah lewat) + ${PESERTA_DINILAI.length} peserta + presensi + nilai contoh`);
+}
+
+/** Petunjuk login Pemuda contoh (dicetak di akhir `npm run db:isi`). */
+function petunjukPemuda() {
+  return PESERTA_DINILAI.map(([nama, , , nilai], i) => `  ${KODE_ROASTING[i]}  ${nama}${nilai === null ? ' (nilai belum diisi)' : ''}`).join('\n');
 }
 
 async function isiContoh(pool, { sandi, kunci = null, sekarang = new Date(), log = () => {} }) {
@@ -220,7 +238,7 @@ async function isiContoh(pool, { sandi, kunci = null, sekarang = new Date(), log
   }
 }
 
-module.exports = { isiContoh, STAF, KELAS };
+module.exports = { isiContoh, STAF, KELAS, KODE_ROASTING, PESERTA_DINILAI };
 
 if (require.main === module) {
   const { config } = require('../config');
@@ -228,7 +246,7 @@ if (require.main === module) {
   if (config.produksi) { console.error('Data contoh tidak boleh diisi di produksi.'); process.exit(1); }
   const pool = buatPool(config.dbMigrasi);
   isiContoh(pool, { sandi: process.env.SEED_STAFF_PASSWORD, kunci: config.kunci, log: (s) => console.log(s) })
-    .then(() => console.log('data contoh selesai'))
+    .then(() => console.log(`data contoh selesai\nLogin Pemuda kelas Roasting Kopi Lokal di /pemuda/masuk (PIN semua 604281):\n${petunjukPemuda()}`))
     .catch((err) => { console.error('gagal mengisi data contoh:', err.message); process.exitCode = 1; })
     .finally(() => pool.end());
 }
