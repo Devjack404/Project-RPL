@@ -1,0 +1,9 @@
+<%# Navigation bar M3 (80px). nav: [{ href, label, icon, active }] %>
+<nav class="nav-bar" aria-label="Navigasi utama">
+  <% nav.forEach(function (n) { %>
+    <a class="nav-item" href="<%= n.href %>" <% if (n.active) { %>aria-current="page"<% } %>>
+      <span class="nav-indicator"><%- icon(n.icon, { fill: !!n.active }) %></span>
+      <span><%= n.label %></span>
+    </a>
+  <% }) %>
+</nav>

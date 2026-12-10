@@ -1,0 +1,13 @@
+<%# Isi dialog Tolak: alasan wajib (REQ-F02, ERR_REASON_MANDATORY), saran alasan, peringatan final. %>
+<p class="dialog-body">Alasan akan ditampilkan kepada pendaftar.</p>
+<div class="mt-4">
+  <%- include('../../partials/text-field', { field: { id: 'alasan', name: 'alasan', label: 'Alasan penolakan', rows: 3, required: true,
+        maxlength: 255, surface: 'high', support: 'Wajib diisi, maksimal 255 karakter.', attrs: 'x-model="alasan" x-ref="alasan"' } }) %>
+</div>
+<div class="mt-2 flex flex-wrap gap-x-2">
+  <% ALASAN_TOLAK.forEach(function (a) { %>
+    <button type="button" class="chip-hit" @click="pakaiAlasan(<%= JSON.stringify(a) %>)"><span class="chip h-auto min-h-8 max-w-full whitespace-normal py-1.5 text-left"><%= a %></span></button>
+  <% }) %>
+</div>
+<p class="mt-3 flex gap-2 text-body-m text-error"><%- icon('warning', { fill: true, cls: 'icon-20 flex-none' }) %>
+  <span>Keputusan ini final. Setelah disimpan, tidak bisa dibatalkan atau diubah.</span></p>

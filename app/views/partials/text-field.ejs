@@ -1,0 +1,35 @@
+<%# Outlined text field M3 dengan keadaan galat & peringatan.
+    field: { id, name, label, type, value, inputmode, maxlength, autocomplete, required,
+             support, error, warn, options: [{value,label,disabled}], placeholderOption,
+             rows, surface: lowest|high, attrs } %>
+<% var f = field, sid = f.id + '-support', msg = f.error || f.warn || f.support;
+   var state = f.error ? 'field-error' : (f.warn ? 'field-warn' : ''); %>
+<div class="field <%= state %> <%= f.surface ? 'field-surface-' + f.surface : '' %>" data-field="<%= f.name %>">
+  <% if (f.options) { %>
+    <select id="<%= f.id %>" name="<%= f.name %>" class="field-control" aria-describedby="<%= sid %>"
+      <%= f.required ? 'required' : '' %> <%= f.error ? 'aria-invalid=true' : '' %> <%- f.attrs || '' %>>
+      <% if (f.placeholderOption) { %><option value="" disabled <%= f.value ? '' : 'selected' %>><%= f.placeholderOption %></option><% } %>
+      <% f.options.forEach(function (o) { %>
+        <option value="<%= o.value %>" <%= o.disabled ? 'disabled' : '' %> <%= String(o.value) === String(f.value) ? 'selected' : '' %>><%= o.label %></option>
+      <% }) %>
+    </select>
+  <% } else if (f.rows) { %>
+    <textarea id="<%= f.id %>" name="<%= f.name %>" rows="<%= f.rows %>" class="field-control" placeholder=" "
+      aria-describedby="<%= sid %>" <%= f.required ? 'required' : '' %> <%= f.error ? 'aria-invalid=true' : '' %>
+      <% if (f.maxlength) { %>maxlength="<%= f.maxlength %>"<% } %> <%- f.attrs || '' %>><%= f.value || '' %></textarea>
+  <% } else { %>
+    <input id="<%= f.id %>" name="<%= f.name %>" type="<%= f.type || 'text' %>" class="field-control" placeholder=" "
+      value="<%= f.value || '' %>" aria-describedby="<%= sid %>" <%= f.required ? 'required' : '' %>
+      <%= f.error ? 'aria-invalid=true' : '' %>
+      <% if (f.inputmode) { %>inputmode="<%= f.inputmode %>"<% } %>
+      <% if (f.maxlength) { %>maxlength="<%= f.maxlength %>"<% } %>
+      <% if (f.autocomplete) { %>autocomplete="<%= f.autocomplete %>"<% } %> <%- f.attrs || '' %>>
+  <% } %>
+  <label for="<%= f.id %>" class="field-label"><%= f.label %><% if (f.required) { %> <span aria-hidden="true">*</span><% } %></label>
+  <span class="field-trailing field-err-icon"><%- icon('error', { fill: true }) %></span>
+  <% if (f.options) { %><span class="field-trailing field-arrow"><%- icon('arrow_drop_down') %></span><% } %>
+  <p id="<%= sid %>" class="field-support" data-default="<%= f.support || '' %>">
+    <% if (f.warn && !f.error) { %><%- icon('warning', { fill: true, cls: 'icon-18 mt-px' }) %><% } %>
+    <span data-support><%= msg || '' %></span>
+  </p>
+</div>

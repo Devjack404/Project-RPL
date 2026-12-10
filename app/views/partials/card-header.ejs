@@ -1,0 +1,10 @@
+<%# Kepala kartu: judul title-m, subjudul body-m, chip status opsional. Kartu tidak boleh
+    berisi kartu lain: pakai .divider atau baris daftar untuk memisahkan isi. %>
+<div class="flex items-start gap-3">
+  <% if (head.icon) { %><span class="mt-0.5 text-primary"><%- icon(head.icon) %></span><% } %>
+  <div class="min-w-0 flex-1">
+    <h2 class="text-title-m text-on-surface"><%= head.title %></h2>
+    <% if (head.subtitle) { %><p class="text-body-m text-on-surface-variant"><%= head.subtitle %></p><% } %>
+  </div>
+  <% if (head.chip) { %><%- include('status-chip', { chip: head.chip }) %><% } %>
+</div>

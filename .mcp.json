@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "pencil": {
+      "type": "stdio",
+      "command": "/opt/pen-dev/resources/app.asar.unpacked/out/mcp-server-linux-x64",
+      "args": ["--app", "desktop"],
+      "env": {}
+    }
+  }
+}

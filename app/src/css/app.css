@@ -1,0 +1,184 @@
+/* DayaMuda · CSS dasar dan komponen M3.
+   Sumber: src/css/app.css → dibangun ke public/css/app.css (npm run build:css). */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-surface text-on-surface font-sans text-body-l antialiased; }
+  [x-cloak] { display: none !important; }
+  :focus-visible { outline: 3px solid theme('colors.primary'); outline-offset: 2px; }
+  .icon { width: 24px; height: 24px; flex: none; fill: currentColor; }
+  .icon-18 { width: 18px; height: 18px; }
+  .icon-20 { width: 20px; height: 20px; }
+  .icon-36 { width: 36px; height: 36px; }
+}
+
+/* Gerak dikurangi: semua transisi/animasi CSS praktis instan. JS (m3.js) juga memeriksa ini. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  /* ---------- State layer M3 (hover 8%, fokus/tekan 10%) ---------- */
+  .state-layer, .btn, .icon-btn, .choice, .chip, .seg-face, .nav-indicator { position: relative; isolation: isolate; overflow: hidden; }
+  .state-layer::after, .btn::after, .icon-btn::after, .choice::after, .chip::after, .seg-face::after, .nav-indicator::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: currentColor; opacity: 0; border-radius: inherit;
+    transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  @media (hover: hover) { .state-layer:hover::after, .btn:hover::after, .icon-btn:hover::after, .choice:hover::after, .chip:hover::after, .seg-face:hover::after, .nav-indicator:hover::after, .seg-item:hover .seg-face::after, .nav-item:hover .nav-indicator::after { opacity: .08; } }
+  .state-layer:active::after, .btn:active::after, .icon-btn:active::after, .choice:active::after, .chip:active::after, .seg-face:active::after, .nav-indicator:active::after, .nav-item:focus-visible .nav-indicator::after { opacity: .10; }
+
+  /* ---------- Tombol (min 48px target sentuh, bentuk full) ---------- */
+  .btn {
+    @apply inline-flex min-h-touch items-center justify-center gap-2 rounded-full px-6
+           text-label-l select-none whitespace-nowrap;
+    transition: box-shadow 200ms cubic-bezier(0.2, 0, 0, 1), background-color 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .btn .icon { @apply icon-18 -ml-2; }
+  .btn-lg { @apply min-h-touch-lg px-6 text-title-m; }
+  .btn-lg .icon { @apply icon-20; }
+  .btn-block { @apply w-full; }
+  .btn-filled { @apply bg-primary text-on-primary; }
+  @media (hover: hover) { .btn-filled:hover { @apply shadow-elev-1; } }
+  .btn-tonal { @apply bg-secondary-container text-on-secondary-container; }
+  .btn-outlined { @apply border border-outline text-primary; }
+  .btn-text { @apply px-3 text-primary; }
+  .btn-text .icon { @apply ml-0; }
+  .btn-danger { @apply bg-error text-on-error; }
+  .btn-text-danger { @apply px-3 text-error; }
+  .btn:disabled, .btn[aria-disabled='true'] {
+    @apply pointer-events-none shadow-none;
+    color: rgb(25 28 32 / .38); /* on-surface 38% */
+  }
+  .btn-filled:disabled, .btn-tonal:disabled, .btn-danger:disabled { background: rgb(25 28 32 / .12); }
+  .btn-outlined:disabled { border-color: rgb(25 28 32 / .12); }
+
+  /* Tombol ikon (48 × 48) */
+  .icon-btn { @apply inline-flex h-12 w-12 flex-none items-center justify-center rounded-full text-on-surface-variant; }
+
+  /* ---------- Kolom isian (outlined text field M3) ---------- */
+  .field { @apply relative block; }
+  .field-control {
+    @apply block h-14 w-full appearance-none rounded-xs border border-outline bg-transparent px-4 pt-2
+           text-body-l text-on-surface placeholder-transparent;
+    transition: border-color 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  textarea.field-control { @apply h-auto min-h-[112px] py-4; }
+  select.field-control { @apply pr-12; }
+  .field-control:hover { @apply border-on-surface; }
+  .field-control:focus { @apply border-primary outline-none; box-shadow: inset 0 0 0 1px theme('colors.primary'); }
+  .field-label {
+    @apply pointer-events-none absolute left-3 top-0 -translate-y-1/2 bg-surface px-1 text-body-s text-on-surface-variant;
+    transition: all 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .field-surface-lowest .field-label { @apply bg-surface-container-lowest; }
+  .field-surface-high .field-label { @apply bg-surface-container-high; }
+  /* Label melayang: berada di tengah saat kosong & tidak fokus */
+  .field-control:placeholder-shown:not(:focus) ~ .field-label { @apply top-7 text-body-l; }
+  .field-control:focus ~ .field-label { @apply text-primary; }
+  .field-trailing { @apply pointer-events-none absolute right-3 top-4 text-on-surface-variant; }
+  .field-support { @apply mt-1 flex gap-1 px-4 text-body-s text-on-surface-variant; }
+  /* Keadaan galat */
+  .field-error .field-control { @apply border-error; }
+  .field-error .field-control:focus { box-shadow: inset 0 0 0 1px theme('colors.error'); @apply border-error; }
+  .field-error .field-label, .field-error .field-control:focus ~ .field-label { @apply text-error; }
+  .field-error .field-trailing, .field-error .field-support { @apply text-error; }
+  .field-warn .field-support { @apply text-warning; }
+  .field-err-icon { display: none; }
+  .field-error .field-err-icon { display: block; }
+  .field-error .field-arrow { display: none; }
+
+  /* Pilihan (radio/checkbox) dengan target 48px */
+  .choice { @apply flex min-h-touch cursor-pointer items-center gap-3 rounded-sm px-2; }
+  .choice input[type='checkbox'], .choice input[type='radio'] { @apply h-[18px] w-[18px] flex-none accent-primary; }
+
+  /* ---------- Kartu (tidak boleh kartu di dalam kartu) ---------- */
+  .card { @apply rounded-md p-4; }
+  .card-outlined { @apply border border-outline-variant bg-surface-container-lowest; }
+  .card-filled { @apply bg-surface-container-highest; }
+  .card-elevated { @apply bg-surface-container-low shadow-elev-1; }
+  .divider { @apply border-t border-outline-variant; }
+
+  /* ---------- Chip status (tidak interaktif) & chip filter ---------- */
+  .status-chip { @apply inline-flex h-8 flex-none whitespace-nowrap items-center gap-1.5 rounded-sm pl-2 pr-3 text-label-l; }
+  .status-chip .icon { @apply icon-18; }
+  .status-chip-sm { @apply h-6 pl-1.5 pr-2 text-label-m; }
+  .status-chip-sm .icon { width: 16px; height: 16px; }
+  /* Chip filter: visual 32px, target 48px */
+  .chip-hit { @apply inline-flex min-h-touch flex-none items-center; }
+  .chip {
+    @apply inline-flex h-8 items-center gap-2 rounded-sm border border-outline px-4 text-label-l text-on-surface-variant;
+  }
+  .chip .icon { @apply icon-18 -ml-2; }
+  .chip[aria-pressed='true'], .chip-selected { @apply border-transparent bg-secondary-container text-on-secondary-container; }
+
+  /* ---------- Tombol segmen presensi (≥ 56px, warna + ikon + teks) ---------- */
+  .seg { @apply grid grid-cols-3 overflow-hidden rounded-full border border-outline; }
+  .seg-item { @apply relative block; }
+  .seg-item + .seg-item { @apply border-l border-outline; }
+  .seg-item input { @apply absolute inset-0 h-full w-full cursor-pointer opacity-0; }
+  .seg-face {
+    @apply flex min-h-touch-lg items-center justify-center gap-1.5 text-label-l text-on-surface;
+    transition: background-color 200ms cubic-bezier(0.2, 0, 0, 1), color 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .seg-face .icon { @apply icon-20; }
+  .seg-item input:focus-visible + .seg-face { outline: 3px solid theme('colors.primary'); outline-offset: -3px; }
+  .seg-item input:checked + .seg-face { @apply font-bold; }
+  .seg-hadir input:checked + .seg-face { @apply bg-success text-on-success; }
+  .seg-izin input:checked + .seg-face { @apply bg-warning-container text-on-warning-container; }
+  .seg-alfa input:checked + .seg-face { @apply bg-error text-on-error; }
+
+  /* ---------- Top app bar (small, 64px) ---------- */
+  .top-app-bar {
+    @apply sticky top-0 z-20 flex h-16 items-center gap-1 bg-surface px-1;
+    transition: background-color 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .top-app-bar[data-scrolled='true'] { @apply bg-surface-container; }
+  .top-app-bar-title { @apply min-w-0 flex-1 truncate px-3 text-title-l; }
+
+  /* ---------- Navigation bar bawah (80px) ---------- */
+  .nav-bar { @apply fixed inset-x-0 bottom-0 z-20 mx-auto flex h-20 max-w-md bg-surface-container; padding-bottom: env(safe-area-inset-bottom); }
+  .nav-item { @apply flex min-h-touch flex-1 flex-col items-center justify-center gap-1 text-label-m text-on-surface-variant; }
+  .nav-indicator { @apply flex h-8 w-16 items-center justify-center rounded-full; }
+  .nav-item[aria-current='page'] { @apply text-on-surface; }
+  .nav-item[aria-current='page'] .nav-indicator { @apply bg-secondary-container text-on-secondary-container; }
+
+  /* ---------- Bottom app bar aksi (menempel) ---------- */
+  .bottom-actions { @apply fixed inset-x-0 bottom-0 z-20 mx-auto flex max-w-md gap-3 bg-surface-container px-4 py-3; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+
+  /* ---------- Dialog (native <dialog>) ---------- */
+  .dialog {
+    @apply m-auto w-[calc(100%-48px)] min-w-[280px] max-w-[560px] rounded-xl bg-surface-container-high p-6 text-on-surface shadow-elev-3;
+  }
+  .dialog::backdrop { background: rgb(0 0 0 / .32); }
+  .dialog-icon { @apply mb-4 flex justify-center text-secondary; }
+  .dialog-headline { @apply text-headline-s text-on-surface; }
+  .dialog-body { @apply mt-4 text-body-m text-on-surface-variant; }
+  .dialog-actions { @apply mt-6 flex flex-wrap justify-end gap-2; }
+
+  /* ---------- Snackbar ---------- */
+  .snackbar-host { @apply pointer-events-none fixed inset-x-0 z-50 mx-auto flex max-w-md flex-col items-stretch px-4; bottom: var(--snackbar-offset, 16px); }
+  .snackbar {
+    @apply pointer-events-auto flex min-h-touch items-center gap-2 rounded-xs bg-inverse-surface py-1 pl-4 pr-2 text-body-m text-inverse-on-surface shadow-elev-3;
+  }
+  .snackbar .btn-text { @apply text-inverse-primary; }
+
+  /* ---------- Banner/pita informasi ---------- */
+  .banner { @apply flex items-start gap-3 rounded-md px-4 py-3 text-body-m; }
+  .banner-warning { @apply bg-warning-container text-on-warning-container; }
+  .banner-error { @apply bg-error-container text-on-error-container; }
+  .banner-info { @apply bg-secondary-container text-on-secondary-container; }
+  .banner-success { @apply bg-success-container text-on-success-container; }
+
+  /* Indikator progres linear */
+  .progress { @apply h-1 overflow-hidden rounded-full bg-secondary-container; }
+  .progress > span { @apply block h-full rounded-full bg-primary; }
+}

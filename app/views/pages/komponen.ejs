@@ -1,0 +1,84 @@
+<%- include('../partials/head') %>
+<%- include('../partials/top-app-bar', { bar: { title: 'Katalog komponen', back: '/', actions: [{ icon: 'more_vert', label: 'Menu lainnya' }] } }) %>
+<main x-data class="mx-auto flex max-w-md flex-col gap-8 px-4 pb-16 pt-2">
+
+  <section>
+    <h2 class="mb-3 text-title-l">Tombol</h2>
+    <div class="flex flex-wrap gap-3">
+      <%- include('../partials/button', { btn: { label: 'Filled' } }) %>
+      <%- include('../partials/button', { btn: { label: 'Tonal', variant: 'tonal' } }) %>
+      <%- include('../partials/button', { btn: { label: 'Outlined', variant: 'outlined' } }) %>
+      <%- include('../partials/button', { btn: { label: 'Text', variant: 'text' } }) %>
+      <%- include('../partials/button', { btn: { label: 'Dengan ikon', icon: 'download' } }) %>
+      <%- include('../partials/button', { btn: { label: 'Nonaktif', disabled: true } }) %>
+      <%- include('../partials/button', { btn: { label: 'Bahaya', variant: 'danger' } }) %>
+      <button class="icon-btn" aria-label="Menu lainnya"><%- icon('more_vert') %></button>
+    </div>
+    <div class="mt-3"><%- include('../partials/button', { btn: { label: 'Besar, lebar penuh (56px)', size: 'lg', block: true } }) %></div>
+    <p class="mt-2 text-body-s text-on-surface-variant">Semua tombol min. 48 px tinggi; ikon tombol 48 × 48.</p>
+  </section>
+
+  <section class="flex flex-col gap-5">
+    <h2 class="text-title-l">Kolom isian</h2>
+    <%- include('../partials/text-field', { field: { id: 'k1', name: 'k1', label: 'Nama lengkap', support: 'Teks bantuan' } }) %>
+    <%- include('../partials/text-field', { field: { id: 'k2', name: 'k2', label: 'NIK', value: '330212281005001', error: 'NIK harus 16 angka. Yang terisi baru 15 angka.' } }) %>
+    <%- include('../partials/text-field', { field: { id: 'k3', name: 'k3', label: 'NIK', value: '3374122810050012', warn: 'Kode wilayah berbeda dari desa ini (hanya peringatan).' } }) %>
+    <%- include('../partials/text-field', { field: { id: 'k4', name: 'k4', label: 'Dusun / RW', placeholderOption: 'Pilih', options: DESA_OPSI } }) %>
+  </section>
+
+  <section>
+    <h2 class="mb-3 text-title-l">Chip status</h2>
+    <% [['Presensi', ['HADIR', 'IZIN', 'ALFA', 'BELUM_DIISI']], ['Pendaftaran', ['DIAJUKAN', 'DISETUJUI', 'DITOLAK', 'MENGUNDURKAN_DIRI']],
+        ['Kelulusan', ['LULUS', 'TIDAK_LULUS', 'BELUM_DAPAT_DIEVALUASI', 'MENUNGGU_PENGESAHAN']],
+        ['Kelas', ['DRAF', 'DIBUKA', 'KUOTA_PENUH', 'BERJALAN', 'SELESAI']]].forEach(function (g) { %>
+      <p class="mb-1 mt-3 text-label-l text-on-surface-variant"><%= g[0] %></p>
+      <div class="flex flex-wrap gap-2"><% g[1].forEach(function (c) { %><%- include('../partials/status-chip', { chip: { code: c } }) %><% }) %></div>
+    <% }) %>
+    <p class="mt-2 text-body-s text-on-surface-variant">Kode (mis. TIDAK_LULUS) hanya di kode; layar memakai label di lib/labels.js.</p>
+  </section>
+
+  <section>
+    <h2 class="mb-3 text-title-l">Tombol presensi (segmen)</h2>
+    <div class="seg" role="radiogroup" aria-label="Contoh presensi">
+      <% ['HADIR', 'IZIN', 'ALFA'].forEach(function (code, i) { var s = status(code); %>
+        <label class="seg-item seg-<%= code.toLowerCase() %>"><input type="radio" name="contoh-seg" value="<%= code %>" <%= i === 0 ? 'checked' : '' %>>
+          <span class="seg-face"><%- icon(s.icon, { fill: true }) %><%= s.label %></span></label>
+      <% }) %>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-title-l">Kartu</h2>
+    <div class="card card-outlined"><%- include('../partials/card-header', { head: { title: 'Outlined', subtitle: 'Bawaan untuk daftar', chip: { code: 'DIBUKA' } } }) %></div>
+    <div class="card card-filled"><%- include('../partials/card-header', { head: { title: 'Filled', subtitle: 'Ringkasan/penekanan ringan' } }) %></div>
+    <div class="card card-elevated"><%- include('../partials/card-header', { head: { title: 'Elevated', subtitle: 'Jarang dipakai' } }) %></div>
+    <p class="text-body-s text-on-surface-variant">Aturan: kartu tidak berisi kartu lain. Pisahkan isi dengan divider atau baris daftar.</p>
+  </section>
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-title-l">Pita</h2>
+    <%- include('../partials/banner', { banner: { tone: 'warning', icon: 'cloud_off', title: 'Tidak ada sinyal', text: '5 presensi tersimpan di HP.' } }) %>
+    <%- include('../partials/banner', { banner: { tone: 'error', icon: 'error', text: 'Galat dari server, tanpa NIK di pesan.' } }) %>
+    <%- include('../partials/banner', { banner: { tone: 'info', icon: 'info', text: 'Informasi netral.' } }) %>
+    <%- include('../partials/banner', { banner: { tone: 'success', icon: 'check_circle', text: 'Berhasil.' } }) %>
+  </section>
+
+  <section>
+    <h2 class="mb-3 text-title-l">Dialog & snackbar</h2>
+    <div class="flex flex-wrap gap-3">
+      <%- include('../partials/button', { btn: { label: 'Buka dialog', variant: 'tonal', attrs: '@click="M3.openDialog(\'dlg-contoh\')"' } }) %>
+      <%- include('../partials/button', { btn: { label: 'Tampilkan snackbar', variant: 'outlined', attrs: '@click="M3.snackbar(\'Presensi sesi 8 tersimpan.\')"' } }) %>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="mb-3 text-title-l">Navigation bar</h2>
+    <div class="overflow-hidden rounded-md [&_.nav-bar]:static">
+      <%- include('../partials/bottom-nav', { nav: [
+        { href: '#', label: 'Beranda', icon: 'home', active: true }, { href: '#', label: 'Kehadiran', icon: 'fact_check' }, { href: '#', label: 'Surat', icon: 'description' } ] }) %>
+    </div>
+  </section>
+</main>
+<%- include('../partials/dialog', { dlg: { id: 'dlg-contoh', icon: 'info', headline: 'Judul dialog', body: 'Isi dialog singkat. Dialog dibuka dengan easing emphasized-decelerate 400 ms dan ditutup emphasized-accelerate 200 ms.',
+      actions: [ { label: 'Batal', variant: 'text', type: 'submit', attrs: 'value="batal"' }, { label: 'Oke', variant: 'text', type: 'submit', attrs: 'value="ok"' } ] } }) %>
+<%- include('../partials/foot') %>

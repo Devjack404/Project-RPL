@@ -1,0 +1,8 @@
+<%# Pita informasi. banner: { tone: warning|error|info|success, icon, title, text, action: btn, attrs } %>
+<div class="banner banner-<%= banner.tone %>" role="<%= banner.tone === 'error' ? 'alert' : 'status' %>" <%- banner.attrs || '' %>>
+  <span class="mt-0.5"><%- icon(banner.icon, { fill: true, cls: 'icon-20' }) %></span>
+  <div class="min-w-0 flex-1">
+    <% if (banner.title) { %><p class="text-title-s"><%= banner.title %></p><% } %>
+    <p><%= banner.text %></p>
+  </div>
+</div>

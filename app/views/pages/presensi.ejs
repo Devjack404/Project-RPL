@@ -1,0 +1,89 @@
+<%- include('../partials/head', { bodyStyle: '--snackbar-offset: 96px' }) %>
+<div x-data="presensi(<%= JSON.stringify({ peserta: PESERTA_KELAS.map(p => p.id), offline: contoh === 'offline', sesi: sesiAktif }) %>)">
+<%- include('../partials/top-app-bar', { bar: { title: 'Presensi', back: '/', actions: [{ icon: 'more_vert', label: 'Menu lainnya' }] } }) %>
+<%- include('../partials/proto-switcher', { states }) %>
+<div class="flex items-center justify-between gap-3 bg-surface-container-low px-4 pb-2">
+  <span class="text-body-s text-on-surface-variant">Prototipe · simulasi sinyal</span>
+  <button type="button" class="chip-hit" @click="simulasiOffline = !simulasiOffline" :aria-pressed="(!simulasiOffline).toString()">
+    <span class="chip" :class="!simulasiOffline && 'chip-selected'">
+      <span x-show="!simulasiOffline" class="contents"><%- icon('check') %></span>
+      <span x-text="simulasiOffline ? 'Sinyal: tidak ada' : 'Sinyal: ada'">Sinyal: ada</span>
+    </span>
+  </button>
+</div>
+
+<%- iconSprite([['check_circle', true], ['event_busy', true], ['cancel', true], ['cloud_upload', false]]) %>
+<main class="mx-auto max-w-md pb-32">
+  <%# ---------- Kepala: kelas & sesi ---------- %>
+  <section class="px-4 pt-4">
+    <p class="text-label-l text-primary">Menjahit Dasar</p>
+    <h2 class="text-headline-s">Sesi <span x-text="sesi"><%= sesiAktif %></span> dari 10</h2>
+    <p class="text-body-m text-on-surface-variant">Kamis, 28 Jan 2027 · 08.00–12.00 · 4 JP</p>
+  </section>
+
+  <nav class="mt-2 flex gap-2 overflow-x-auto px-4" aria-label="Pilih sesi" x-init="$el.querySelector('[aria-pressed=true]').scrollIntoView({ inline: 'center', block: 'nearest' })">
+    <% SESI.forEach(function (s) { var selesai = s.nomor < sesiAktif, aktif = s.nomor === sesiAktif; %>
+      <button type="button" class="chip-hit" aria-pressed="<%= aktif %>" <%= s.nomor > sesiAktif ? 'disabled' : '' %>
+        @click="<%= aktif ? '' : (selesai ? 'M3.snackbar(\'Prototipe: koreksi sesi lalu ada di layar Koreksi presensi.\')' : '') %>">
+        <span class="chip <%= aktif ? 'chip-selected' : '' %> <%= s.nomor > sesiAktif ? 'opacity-40' : '' %>">
+          <% if (selesai) { %><%- icon('check') %><% } %>Sesi <%= s.nomor %>
+        </span>
+      </button>
+    <% }) %>
+  </nav>
+
+  <%# ---------- Pita offline (kuning, G1 5.2) ---------- %>
+  <div class="px-4 pt-3" x-show="!online || tertahan > 0" x-cloak x-transition.opacity.duration.200ms>
+    <div class="banner banner-warning items-center" role="status">
+      <span><%- icon('cloud_off', { cls: 'icon-20' }) %></span>
+      <p class="min-w-0 flex-1">
+        <span x-show="!online" class="block text-title-s">Tidak ada sinyal</span>
+        <span x-text="pesanPita"></span>
+      </p>
+      <button type="button" class="btn btn-text -mr-2 px-3 text-on-warning-container" @click="sinkronkan()" :disabled="menyinkron">
+        <span :class="menyinkron && 'animate-spin'" class="contents"><%- icon('sync') %></span>
+        <span x-text="menyinkron ? 'Mengirim…' : 'Sinkronkan'">Sinkronkan</span>
+      </button>
+    </div>
+  </div>
+
+  <%# ---------- Ringkasan hitungan ---------- %>
+  <dl class="mt-3 grid grid-cols-4 gap-2 px-4 text-center" aria-label="Ringkasan sesi ini">
+    <div class="rounded-sm bg-success-container py-2 text-on-success-container"><dt class="text-label-m">Hadir</dt><dd class="text-title-l" x-text="hitung('HADIR')">0</dd></div>
+    <div class="rounded-sm bg-warning-container py-2 text-on-warning-container"><dt class="text-label-m">Izin</dt><dd class="text-title-l" x-text="hitung('IZIN')">0</dd></div>
+    <div class="rounded-sm bg-error-container py-2 text-on-error-container"><dt class="text-label-m">Alfa</dt><dd class="text-title-l" x-text="hitung('ALFA')">0</dd></div>
+    <div class="rounded-sm bg-surface-container-highest py-2 text-on-surface-variant"><dt class="text-label-m">Belum</dt><dd class="text-title-l" x-text="hitung(null)"><%= PESERTA_KELAS.length %></dd></div>
+  </dl>
+
+  <%# ---------- Daftar peserta: satu permukaan, dipisah divider (bukan kartu bertumpuk) ---------- %>
+  <h3 class="mt-4 px-4 text-title-s text-on-surface-variant"><%= PESERTA_KELAS.length %> peserta diterima</h3>
+  <ul class="mt-1">
+    <% PESERTA_KELAS.forEach(function (p, i) { %>
+      <li class="px-4 py-3 <%= i ? 'divider' : '' %>">
+        <div class="mb-2 flex items-baseline justify-between gap-2">
+          <p id="p-<%= p.id %>" class="truncate text-title-m"><%= p.nama %></p>
+          <span class="flex flex-none items-center gap-1 text-body-s text-on-surface-variant">
+            <span x-show="lokal[<%= p.id %>]" x-cloak class="inline-flex items-center gap-1 text-warning"><%- iconUse('cloud_upload', { cls: 'icon-18' }) %>Di HP ·</span>
+            <span>Hadir <%= p.hadirSebelumnya %>/<%= sesiAktif - 1 %></span>
+          </span>
+        </div>
+        <div class="seg" role="radiogroup" aria-labelledby="p-<%= p.id %>">
+          <% ['HADIR', 'IZIN', 'ALFA'].forEach(function (code) { var s = status(code); %>
+            <label class="seg-item seg-<%= code.toLowerCase() %>">
+              <input type="radio" name="p<%= p.id %>" value="<%= code %>" x-model="isian[<%= p.id %>]">
+              <span class="seg-face"><%- iconUse(s.icon, { fill: true }) %><%= s.label %></span>
+            </label>
+          <% }) %>
+        </div>
+      </li>
+    <% }) %>
+  </ul>
+</main>
+
+<%# ---------- Aksi menempel di bawah (target 56px) ---------- %>
+<div class="bottom-actions">
+  <%- include('../partials/button', { btn: { label: 'Semua hadir', variant: 'tonal', icon: 'done_all', size: 'lg', cls: 'flex-1 px-4', attrs: '@click="semuaHadir()"' } }) %>
+  <%- include('../partials/button', { btn: { label: 'Simpan', icon: 'check', size: 'lg', cls: 'flex-1', attrs: '@click="simpan()"' } }) %>
+</div>
+</div>
+<%- include('../partials/foot') %>

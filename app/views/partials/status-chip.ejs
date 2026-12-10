@@ -1,0 +1,6 @@
+<%# Chip status (label, tidak interaktif): warna peran + ikon + teks Bahasa Indonesia.
+    chip: { code: 'HADIR' | ..., small, label (opsional, menimpa label bawaan) } %>
+<% var s = status(chip.code); %>
+<span class="status-chip <%= chip.small ? 'status-chip-sm' : '' %> <%= s.chip %>">
+  <%- icon(s.icon, { fill: true }) %><span><%= chip.label || s.label %></span>
+</span>

@@ -1,0 +1,14 @@
+<%# Dialog dasar M3 memakai <dialog> bawaan browser (fokus & Esc ditangani browser).
+    dlg: { id, icon, iconCls, headline, body, content (path partial isi), actions: [btn...] }
+    Tombol dengan attrs value="..." menutup dialog lewat <form method="dialog">. %>
+<dialog id="<%= dlg.id %>" class="dialog" aria-labelledby="<%= dlg.id %>-title" <%- dlg.attrs || '' %>>
+  <form method="dialog" <%- dlg.formAttrs || '' %>>
+    <% if (dlg.icon) { %><div class="dialog-icon <%= dlg.iconCls || '' %>"><%- icon(dlg.icon) %></div><% } %>
+    <h2 id="<%= dlg.id %>-title" class="dialog-headline <%= dlg.icon ? 'text-center' : '' %>" <%- dlg.headlineAttrs || '' %>><%= dlg.headline %></h2>
+    <% if (dlg.body) { %><p class="dialog-body"><%= dlg.body %></p><% } %>
+    <% if (dlg.content) { %><%- include(dlg.content) %><% } %>
+    <div class="dialog-actions">
+      <% (dlg.actions || []).forEach(function (a) { %><%- include('button', { btn: a }) %><% }) %>
+    </div>
+  </form>
+</dialog>

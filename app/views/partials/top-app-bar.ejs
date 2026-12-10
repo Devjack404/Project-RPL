@@ -1,0 +1,10 @@
+<%# Top app bar kecil M3 (64px). bar: { title, back (href), actions: [{icon, label, href}] } %>
+<header class="top-app-bar" data-top-app-bar>
+  <% if (bar.back) { %>
+    <a class="icon-btn text-on-surface" href="<%= bar.back %>" aria-label="Kembali"><%- icon('arrow_back') %></a>
+  <% } else { %><span class="w-3" aria-hidden="true"></span><% } %>
+  <h1 class="top-app-bar-title"><%= bar.title %></h1>
+  <% (bar.actions || []).forEach(function (a) { %>
+    <a class="icon-btn" href="<%= a.href || '#' %>" aria-label="<%= a.label %>" title="<%= a.label %>"><%- icon(a.icon) %></a>
+  <% }) %>
+</header>

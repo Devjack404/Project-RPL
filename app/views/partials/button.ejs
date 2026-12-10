@@ -1,0 +1,8 @@
+<%# Tombol M3. btn: { label, variant: filled|tonal|outlined|text|danger|text-danger, icon, href,
+    type, size: 'lg', block, disabled, cls, attrs } — tinggi minimal 48px (56px untuk size lg). %>
+<% var b = btn, tag = b.href ? 'a' : 'button'; %>
+<<%= tag %> class="btn btn-<%= b.variant || 'filled' %><%= b.size === 'lg' ? ' btn-lg' : '' %><%= b.block ? ' btn-block' : '' %> <%= b.cls || '' %>"
+  <% if (b.href) { %>href="<%= b.href %>"<% } else { %>type="<%= b.type || 'button' %>"<% } %>
+  <%= b.disabled ? 'disabled' : '' %> <%- b.attrs || '' %>>
+  <% if (b.icon) { %><%- icon(b.icon) %><% } %><span <%- b.labelAttrs || '' %>><%= b.label %></span>
+</<%= tag %>>

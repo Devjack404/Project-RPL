@@ -1,0 +1,9 @@
+<%# Khusus prototipe: pemilih keadaan contoh. Tidak ikut ke aplikasi akhir. %>
+<div class="border-b border-dashed border-outline-variant bg-surface-container-low px-4 pb-1 pt-2">
+  <p class="text-label-s uppercase tracking-wide text-on-surface-variant">Prototipe · keadaan contoh</p>
+  <div class="-mx-4 flex gap-2 overflow-x-auto px-4">
+    <% states.forEach(function (s) { %>
+      <a class="chip-hit" href="<%= s.href %>"><span class="chip <%= s.active ? 'chip-selected' : '' %>"><%= s.label %></span></a>
+    <% }) %>
+  </div>
+</div>
