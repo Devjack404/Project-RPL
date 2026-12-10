@@ -56,7 +56,7 @@ function halamanRouter({ pool, cfg }) {
         case 'batas':
           Object.assign(form, isi, { nik: '3302122810050012', tanggal_lahir: '2005-10-28', persetujuan: true });
           alert = { tone: 'error', icon: 'schedule', title: 'Terlalu banyak pengajuan',
-            text: 'Ada 3 pengajuan dari jaringan ini dalam 10 menit terakhir. Coba lagi beberapa menit lagi, atau minta bantuan Selektor.' };
+            text: `Ada ${cfg.batasDaftar.maks} pengajuan dari jaringan ini dalam ${cfg.batasDaftar.menit} menit terakhir. Coba lagi sebentar lagi, atau minta bantuan Selektor.` };
           break;
         case 'wilayah':
           Object.assign(form, isi, { nik: '3374122810050012', tanggal_lahir: '2005-10-28', persetujuan: true });

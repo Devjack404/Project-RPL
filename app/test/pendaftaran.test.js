@@ -228,8 +228,8 @@ test('pendaftaran (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD/DB_MIGRAS
     assert.equal(r.json.error.code, 'ERR_LOGIN_LOCKED');
   });
 
-  await t.test('batas 3 pengajuan berhasil / 10 menit / IP; gagal tidak dihitung; Selektor bebas', async () => {
-    const ketat = await jalankan(db.poolApp, cfgUji({ kunci: cfg.kunci, batasDaftar: { maks: 3, jendelaMs: 600000 } }), () => JAM);
+  await t.test('batas 3 pengajuan berhasil / jendela / IP; gagal tidak dihitung; Selektor bebas', async () => {
+    const ketat = await jalankan(db.poolApp, cfgUji({ kunci: cfg.kunci, batasDaftar: { maks: 3, menit: 1, jendelaMs: 60000 } }), () => JAM);
     try {
       const kirim = (body, cookie) => api(ketat.url, '/api/v1/pendaftaran', { method: 'POST', body, cookie });
       assert.equal((await kirim(isian({ persetujuan_data: false }))).status, 422);
@@ -237,6 +237,7 @@ test('pendaftaran (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD/DB_MIGRAS
       const r = await kirim(isian());
       assert.equal(r.status, 429);
       assert.equal(r.json.error.code, 'ERR_TOO_MANY_REQUESTS');
+      assert.match(r.json.error.message, /dalam 1 menit terakhir/);
       const masuk = await api(ketat.url, '/api/v1/auth/masuk', { method: 'POST', body: { username: 'selektor2', sandi: SANDI_UJI } });
       assert.equal((await kirim(isian(), masuk.cookie)).status, 201);
     } finally { await ketat.tutup(); }

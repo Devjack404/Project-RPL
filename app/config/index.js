@@ -49,7 +49,13 @@ const config = {
     nikHmac: kunci32('NIK_HMAC_KEY'),
   },
 
-  batasDaftar: { maks: Number(env.RATE_DAFTAR_MAKS || 3), jendelaMs: 10 * 60 * 1000 },
+  // TODO(produksi): G1 5.4 menetapkan 3 pengajuan per 10 menit per IP. Selama pengembangan jendelanya
+  // 1 menit (keputusan Deveror, 10 Des 2026). Sebelum rilis, set RATE_LIMIT_WINDOW_MENIT=10 atau ubah bawaan ini.
+  batasDaftar: {
+    maks: Number(env.RATE_DAFTAR_MAKS || 3),
+    menit: Number(env.RATE_LIMIT_WINDOW_MENIT || 1),
+    get jendelaMs() { return this.menit * 60 * 1000; },
+  },
   batasMasuk: { maks: 5, jendelaMs: 15 * 60 * 1000 },
 
   desa,

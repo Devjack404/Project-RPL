@@ -35,7 +35,7 @@ function apiRouter({ pool, cfg, jam }) {
   });
 
   // ---- API 1: POST /api/v1/pendaftaran (REQ-F01) ----
-  // Batas 3 pengajuan berhasil per 10 menit per IP; Selektor yang login dikecualikan (REQ-F05).
+  // Batas pengajuan berhasil per IP (G1: 3 per 10 menit; saat pengembangan 1 menit, lihat config). Selektor dikecualikan (REQ-F05).
   const batasDaftar = rateLimit({
     windowMs: cfg.batasDaftar.jendelaMs,
     limit: cfg.batasDaftar.maks,
@@ -44,7 +44,7 @@ function apiRouter({ pool, cfg, jam }) {
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     handler: (req, res, next) => next(new AppError(429, 'ERR_TOO_MANY_REQUESTS',
-      `Ada ${cfg.batasDaftar.maks} pengajuan dari jaringan ini dalam 10 menit terakhir. Coba lagi beberapa menit lagi, atau minta bantuan Selektor.`)),
+      `Ada ${cfg.batasDaftar.maks} pengajuan dari jaringan ini dalam ${cfg.batasDaftar.menit} menit terakhir. Coba lagi sebentar lagi, atau minta bantuan Selektor.`)),
   });
 
   r.post('/pendaftaran', batasDaftar, async (req, res, next) => {

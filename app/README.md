@@ -51,6 +51,7 @@ Galat selalu `{ "status": "error", "error": { "code", "message", "field"? } }`. 
 - PIN dan sandi: Argon2id (`node:crypto`, m=19 MiB, t=2, p=1), format PHC.
 - `audit_log`: akun aplikasi hanya `SELECT, INSERT`; trigger menolak `UPDATE/DELETE` untuk semua akun; CHECK menolak 16 angka berurutan.
 - Cookie `dm.sid`: HttpOnly, SameSite=Strict, Secure di produksi. API yang mengubah data wajib `Content-Type: application/json`.
+- Batas pendaftaran publik: 3 pengajuan berhasil per **1 menit** per IP selama pengembangan (`RATE_LIMIT_WINDOW_MENIT`). **TODO sebelum produksi:** kembalikan ke 10 menit sesuai G1 5.4.
 - Helmet (CSP, dll.). CSP masih mengizinkan `'unsafe-eval'` karena Alpine build standar membutuhkannya.
 - Query selalu berparameter; parameter tidak pernah ditulis di log galat (`logParam: false`).
 

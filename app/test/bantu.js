@@ -17,7 +17,7 @@ function cfgUji(ubah = {}) {
     produksi: false,
     sesi: { ...config.sesi, rahasia: crypto.randomBytes(48).toString('base64'), cookieSecure: false },
     kunci: { nikEnkripsi: crypto.randomBytes(32), nikHmac: crypto.randomBytes(32) },
-    batasDaftar: { maks: 1000, jendelaMs: 10 * 60 * 1000 },
+    batasDaftar: { maks: 1000, menit: 1, jendelaMs: 60 * 1000 },
     ...ubah,
   };
 }
