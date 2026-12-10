@@ -1,13 +1,62 @@
-# DayaMuda · prototipe UI mobile
+# DayaMuda · aplikasi web
 
-Express + EJS + Tailwind (token Material Design 3) + Alpine.js. Belum ada backend; data contoh di `lib/sample-data.js`.
+Express 5 + EJS + Tailwind (token Material Design 3) + Alpine.js + MariaDB. API JSON dengan cookie sesi (tanpa Bearer).
+Slice yang sudah tersambung ke basis data: **pendaftaran** (`/pendaftaran`, `POST /api/v1/pendaftaran`).
+Halaman presensi, antrean, dan status masih memakai data contoh (`lib/sample-data.js`).
+
+## Menjalankan pertama kali
 
 ```bash
+sudo systemctl enable --now mariadb     # MariaDB sudah terpasang, tinggal dinyalakan
 npm install
-npm run dev        # bangun CSS + server dengan watch → http://localhost:3000
+npm run env                             # membuat .env berisi sandi DB & kunci acak (tidak menimpa .env lama)
+npm run -s db:siapkan | sudo mariadb    # sekali saja: buat database + akun migrasi + akun aplikasi
+npm run db:migrasi                      # buat tabel E-01..E-09 + trigger audit + hak akses akun aplikasi
+npm run db:isi                          # data contoh: 5 akun staf + 2 kelas DIBUKA × 10 sesi
+npm test                                # uji unit + integrasi (memakai database terpisah dayamuda_uji)
+npm run dev                             # http://localhost:3000/pendaftaran
 ```
+
+Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`, `instruktur2`) ada di `SEED_STAFF_PASSWORD` dalam `.env`.
+`npm run db:ulang` mengosongkan dan membuat ulang database pengembangan (lalu jalankan `db:isi`).
+
+## Struktur
+
+| Folder | Isi |
+|---|---|
+| `config/` | Konfigurasi dari `.env`; profil desa (`desa.js`, pengaturan server REQ-F09) |
+| `db/migrations/` | SQL skema (`001_skema.sql`) dan trigger audit append-only (`002_…`) |
+| `db/` | `pool.js` (koneksi), `migrasi.js`, `siapkan.js` (SQL akun), `isi.js` (data contoh) |
+| `lib/` | `aturan.js` (REQ-D03 usia, REQ-D04 NIK), `keamanan.js` (Argon2id, AES-256-GCM, HMAC), `waktu.js` |
+| `middleware/` | sesi cookie (disimpan di tabel `sesi_login`), peran (`wajibPeran`), penanganan galat |
+| `services/` | logika bisnis (`pendaftaran.js`, `kelas.js`) |
+| `routes/` | `api.js` (`/api/v1/...`), `halaman.js` (EJS) |
+| `test/` | `node:test`; integrasi butuh MariaDB berjalan |
+| `views/`, `public/`, `src/css/` | tampilan (partial EJS, Alpine, Tailwind M3) |
+
+## API yang sudah ada
+
+| Endpoint | Akses | Catatan |
+|---|---|---|
+| `GET /api/v1/kesehatan` | publik | server + basis data |
+| `GET /api/v1/kelas` | publik | kelas DIBUKA / KUOTA_PENUH + jumlah disetujui |
+| `POST /api/v1/pendaftaran` | publik; cookie Selektor bila dibantu | G1 5.5 API 1; 201 / 400 `ERR_INVALID_NIK` / 400 `ERR_AGE_OUT_OF_RANGE` / 400 `ERR_VALIDATION` / 409 `ERR_DUPLICATE_REGISTRATION` / 409 `ERR_CLASS_NOT_OPEN` / 409 `ERR_PIN_MISMATCH` / 422 `ERR_DATA_CONSENT_REQUIRED` / 429 `ERR_TOO_MANY_REQUESTS` |
+| `POST /api/v1/auth/masuk`, `POST /api/v1/auth/keluar`, `GET /api/v1/auth/saya` | staf | dikunci 5× gagal / 15 menit |
+
+Galat selalu `{ "status": "error", "error": { "code", "message", "field"? } }`. Pesan galat tidak pernah memuat NIK.
+
+## Keamanan yang sudah diterapkan
+
+- NIK: `nik_enkripsi` (AES-256-GCM), `nik_hash` (HMAC-SHA256 berkunci, UNIQUE), `nik_samaran`. Kunci di `.env`; **jangan diganti setelah ada data**.
+- PIN dan sandi: Argon2id (`node:crypto`, m=19 MiB, t=2, p=1), format PHC.
+- `audit_log`: akun aplikasi hanya `SELECT, INSERT`; trigger menolak `UPDATE/DELETE` untuk semua akun; CHECK menolak 16 angka berurutan.
+- Cookie `dm.sid`: HttpOnly, SameSite=Strict, Secure di produksi. API yang mengubah data wajib `Content-Type: application/json`.
+- Helmet (CSP, dll.). CSP masih mengizinkan `'unsafe-eval'` karena Alpine build standar membutuhkannya.
+- Query selalu berparameter; parameter tidak pernah ditulis di log galat (`logParam: false`).
+
+## Tampilan
 
 - Token warna: `npm run tokens` membangkitkan `theme/m3-colors.json` dari seed `#0061A4` (+ success/warning).
 - Komponen (partial EJS): `views/partials/` · katalog di `/komponen`.
 - Label status Bahasa Indonesia: `lib/labels.js` (kode enum tidak tampil ke pengguna).
-- Halaman: `/pendaftaran`, `/instruktur/presensi`, `/selektor/antrean`, `/pemuda/status` (pakai chip "keadaan contoh" di atas tiap halaman).
+- Chip "keadaan contoh" di atas halaman hanya untuk meninjau tampilan prototipe.

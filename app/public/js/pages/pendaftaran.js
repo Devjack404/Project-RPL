@@ -1,4 +1,4 @@
-/* Formulir pendaftaran: pemeriksaan di HP sebagai bantuan cepat.
+/* Formulir pendaftaran: pemeriksaan di HP sebagai bantuan cepat, lalu kirim ke POST /api/v1/pendaftaran.
    Server tetap memeriksa ulang semua aturan (REQ-D03, REQ-D04) dan memakai tanggal server.
    Pesan galat tidak pernah memuat NIK. */
 (function () {
@@ -18,6 +18,19 @@
     pin: 'PIN harus 6 angka.',
     pinLemah: 'PIN terlalu mudah ditebak. Hindari angka sama atau berurutan.',
     persetujuan: 'Centang persetujuan data untuk melanjutkan.',
+  };
+
+  // Nama isian di API → nama isian di formulir.
+  var ISIAN = {
+    kelas_id: 'kelas', nama: 'nama', nik: 'nik', tanggal_lahir: 'tanggal_lahir', jenis_kelamin: 'jk',
+    dusun_rw: 'dusun', no_wa: 'wa', pin: 'pin', persetujuan_data: 'persetujuan',
+  };
+  // Galat yang tampil sebagai pita di atas formulir, bukan di satu isian.
+  var JUDUL_PITA = {
+    ERR_DUPLICATE_REGISTRATION: 'Sudah terdaftar di kelas ini',
+    ERR_CLASS_NOT_OPEN: 'Pendaftaran kelas ditutup',
+    ERR_TOO_MANY_REQUESTS: 'Terlalu banyak pengajuan',
+    ERR_PIN_MISMATCH: 'NIK sudah punya kode peserta',
   };
 
   // REQ-D04 a–e. Mengembalikan pesan galat atau null.
@@ -69,8 +82,9 @@
   document.addEventListener('alpine:init', function () {
     window.Alpine.data('pendaftaran', function (cfg) {
       return {
-        kelasId: '1',
+        kelasId: '',
         mengirim: false,
+        galat: null,
         get kelas() {
           var id = Number(this.kelasId);
           return cfg.kelas.find(function (k) { return k.id === id; }) || cfg.kelas[0];
@@ -136,9 +150,60 @@
             window.M3.snackbar('Ada isian yang perlu diperbaiki.');
             return;
           }
-          // Prototipe: belum ada server. Tampilkan tanda terima contoh.
+          self.galat = null;
           self.mengirim = true;
-          setTimeout(function () { window.location.href = '/pendaftaran?contoh=terkirim'; }, 600);
+          var jk = self.$root.querySelector('input[name="jk"]:checked');
+          var data = {
+            kelas_id: Number(self.nilai('kelas')),
+            nama: self.nilai('nama'),
+            nik: self.nilai('nik'),
+            tanggal_lahir: self.nilai('tanggal_lahir'),
+            jenis_kelamin: jk ? jk.value : '',
+            dusun_rw: self.nilai('dusun'),
+            no_wa: self.nilai('wa'),
+            pin: self.nilai('pin'),
+            persetujuan_data: self.nilai('persetujuan') === true,
+          };
+          fetch('/api/v1/pendaftaran', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(data),
+          }).then(function (res) {
+            return res.json().catch(function () { return null; }).then(function (body) { return { res: res, body: body }; });
+          }).then(function (r) {
+            if (r.res.status === 201) {
+              window.location.href = '/pendaftaran/terkirim';
+              return;
+            }
+            self.mengirim = false;
+            self.tampilkanGalat(r.body && r.body.error);
+          }).catch(function () {
+            self.mengirim = false;
+            self.tampilkanGalat(null);
+          });
+        },
+        // Galat server: tampilkan di isian yang bersangkutan, atau di pita atas formulir.
+        tampilkanGalat: function (err) {
+          var self = this;
+          if (!err) {
+            self.galat = { judul: 'Belum terkirim', teks: 'Tidak bisa menghubungi server. Periksa sinyal lalu coba lagi.' };
+          } else if (JUDUL_PITA[err.code]) {
+            self.galat = { judul: JUDUL_PITA[err.code], teks: err.message };
+          } else if (err.field && ISIAN[err.field]) {
+            var nama = ISIAN[err.field];
+            setState(self.$root, nama, err.message, null);
+            var el = self.$root.elements[nama];
+            if (el) (el.length && !el.tagName ? el[0] : el).focus();
+            window.M3.snackbar('Ada isian yang perlu diperbaiki.');
+            return;
+          } else {
+            self.galat = { judul: 'Belum terkirim', teks: err.message || 'Terjadi kesalahan. Coba lagi.' };
+          }
+          self.$nextTick(function () {
+            self.$refs.galat.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            self.$refs.galat.focus({ preventScroll: true });
+          });
         },
       };
     });

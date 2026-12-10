@@ -1,0 +1,70 @@
+// DayaMuda · rakitan aplikasi Express 5 (dipisah dari server.js agar bisa diuji).
+const path = require('node:path');
+const express = require('express');
+const helmet = require('helmet');
+const { icon, iconSprite, iconUse } = require('./lib/icons');
+const { status } = require('./lib/labels');
+const { buatSesi } = require('./middleware/sesi');
+const { muatPengguna } = require('./middleware/peran');
+const { penanganGalat } = require('./middleware/galat');
+const { apiRouter } = require('./routes/api');
+const { halamanRouter } = require('./routes/halaman');
+
+/**
+ * @param {{ pool: import('mariadb').Pool, cfg: object, jam?: () => Date, log?: Console }} deps
+ *   jam: sumber waktu server (bisa diganti di pengujian, misalnya TC-004).
+ */
+function buatApp({ pool, cfg, jam = () => new Date(), log = console }) {
+  const app = express();
+
+  app.set('view engine', 'ejs');
+  app.set('views', path.join(__dirname, 'views'));
+  app.set('trust proxy', cfg.trustProxy);
+  app.disable('x-powered-by');
+
+  // Helper yang tersedia di semua view.
+  app.locals.icon = icon;
+  app.locals.iconSprite = iconSprite;
+  app.locals.iconUse = iconUse;
+  app.locals.status = status;
+  app.locals.angka = (n, digit = 2) =>
+    Number(n).toLocaleString('id-ID', { minimumFractionDigits: digit, maximumFractionDigits: digit });
+
+  // Header keamanan. Alpine.js (build standar) butuh 'unsafe-eval'; atribut style dipakai di beberapa partial.
+  app.use(helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-eval'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:'],
+        connectSrc: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'none'"],
+        objectSrc: ["'none'"],
+        upgradeInsecureRequests: cfg.produksi ? [] : null,
+      },
+    },
+    strictTransportSecurity: cfg.produksi,
+  }));
+
+  app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
+  app.get('/vendor/alpine.js', (req, res) => {
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.sendFile(require.resolve('alpinejs/dist/cdn.min.js'));
+  });
+
+  const sesi = buatSesi(pool, cfg);
+  app.locals.sesiStore = sesi.store;
+  app.use(sesi.middleware);
+  app.use(muatPengguna(pool));
+
+  app.use('/api/v1', apiRouter({ pool, cfg, jam }));
+  app.use(halamanRouter({ pool, cfg }));
+
+  app.use((req, res) => res.status(404).type('text/plain; charset=utf-8').send('Halaman tidak ditemukan'));
+  app.use(penanganGalat(log));
+  return app;
+}
+
+module.exports = { buatApp };

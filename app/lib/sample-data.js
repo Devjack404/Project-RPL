@@ -2,11 +2,8 @@
 // Semua nama, NIK, dan PIN di sini fiktif. NIK utuh tidak dipakai di layar mana pun
 // selain halaman detail Selektor (REQ-N01): di sini hanya ada NIK samaran.
 
-const DESA = {
-  nama: 'Desa Sukamaju',
-  kodeKecamatan: '330212', // digit 1–6 NIK warga setempat (untuk peringatan REQ-D04 f)
-  dusunRw: ['Dusun I / RW 01', 'Dusun I / RW 02', 'Dusun II / RW 03', 'Dusun II / RW 04', 'Dusun III / RW 05'],
-};
+// Profil desa kini pengaturan server (config/desa.js), dipakai bersama formulir sungguhan.
+const DESA = require('../config/desa');
 
 const KELAS = [
   { id: 1, nama: 'Menjahit Dasar', jenis: 'Tata busana', status: 'DIBUKA', kuota: 30, disetujui: 24,

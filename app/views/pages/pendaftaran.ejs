@@ -10,13 +10,17 @@
       <%- icon('task_alt', { cls: 'icon-36' }) %>
     </span>
     <h2 id="terima-judul" class="text-headline-s">Pendaftaran terkirim</h2>
-    <p class="mt-1 text-body-m text-on-surface-variant">Menjahit Dasar · <%= PEMUDA.nama %></p>
+    <p class="mt-1 text-body-m text-on-surface-variant"><%= terima.nama_kelas %> · <%= terima.nama %></p>
     <div class="divider my-4"></div>
     <p class="text-label-l text-on-surface-variant">Kode peserta</p>
-    <p class="font-mono text-headline-l tracking-wider text-primary"><%= PEMUDA.kode %></p>
-    <p class="mt-1 text-body-s text-on-surface-variant">Diterima 10 Des 2026, 18.45 WIB (waktu server)</p>
+    <p class="font-mono text-headline-l tracking-wider text-primary"><%= terima.kode_peserta %></p>
+    <p class="mt-1 text-body-s text-on-surface-variant">Diterima <%= terima.waktu %> (waktu server)</p>
     <div class="mt-3 flex justify-center"><%- include('../partials/status-chip', { chip: { code: 'DIAJUKAN' } }) %></div>
   </section>
+  <% if ((terima.peringatan || []).includes('WILAYAH_BERBEDA')) { %>
+  <div class="mt-4"><%- include('../partials/banner', { banner: { tone: 'warning', icon: 'warning',
+        text: 'Kode wilayah di NIK berbeda dari desa ini. Selektor akan memeriksa domisili saat seleksi.' } }) %></div>
+  <% } %>
   <div class="banner banner-info mt-4">
     <span class="mt-0.5"><%- icon('info', { fill: true, cls: 'icon-20' }) %></span>
     <p>Simpan kode ini. Untuk melihat hasil seleksi, masuk dengan <strong>kode peserta</strong> dan <strong>PIN 6 angka</strong> yang tadi kamu buat.</p>
@@ -25,11 +29,24 @@
     <%- include('../partials/button', { btn: { label: 'Lihat status pendaftaran', href: '/pemuda/status?contoh=diajukan', size: 'lg', block: true } }) %>
     <%- include('../partials/button', { btn: { label: 'Daftar kelas lain', variant: 'text', href: '/pendaftaran', block: true } }) %>
   </div>
+<% } else if (!KELAS.some(function (k) { return k.status === 'DIBUKA'; })) { %>
+  <%- include('../partials/banner', { banner: { tone: 'info', icon: 'info', title: 'Belum ada kelas yang dibuka',
+        text: 'Pendaftaran akan dibuka bila ada kelas baru. Tanyakan jadwalnya ke pengurus Karang Taruna.' } }) %>
 <% } else { %>
+  <% var kelasPilih = KELAS.find(function (k) { return String(k.id) === String(form.kelas); }) || KELAS[0]; %>
   <form novalidate x-data="pendaftaran(<%= JSON.stringify({ kelas: KELAS, kodeKecamatan: DESA.kodeKecamatan }) %>)"
         x-init="init()" @submit.prevent="kirim()" @change="cekSatu($event.target)" class="flex flex-col gap-5">
 
     <% if (alert) { %><%- include('../partials/banner', { banner: alert }) %><% } %>
+
+    <%# Galat dari server yang bukan milik satu isian (kelas ditutup, sudah terdaftar, batas pengajuan). %>
+    <div x-show="galat" x-cloak class="banner banner-error" role="alert" x-ref="galat" tabindex="-1">
+      <span class="mt-0.5"><%- icon('error', { fill: true, cls: 'icon-20' }) %></span>
+      <div class="min-w-0 flex-1">
+        <p class="text-title-s" x-text="galat && galat.judul"></p>
+        <p x-text="galat && galat.teks"></p>
+      </div>
+    </div>
 
     <%- include('../partials/text-field', { field: { id: 'kelas', name: 'kelas', label: 'Kelas pelatihan', required: true,
           value: form.kelas, options: KELAS.map(k => ({ value: k.id, disabled: k.status !== 'DIBUKA',
@@ -40,11 +57,11 @@
     <section class="card card-filled -mt-2" aria-live="polite">
       <div class="flex items-baseline justify-between gap-3">
         <div class="min-w-0">
-          <p class="text-title-m" x-text="kelas.nama"><%= KELAS[0].nama %></p>
-          <p class="text-body-m text-on-surface-variant"><span x-text="kelas.mulai"><%= KELAS[0].mulai %></span> – <span x-text="kelas.selesai"><%= KELAS[0].selesai %></span> · 10 sesi</p>
+          <p class="text-title-m" x-text="kelas.nama"><%= kelasPilih.nama %></p>
+          <p class="text-body-m text-on-surface-variant"><span x-text="kelas.mulai"><%= kelasPilih.mulai %></span> – <span x-text="kelas.selesai"><%= kelasPilih.selesai %></span> · 10 sesi</p>
         </div>
         <p class="text-right">
-          <span class="text-headline-m text-primary" x-text="kelas.kuota - kelas.disetujui"><%= KELAS[0].kuota - KELAS[0].disetujui %></span>
+          <span class="text-headline-m text-primary" x-text="kelas.kuota - kelas.disetujui"><%= kelasPilih.kuota - kelasPilih.disetujui %></span>
           <span class="block text-body-s text-on-surface-variant">sisa tempat</span>
         </p>
       </div>
