@@ -193,7 +193,10 @@ Galat selalu `{ "status": "error", "error": { "code", "message", "field"? } }`. 
   di bawah formulir ada tautan Cek status pendaftaran dan Masuk staf), staf ke halaman awal perannya, Pemuda yang
   sudah masuk ke `/pemuda/status`.
 - Label status Bahasa Indonesia: `lib/labels.js` (kode enum tidak tampil ke pengguna).
-- Chip "keadaan contoh" di atas halaman hanya untuk meninjau tampilan prototipe.
+- Pendaftaran adalah satu formulir nyata (12 Des 2026): strip chip "Prototipe · keadaan contoh" dan `?contoh=` sudah
+  dihapus. Galat NIK, usia, persetujuan, dan peringatan wilayah muncul dari pemeriksaan di browser; sudah terdaftar,
+  batas pengajuan, dan tanda terima dari jawaban `POST /api/v1/pendaftaran`. Di layar ≥ 1000 px: formulir + kolom
+  ringkasan kelas di kanan.
 - **Halaman masuk (penyimpangan terarah dari M3, 11 Des 2026):** `/masuk` dan `/pemuda/masuk` memakai tata letak
   ala halaman login akun yang umum, atas permintaan Deveror: tanpa top app bar, kartu datar bergaris di tengah layar
   (tanpa kartu dan latar putih di < 600 px), merek DayaMuda dan judul di tengah, tautan teks ("Lupa sandi?",
@@ -208,6 +211,7 @@ Keputusan Deveror (11 Des 2026): halaman peta pengembangan dibiarkan dulu, lalu 
 Diubah 12 Des 2026: Deveror memutuskan halaman peta dihapus lebih awal, sekarang, supaya aplikasi terasa utuh.
 
 - [x] Hapus halaman "Prototipe DayaMuda" (`/`) dan katalog `/komponen`; beranda dialihkan ke `/pendaftaran` (12 Des 2026).
-- [ ] Hapus strip "Prototipe · keadaan contoh" dan "Uji offline (pengembangan)".
+- [x] Hapus strip "Prototipe · keadaan contoh" di Pendaftaran (12 Des 2026, keputusan Deveror; halaman jadi satu formulir nyata).
+- [ ] Hapus strip "Uji offline (pengembangan)" di Presensi.
 - [ ] Muat ulang paksa (Ctrl+Shift+R) di perangkat demo agar CSS dan Service Worker terbaru yang dipakai.
 - [ ] Uji di HP lewat HTTPS (tunnel): Service Worker presensi offline butuh HTTPS di luar `localhost`.

@@ -273,6 +273,11 @@ test('pendaftaran (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD/DB_MIGRAS
     assert.match(hal.teks, /Menjahit Dasar · sisa 30 tempat/);
     assert.doesNotMatch(hal.teks, /Kelas Draf/);
     assert.equal((await api(srv.url, '/pendaftaran/terkirim')).status, 302);
+    // Satu formulir nyata: tanpa strip "keadaan contoh"; ?contoh= tidak lagi mengisi galat atau tanda terima palsu.
+    assert.doesNotMatch(hal.teks, /keadaan contoh|\?contoh=/i);
+    const contoh = await api(srv.url, '/pendaftaran?contoh=nik');
+    assert.doesNotMatch(contoh.teks, /NIK harus 16 angka|330212281005001/);
+    assert.equal((await api(srv.url, '/pendaftaran/terkirim?contoh=1')).status, 302);
     const r = await daftar(isian({ nama: 'Rina Wulandari' }));
     const terima = await api(srv.url, '/pendaftaran/terkirim', { cookie: r.cookie });
     assert.equal(terima.status, 200);

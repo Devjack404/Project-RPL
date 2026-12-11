@@ -5,7 +5,6 @@
 <% var formLebar = contoh !== 'terkirim' && KELAS.some(function (k) { return k.status === 'DIBUKA'; }); %>
 <%- include('../partials/top-app-bar', { bar: { title: 'Daftar pelatihan', back: tamu ? null : '/',
       actions: tamu ? [{ icon: 'login', label: 'Masuk staf', href: '/masuk' }] : [] } }) %>
-<%- include('../partials/proto-switcher', { states }) %>
 
 <main class="page-form <%= formLebar ? 'page-daftar' : '' %> pb-12 pt-4 medium:pt-8">
 <% if (contoh === 'terkirim') { %>
