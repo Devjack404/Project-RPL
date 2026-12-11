@@ -1,0 +1,85 @@
+<%- include('../partials/head', { rail: locals.pengguna ? Object.assign(navUtama(pengguna.peran, 'daftarkan'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) : null }) %>
+<%# Detail kelas + silabus 10 sesi (keputusan sementara di luar G1, 12 Des 2026).
+    Topik tiap sesi = sesi_pelatihan.keterangan; deskripsi = kelas_pelatihan.deskripsi (opsional). %>
+<%- include('../partials/top-app-bar', { bar: { title: 'Silabus kelas', back: '/kelas' } }) %>
+<% if (!k) { %>
+<main class="page-narrow pb-12 pt-10 text-center medium:pt-16">
+  <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-secondary-container text-on-secondary-container"><%- icon('search_off', { cls: 'icon-36' }) %></span>
+  <h2 class="mt-4 text-title-l">Kelas tidak ditemukan</h2>
+  <p class="mt-1 text-body-m text-on-surface-variant">Kelas ini tidak ada atau pendaftarannya sedang tidak dibuka.</p>
+  <div class="mt-6 flex justify-center"><%- include('../partials/button', { btn: { label: 'Lihat kelas yang dibuka', href: '/kelas' } }) %></div>
+</main>
+<% } else { var penuh = k.status !== 'DIBUKA'; %>
+<main class="page kelas-detail pb-28 pt-2 medium:pb-12 medium:pt-6">
+  <div class="kd-grid">
+    <header class="kd-head">
+      <p class="text-label-l text-primary"><%= k.jenis %></p>
+      <h2 class="mt-1 text-headline-s text-on-surface medium:text-headline-m"><%= k.nama %></h2>
+      <% if (k.deskripsi) { %><p class="mt-3 max-w-[640px] text-body-l text-on-surface-variant"><%= k.deskripsi %></p><% } %>
+      <dl class="kd-fakta mt-5">
+        <div><dt><%- icon('calendar_month', { cls: 'icon-20' }) %>Tanggal</dt><dd><%= k.mulai %> – <%= k.selesai %></dd></div>
+        <div><dt><%- icon('event_repeat', { cls: 'icon-20' }) %>Jadwal</dt><dd><%= k.hariRutin %><%= k.jamRutin ? ', ' + k.jamRutin : '' %></dd></div>
+        <div><dt><%- icon('schedule', { cls: 'icon-20' }) %>Lama belajar</dt><dd><%= k.jumlahSesi %> sesi · <%= k.totalJp %> JP (1 JP = 45 menit)</dd></div>
+        <div><dt><%- icon('person', { cls: 'icon-20' }) %>Instruktur</dt><dd><%= k.instruktur %></dd></div>
+      </dl>
+    </header>
+
+    <aside class="kd-aside" aria-label="Kuota dan pendaftaran">
+      <section class="card card-filled bg-surface-container p-5 medium:p-6">
+        <% if (penuh) { %>
+          <%- include('../partials/status-chip', { chip: { code: 'KUOTA_PENUH' } }) %>
+          <p class="mt-3 text-body-m text-on-surface-variant">Semua <%= k.kuota %> tempat sudah terisi. Pilih kelas lain yang masih dibuka.</p>
+          <div class="mt-4 flex flex-col gap-2">
+            <span class="hidden medium:block"><%- include('../partials/button', { btn: { label: 'Kuota penuh', size: 'lg', block: true, disabled: true } }) %></span>
+            <%- include('../partials/button', { btn: { label: 'Lihat kelas lain', variant: 'text', href: '/kelas', block: true } }) %>
+          </div>
+        <% } else { %>
+          <p class="text-label-l text-on-surface-variant">Tempat tersisa</p>
+          <p class="mt-1 flex items-baseline gap-2">
+            <span class="text-display-s text-primary"><%= k.sisa %></span>
+            <span class="text-body-m text-on-surface-variant">dari <%= k.kuota %> tempat</span>
+          </p>
+          <div class="progress mt-3" role="presentation"><span style="width: <%= Math.round(100 * (k.kuota - k.sisa) / k.kuota) %>%"></span></div>
+          <%# Di HP tombol ini diganti bilah tombol di bawah layar (tidak dua tombol sama sekaligus). %>
+          <div class="mt-5 hidden medium:block"><%- include('../partials/button', { btn: { label: 'Daftar sekarang', href: '/pendaftaran?kelas=' + k.id, size: 'lg', block: true } }) %></div>
+          <p class="mt-2 text-body-s text-on-surface-variant medium:text-center">Pendaftar diurutkan menurut waktu daftar.</p>
+        <% } %>
+        <div class="divider my-4"></div>
+        <h3 class="text-title-s text-on-surface">Syarat</h3>
+        <ul class="mt-2 flex flex-col gap-2 text-body-m text-on-surface-variant">
+          <li class="flex gap-2"><%- icon('check', { cls: 'icon-18 mt-0.5 text-primary' }) %><span>Usia 18 sampai 29 tahun</span></li>
+          <li class="flex gap-2"><%- icon('check', { cls: 'icon-18 mt-0.5 text-primary' }) %><span>KTP/KK untuk NIK dan tanggal lahir</span></li>
+          <li class="flex gap-2"><%- icon('check', { cls: 'icon-18 mt-0.5 text-primary' }) %><span>Nomor WhatsApp yang aktif</span></li>
+        </ul>
+      </section>
+    </aside>
+
+    <section class="kd-silabus" aria-labelledby="silabus-judul">
+      <h2 id="silabus-judul" class="text-title-l text-on-surface">Silabus <%= k.jumlahSesi %> sesi</h2>
+      <p class="mt-1 text-body-m text-on-surface-variant">Apa yang dipelajari di setiap pertemuan.</p>
+      <ol class="kd-sesi mt-4">
+      <% k.sesi.forEach(function (s) { %>
+        <li>
+          <span class="kd-nomor" aria-hidden="true"><%= s.nomor %></span>
+          <div class="min-w-0 flex-1">
+            <p class="text-title-m text-on-surface"><span class="sr-only">Sesi <%= s.nomor %>: </span><%= s.topik || 'Topik belum diisi' %></p>
+            <p class="mt-0.5 text-body-m text-on-surface-variant"><%= s.hari %>, <%= s.tanggal %> · <%= s.jam %> · <%= s.jp %> JP</p>
+          </div>
+        </li>
+      <% }) %>
+      </ol>
+      <div class="mt-4"><%- include('../partials/banner', { banner: { tone: 'info', icon: 'school',
+            text: 'Lulus bila hadir minimal 8 dari 10 sesi dan nilai uji praktik minimal 75. Peserta yang lulus mendapat surat keterangan hasil pelatihan.' } }) %></div>
+    </section>
+  </div>
+</main>
+<%# HP: tombol daftar selalu terjangkau di bawah layar. %>
+<div class="bottom-actions medium:hidden">
+  <% if (penuh) { %>
+    <%- include('../partials/button', { btn: { label: 'Kuota penuh', block: true, disabled: true } }) %>
+  <% } else { %>
+    <%- include('../partials/button', { btn: { label: 'Daftar sekarang', href: '/pendaftaran?kelas=' + k.id, block: true } }) %>
+  <% } %>
+</div>
+<% } %>
+<%- include('../partials/foot') %>

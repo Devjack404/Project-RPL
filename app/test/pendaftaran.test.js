@@ -252,10 +252,10 @@ test('pendaftaran (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD/DB_MIGRAS
     } finally { await ketat.tutup(); }
   });
 
-  await t.test('beranda "/": tamu ke /pendaftaran, staf ke halaman perannya; halaman peta dan /komponen sudah tidak ada', async () => {
+  await t.test('beranda "/": tamu ke dashboard /kelas, staf ke halaman perannya; halaman peta dan /komponen sudah tidak ada', async () => {
     const tamu = await api(srv.url, '/');
     assert.equal(tamu.status, 302);
-    assert.equal(tamu.headers.get('location'), '/pendaftaran');
+    assert.equal(tamu.headers.get('location'), '/kelas');
     const hal = await api(srv.url, '/pendaftaran');
     assert.match(hal.teks, /href="\/masuk"/);
     assert.match(hal.teks, /href="\/pemuda\/masuk"/);

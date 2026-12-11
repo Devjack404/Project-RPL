@@ -342,6 +342,42 @@
     .daftar-ringkas-inline { display: none; }
   }
 
+  /* ---------- Dashboard pilih kelas & silabus (keputusan sementara di luar G1, 12 Des 2026) ----------
+     Kartu M3 outlined: area media berwarna (ikon jenis keterampilan, tanpa foto agar ringan di Slow 3G),
+     isi, lalu aksi di kanan bawah. 1 kolom di compact, 2 di medium, 3 di expanded. */
+  .kelas-filter { @apply -mx-4 flex gap-2 overflow-x-auto px-4; scrollbar-width: none; }
+  .kelas-filter::-webkit-scrollbar { display: none; }
+  .kelas-grid { @apply grid gap-4; }
+  @media (min-width: 600px) { .kelas-filter { @apply mx-0 flex-wrap px-0; } .kelas-grid { @apply grid-cols-2 gap-6; } }
+  @media (min-width: 1100px) { .kelas-grid { @apply grid-cols-3; } }
+  .kelas-card { @apply flex flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest; }
+  .kelas-media { @apply flex h-24 items-start gap-3 p-4; }
+  .kelas-media-ikon { @apply flex h-14 w-14 items-center justify-center rounded-lg bg-surface-container-lowest/60; }
+  .kelas-nada-1 { @apply bg-primary-container text-on-primary-container; }
+  .kelas-nada-2 { @apply bg-tertiary-container text-on-tertiary-container; }
+  .kelas-nada-3 { @apply bg-secondary-container text-on-secondary-container; }
+
+  /* Detail kelas: kepala + silabus di kiri, kartu kuota & tombol daftar menempel di kanan (wadah ≥ 880 px).
+     Di bawah itu satu kolom: kepala, kartu kuota, lalu silabus. Container query: ikut lebar sesudah rail staf. */
+  .kelas-detail { container-type: inline-size; }
+  .kd-grid { @apply mx-auto flex max-w-[720px] flex-col gap-6; }
+  .kd-fakta { @apply grid gap-3 rounded-md border border-outline-variant bg-surface-container-lowest p-4; }
+  .kd-fakta > div { @apply flex flex-col gap-0.5; }
+  .kd-fakta dt { @apply flex items-center gap-2 text-label-l text-on-surface-variant; }
+  .kd-fakta dt .icon { @apply text-primary; }
+  .kd-fakta dd { @apply pl-7 text-body-l text-on-surface; }
+  @media (min-width: 600px) { .kd-fakta { @apply grid-cols-2 gap-x-6 gap-y-4 p-5; } }
+  .kd-sesi { @apply flex flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest; }
+  .kd-sesi > li { @apply flex items-start gap-4 border-b border-outline-variant px-4 py-3; }
+  .kd-sesi > li:last-child { @apply border-b-0; }
+  .kd-nomor { @apply mt-0.5 flex h-8 w-8 flex-none items-center justify-center rounded-full bg-secondary-container text-label-l text-on-secondary-container; }
+  @container (min-width: 880px) {
+    .kd-grid { display: grid; max-width: none; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 32px; row-gap: 32px; align-items: start; }
+    .kd-head { grid-column: 1; grid-row: 1; }
+    .kd-silabus { grid-column: 1; grid-row: 2; }
+    .kd-aside { grid-column: 2; grid-row: 1 / span 2; @apply sticky top-6; }
+  }
+
   /* Panel (pane) di layar lebar: permukaan lowest + garis, bentuk xl. Bukan kartu: boleh berisi kartu. */
   @media (min-width: 600px) {
     .pane { @apply rounded-xl border border-outline-variant bg-surface-container-lowest p-8; }
@@ -416,4 +452,19 @@
 @layer components {
   /* Label melayang di atas permukaan lowest (daftar bertepi di layar ≥ 600 px). */
   @media (min-width: 600px) { .field-surface-lowest-md .field-label { @apply bg-surface-container-lowest; } }
+}
+
+@layer components {
+  /* Halaman galat (404/403/409/500): angka kode besar (display large) dengan ikon di wadah tonal
+     berbentuk extra-large (28 px) yang menumpang di sudutnya. */
+  .galat-ilustrasi { @apply relative mx-auto flex h-40 w-56 items-center justify-center rounded-xl bg-surface-container-high; }
+  .galat-kode { @apply text-display-l text-primary; font-variation-settings: 'wght' 600; letter-spacing: 0; }
+  .galat-ikon {
+    @apply absolute -bottom-4 -right-4 flex h-16 w-16 items-center justify-center rounded-lg bg-primary-container text-on-primary-container;
+  }
+  .galat-ikon-error { @apply bg-error-container text-on-error-container; }
+  @media (min-width: 600px) {
+    .galat-ilustrasi { @apply h-48 w-72; }
+    .galat-kode { font-size: 88px; line-height: 96px; }
+  }
 }

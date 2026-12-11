@@ -11,6 +11,7 @@ const { buatSesi } = require('./middleware/sesi');
 const { muatPengguna, NAMA_PERAN } = require('./middleware/peran');
 const { muatPeserta } = require('./services/pemuda');
 const { penanganGalat } = require('./middleware/galat');
+const { tampilGalat } = require('./lib/halaman-galat');
 const { apiRouter } = require('./routes/api');
 const { halamanRouter } = require('./routes/halaman');
 
@@ -81,7 +82,8 @@ function buatApp({ pool, cfg, jam = () => new Date(), log = console }) {
   app.use('/api/v1', apiRouter({ pool, cfg, jam, log }));
   app.use(halamanRouter({ pool, cfg, jam }));
 
-  app.use((req, res) => res.status(404).type('text/plain; charset=utf-8').send('Halaman tidak ditemukan'));
+  // Semua alamat halaman yang tidak dikenal (termasuk alamat lama seperti /komponen) → halaman 404 M3.
+  app.use((req, res) => tampilGalat(req, res, 404));
   app.use(penanganGalat(log));
   return app;
 }

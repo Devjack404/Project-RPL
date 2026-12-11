@@ -1,5 +1,6 @@
 // Pemeriksaan login dan peran di setiap permintaan (G1 5.3, 5.4).
 const { AppError } = require('../lib/galat');
+const { tampilGalat } = require('../lib/halaman-galat');
 
 /**
  * Muat akun staf dari basis data pada setiap permintaan yang membawa sesi staf,
@@ -57,9 +58,7 @@ function halamanPeran(...peran) {
   return (req, res, next) => {
     if (!req.pengguna) return res.redirect('/masuk?ke=' + encodeURIComponent(req.originalUrl));
     if (peran.includes(req.pengguna.peran)) return next();
-    return res.status(403).render('pages/terlarang', {
-      title: 'Tidak berhak', pengguna: req.pengguna, beranda: berandaPeran(req.pengguna.peran),
-    });
+    return tampilGalat(req, res, 403, { pesan: 'Halaman ini khusus untuk peran lain.' });
   };
 }
 

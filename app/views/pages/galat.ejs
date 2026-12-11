@@ -1,0 +1,24 @@
+<%# Halaman galat M3 (404, 403, 409, 500). Staf: navigation rail/drawer perannya; Pemuda: rail Pemuda; tamu: polos.
+    Tidak ada jejak galat, path server, atau petunjuk apakah data yang diminta ada. %>
+<% var rail = null;
+   if (pengguna) rail = Object.assign(navUtama(pengguna.peran, null), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] });
+   else if (peserta) rail = { items: navUtama('PEMUDA', null).items.map(function (n) { return Object.assign({}, n, { href: '/pemuda/status' + n.href }); }),
+                              nama: peserta.nama, peran: 'Pemuda · ' + peserta.kode }; %>
+<%- include('../partials/head', { rail: rail }) %>
+<%- include('../partials/top-app-bar', { bar: { title: 'DayaMuda',
+      actions: rail ? [{ icon: 'logout', label: 'Keluar', post: '/keluar', compact: true }] : [] } }) %>
+<main class="page-narrow galat pb-16 pt-8 text-center medium:pt-16" data-galat="<%= kode %>">
+  <div class="galat-ilustrasi" aria-hidden="true">
+    <span class="galat-kode"><%= kode %></span>
+    <span class="galat-ikon <%= kode === 403 ? 'galat-ikon-error' : '' %>"><%- icon(ikon, { cls: 'icon-36' }) %></span>
+  </div>
+  <h2 class="mt-6 text-headline-s text-on-surface"><%= judul %></h2>
+  <p class="mx-auto mt-2 max-w-[400px] text-body-l text-on-surface-variant"><%= pesan %></p>
+  <% if (kode === 403 && pengguna) { %>
+    <p class="mt-3 text-body-m text-on-surface-variant">Kamu masuk sebagai <strong class="text-on-surface"><%= pengguna.nama %></strong> · <%= NAMA_PERAN[pengguna.peran] %>.</p>
+  <% } %>
+  <div class="mt-8 flex justify-center">
+    <%- include('../partials/button', { btn: { label: kembali.label, href: kembali.href, icon: 'home' } }) %>
+  </div>
+</main>
+<%- include('../partials/foot') %>

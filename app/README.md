@@ -42,7 +42,7 @@ Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`,
 | Folder | Isi |
 |---|---|
 | `config/` | Konfigurasi dari `.env`; profil desa (`desa.js`, pengaturan server REQ-F09) |
-| `db/migrations/` | SQL skema (`001_skema.sql`) dan trigger audit append-only (`002_…`) |
+| `db/migrations/` | SQL skema (`001_skema.sql`), trigger audit append-only (`002_…`), kolom `deskripsi` kelas (`003_…`, di luar G1) |
 | `db/` | `pool.js` (koneksi), `migrasi.js`, `siapkan.js` (SQL akun), `isi.js` (data contoh) |
 | `lib/` | `aturan.js` (REQ-D03 usia, REQ-D04 NIK), `keamanan.js` (Argon2id, AES-256-GCM, HMAC), `waktu.js` |
 | `middleware/` | sesi cookie (disimpan di tabel `sesi_login`), peran (`wajibPeran`), penanganan galat |
@@ -66,6 +66,16 @@ Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`,
 | `GET /api/v1/seleksi?kelas_id=` | Selektor, Pengurus inti | antrean DIAJUKAN urut `created_at` naik; NIK hanya samaran |
 | `POST /api/v1/kelas/{id}/pengesahan` | Pengurus inti | REQ-D02; `{ "versi_rekap": "…" }`; jawaban memuat `surat_terbit` (REQ-D06) |
 | `PATCH /api/v1/seleksi/{id}` | Selektor | G1 5.5 API 2; `{ "keputusan": "SETUJUI" }` atau `{ "keputusan": "TOLAK", "alasan_penolakan": "…" }`; 200 / 403 `ERR_FORBIDDEN_ROLE` / 404 / 409 `ERR_QUOTA_FULL` / 409 `ERR_ALREADY_DECIDED` / 409 `ERR_CLASS_NOT_OPEN` / 422 `ERR_REASON_MANDATORY` |
+
+## Halaman publik
+
+| Halaman | Catatan |
+|---|---|
+| `/` | tamu → `/kelas`; staf → halaman awal perannya; Pemuda yang sudah masuk → `/pemuda/status` |
+| `/kelas` | dashboard pilih kelas (di luar G1): kartu kelas DIBUKA lalu KUOTA_PENUH, chip saring jenis keterampilan, tombol **Daftar sekarang** dan **Lihat silabus** |
+| `/kelas/{id}` | silabus: deskripsi, jadwal rutin, instruktur, sisa kuota, topik 10 sesi; kelas DRAF/BERJALAN/SELESAI/tidak ada → 404 |
+| `/pendaftaran?kelas=` | formulir pendaftaran (tidak berubah); `?kelas=` memilih kelas itu bila DIBUKA, selain itu kelas DIBUKA pertama |
+| `/pemuda/masuk` | cek status dengan kode peserta + PIN |
 
 ## Halaman staf
 
@@ -111,6 +121,18 @@ kehadiran, nilai, tanggal pengesahan, nama pengesah. **Tanpa NIK, tanggal lahir,
 Diuji di `test/pemuda.test.js` (integrasi) dan `test/pemuda-unit.test.js`.
 
 ## Keputusan sementara (di luar G1)
+
+- **Dashboard pilih kelas dan silabus** (prototipe atas permintaan Deveror, 12 Des 2026; perlu dibahas dengan tim). G1 tidak menyebut
+  halaman kelas atau silabus. Calon peserta kini membuka `/kelas` (beranda publik, menggantikan formulir sebagai halaman pertama tamu):
+  satu kartu M3 per kelas DIBUKA (nama, jenis keterampilan, deskripsi singkat, tanggal mulai–selesai, 10 sesi · JP, instruktur, sisa tempat)
+  dengan **Daftar sekarang** (membuka `/pendaftaran?kelas=` dengan kelas terpilih) dan **Lihat silabus** (`/kelas/{id}`: topik, tanggal, jam, JP
+  tiap sesi). Kelas KUOTA_PENUH tetap tampil di belakang dengan tombol nonaktif. Perubahan basis data hanya satu kolom opsional
+  `kelas_pelatihan.deskripsi` (`003_kelas_deskripsi.sql`); **topik sesi memakai `sesi_pelatihan.keterangan` yang sudah ada di G1**.
+  Formulir pendaftaran, validasi, dan aturan G1 tidak berubah (hanya tombol kembali tamu ke `/kelas` dan tautan "Lihat silabus" di ringkasan kelas).
+  Data contoh: deskripsi + topik untuk Menjahit Dasar dan Servis Ponsel, ditambah Budidaya Lele Bioflok (DIBUKA) dan Desain Grafis dengan HP
+  (KUOTA_PENUH). `npm run db:isi` di basis data lama mengisi deskripsi/topik yang masih kosong tanpa menimpa isian lain.
+  Belum ada layar staf untuk mengubah deskripsi/topik (G1 REQ-F11 kelas masih data contoh). Berkas: `services/kelas.js`,
+  `views/pages/kelas*.ejs`. Uji: `test/kelas.test.js`.
 
 - **Lupa PIN: Pemuda mengetik PIN baru sendiri di perangkat Selektor** (disetujui Deveror, 11 Des 2026). G1 REQ-F06 menulis
   "Selektor membuat PIN sementara; tercatat di audit". Diganti dengan alur yang lebih sederhana: Pemuda datang ke Selektor,
@@ -193,6 +215,17 @@ Galat selalu `{ "status": "error", "error": { "code", "message", "field"? } }`. 
   di bawah formulir ada tautan Cek status pendaftaran dan Masuk staf), staf ke halaman awal perannya, Pemuda yang
   sudah masuk ke `/pemuda/status`.
 - Label status Bahasa Indonesia: `lib/labels.js` (kode enum tidak tampil ke pengguna).
+- **Halaman galat (12 Des 2026):** `views/pages/galat.ejs` + `lib/halaman-galat.js` (`tampilGalat(req, res, status, ubah)`)
+  menggantikan `terlarang.ejs` dan semua jawaban teks polos di halaman. Angka kode (display large) di wadah tonal 28 px
+  dengan ikon (`search_off` 404, `lock` 403 berwarna error, `schedule` 409, `error` 500).
+  - 404: semua alamat halaman yang tidak dikenal (termasuk alamat lama `/komponen`, berkas statis yang tidak ada, POST
+    ke alamat asing), juga kelas, pendaftaran, dan peserta yang tidak ada. Alamat `/api/...` tetap JSON `ERR_NOT_FOUND`.
+  - 403 "Kamu tidak punya akses": peran salah di halaman staf (`halamanPeran`) dan surat Pemuda milik orang lain.
+    Surat nomor yang tidak ada dijawab 403 dengan halaman yang sama persis, jadi tidak membocorkan apakah data ada.
+  - 500 dan galat lain di halaman: teks umum, tanpa jejak galat atau path server (jejak hanya di log server).
+  - Tombol kembali: tamu ke `/kelas`, Pemuda ke `/pemuda/status`, Selektor/Pengurus inti ke `/selektor/antrean`,
+    Instruktur ke `/instruktur/presensi`. Staf dan Pemuda tetap mendapat rail/drawer perannya; tamu tampilan polos.
+  - Tes: `test/galat.test.js`.
 - Pendaftaran adalah satu formulir nyata (12 Des 2026): strip chip "Prototipe · keadaan contoh" dan `?contoh=` sudah
   dihapus. Galat NIK, usia, persetujuan, dan peringatan wilayah muncul dari pemeriksaan di browser; sudah terdaftar,
   batas pengajuan, dan tanda terima dari jawaban `POST /api/v1/pendaftaran`. Di layar ≥ 1000 px: formulir + kolom

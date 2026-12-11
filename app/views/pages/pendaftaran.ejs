@@ -1,9 +1,9 @@
 <%- include('../partials/head', { rail: locals.pengguna ? Object.assign(navUtama(pengguna.peran, 'daftarkan'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) : null }) %>
-<%# Tamu: halaman ini beranda publik ("/" mengarah ke sini), jadi tanpa tombol kembali; pintasan masuk staf di kanan. %>
+<%# Tamu datang dari dashboard pilih kelas (/kelas, beranda publik), jadi tombol kembali ke sana; pintasan masuk staf di kanan. %>
 <% var tamu = !locals.pengguna && !locals.peserta; %>
 <%# Wadah lebar (form + kolom ringkasan) hanya untuk formulir; tanda terima tetap satu kolom sempit. %>
 <% var formLebar = contoh !== 'terkirim' && KELAS.some(function (k) { return k.status === 'DIBUKA'; }); %>
-<%- include('../partials/top-app-bar', { bar: { title: 'Daftar pelatihan', back: tamu ? null : '/',
+<%- include('../partials/top-app-bar', { bar: { title: 'Daftar pelatihan', back: tamu ? '/kelas' : '/',
       actions: tamu ? [{ icon: 'login', label: 'Masuk staf', href: '/masuk' }] : [] } }) %>
 
 <main class="page-form <%= formLebar ? 'page-daftar' : '' %> pb-12 pt-4 medium:pt-8">
@@ -32,7 +32,7 @@
   </div>
   <div class="mt-6 flex flex-col gap-3">
     <%- include('../partials/button', { btn: { label: 'Lihat status pendaftaran', href: '/pemuda/masuk', size: 'lg', block: true } }) %>
-    <%- include('../partials/button', { btn: { label: 'Daftar kelas lain', variant: 'text', href: '/pendaftaran', block: true } }) %>
+    <%- include('../partials/button', { btn: { label: 'Lihat kelas lain', variant: 'text', href: '/kelas', block: true } }) %>
   </div>
 </div>
 <% } else if (!KELAS.some(function (k) { return k.status === 'DIBUKA'; })) { %>
@@ -70,6 +70,7 @@
         <div class="min-w-0">
           <p class="text-title-m" x-text="kelas.nama"><%= kelasPilih.nama %></p>
           <p class="text-body-m text-on-surface-variant"><span x-text="kelas.mulai"><%= kelasPilih.mulai %></span> – <span x-text="kelas.selesai"><%= kelasPilih.selesai %></span> · 10 sesi</p>
+          <a class="auth-link -ml-0.5" href="/kelas/<%= kelasPilih.id %>" :href="'/kelas/' + kelas.id">Lihat silabus</a>
         </div>
         <p class="text-right">
           <span class="text-headline-m text-primary" x-text="kelas.kuota - kelas.disetujui"><%= kelasPilih.kuota - kelasPilih.disetujui %></span>
@@ -142,6 +143,7 @@
       <p class="mt-1 text-title-l text-on-surface" x-text="kelas.nama"><%= kelasPilih.nama %></p>
       <p class="mt-1 text-body-m text-on-surface-variant"><span x-text="kelas.mulai"><%= kelasPilih.mulai %></span> – <span x-text="kelas.selesai"><%= kelasPilih.selesai %></span></p>
       <p class="text-body-m text-on-surface-variant">10 sesi</p>
+      <a class="auth-link" href="/kelas/<%= kelasPilih.id %>" :href="'/kelas/' + kelas.id">Lihat silabus</a>
       <div class="divider my-4"></div>
       <p class="flex items-baseline gap-2">
         <span class="text-display-s text-primary" x-text="kelas.kuota - kelas.disetujui"><%= kelasPilih.kuota - kelasPilih.disetujui %></span>

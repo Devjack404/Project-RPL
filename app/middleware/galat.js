@@ -1,6 +1,7 @@
 // Penanganan galat terpusat. Jawaban API berbentuk
 // { status: "error", error: { code, message, field?, fields? } }. Isi permintaan (NIK, PIN) tidak pernah dicatat.
 const { AppError } = require('../lib/galat');
+const { tampilGalat } = require('../lib/halaman-galat');
 
 function apiTidakDitemukan(req, res, next) {
   next(new AppError(404, 'ERR_NOT_FOUND', 'Alamat API tidak ditemukan.'));
@@ -34,7 +35,8 @@ function penanganGalat(log = console) {
       if (e.fields) error.fields = e.fields;
       return res.json({ status: 'error', error });
     }
-    return res.type('text/plain; charset=utf-8').send(e.message);
+    // Halaman: tampilan M3. Galat 500 memakai teks umum; pesan AppError lain sudah ditulis untuk pengguna.
+    return tampilGalat(req, res, e.status, e.status >= 500 ? {} : { pesan: e.message });
   };
 }
 

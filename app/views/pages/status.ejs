@@ -25,7 +25,7 @@
       <p class="text-label-l text-on-surface-variant">Alasan</p>
       <p class="mt-1 text-body-l"><%= d.alasan_penolakan %></p>
       <% if (d.diputuskan) { %><p class="mt-1 text-body-s text-on-surface-variant">Diputuskan oleh <%= d.diputuskan.oleh %>, <%= d.diputuskan.pada %></p><% } %>
-      <div class="mt-4"><%- include('../partials/button', { btn: { label: 'Lihat kelas lain yang dibuka', variant: 'tonal', href: '/pendaftaran', block: true, cls: 'medium:w-auto' } }) %></div>
+      <div class="mt-4"><%- include('../partials/button', { btn: { label: 'Lihat kelas lain yang dibuka', variant: 'tonal', href: '/kelas', block: true, cls: 'medium:w-auto' } }) %></div>
     <% } else if (d.status_pendaftaran === 'DISETUJUI') { %>
       <p class="mt-3 text-body-m text-on-surface-variant">Kamu diterima sebagai peserta. Datang tepat waktu di Balai <%= DESA.nama %>.</p>
     <% } else { %>

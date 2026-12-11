@@ -1,6 +1,6 @@
 // Halaman EJS. Semua halaman tersambung ke basis data.
 const express = require('express');
-const { kelasPublik } = require('../services/kelas');
+const { kelasPublik, detailKelas } = require('../services/kelas');
 const seleksi = require('../services/seleksi');
 const presensi = require('../services/presensi');
 const evaluasi = require('../services/evaluasi');
@@ -9,6 +9,7 @@ const surat = require('../services/surat');
 const pin = require('../services/pin');
 const { formatWaktu } = require('../lib/waktu');
 const { halamanPeran, berandaPeran, jalurAman } = require('../middleware/peran');
+const { tampilGalat } = require('../lib/halaman-galat');
 
 function halamanRouter({ pool, cfg, jam }) {
   const r = express.Router();
@@ -31,19 +32,40 @@ function halamanRouter({ pool, cfg, jam }) {
     });
   });
 
-  // Beranda: staf ke halaman awal perannya, Pemuda yang sudah masuk ke statusnya, tamu ke pendaftaran publik.
+  // Beranda: staf ke halaman awal perannya, Pemuda yang sudah masuk ke statusnya, tamu ke dashboard pilih kelas.
   // (Halaman peta "Prototipe DayaMuda" dan katalog /komponen dihapus 12 Des 2026 atas keputusan Deveror.)
   r.get('/', (req, res) => {
     if (req.pengguna) return res.redirect(berandaPeran(req.pengguna.peran));
     if (req.peserta) return res.redirect('/pemuda/status');
-    return res.redirect('/pendaftaran');
+    return res.redirect('/kelas');
+  });
+
+  // ---- Dashboard pilih kelas + silabus (keputusan sementara di luar G1, 12 Des 2026) ----
+  // Publik: kartu kelas DIBUKA dan KUOTA_PENUH; detail berisi deskripsi dan topik 10 sesi.
+  // "Daftar sekarang" membuka formulir pendaftaran yang sama dengan kelas sudah terpilih (?kelas=).
+  r.get('/kelas', async (req, res, next) => {
+    try {
+      // Kelas yang masih menerima pendaftar di depan; kelas penuh tetap tampil di belakang.
+      const KELAS = (await kelasPublik(pool)).sort((a, b) => (a.status === 'DIBUKA' ? 0 : 1) - (b.status === 'DIBUKA' ? 0 : 1));
+      return res.render('pages/kelas', { title: 'Pilih kelas', KELAS, DESA: cfg.desa });
+    } catch (err) { return next(err); }
+  });
+
+  r.get('/kelas/:id', async (req, res, next) => {
+    try {
+      const k = await detailKelas(pool, Number(req.params.id), { cfg });
+      if (!k) return tampilGalat(req, res, 404, { judul: 'Kelas tidak ditemukan', pesan: 'Kelas ini tidak ada atau sedang tidak menerima pendaftar. Lihat kelas lain yang masih dibuka.' });
+      return res.render('pages/kelas-detail', { title: k.nama, k });
+    } catch (err) { return next(err); }
   });
 
   // ---- Pendaftaran pemuda (publik) ----
   r.get('/pendaftaran', async (req, res, next) => {
     try {
       const KELAS = await kelasPublik(pool);
-      const pertamaDibuka = KELAS.find((k) => k.status === 'DIBUKA');
+      // ?kelas= dari dashboard pilih kelas: dipakai hanya bila kelas itu DIBUKA; selain itu kelas DIBUKA pertama.
+      const pertamaDibuka = KELAS.find((k) => k.status === 'DIBUKA' && String(k.id) === String(req.query.kelas))
+        || KELAS.find((k) => k.status === 'DIBUKA');
       // Satu formulir nyata (strip "keadaan contoh" dihapus 12 Des 2026): semua galat dan peringatan muncul
       // dari pemeriksaan di browser dan jawaban POST /api/v1/pendaftaran, bukan dari ?contoh=.
       const form = { kelas: pertamaDibuka ? String(pertamaDibuka.id) : '', nama: '', nik: '', tanggal_lahir: '', jk: '', dusun: '', wa: '', persetujuan: false };
@@ -141,7 +163,7 @@ function halamanRouter({ pool, cfg, jam }) {
       const id = Number(req.params.id);
       const d = Number.isSafeInteger(id) && id > 0
         ? await seleksi.detail(pool, id, { cfg, sekarang: jam(), pelaku: req.pengguna }) : null;
-      if (!d) return res.status(404).type('text/plain; charset=utf-8').send('Pendaftaran tidak ditemukan');
+      if (!d) return tampilGalat(req, res, 404, { judul: 'Pendaftaran tidak ditemukan', pesan: 'Data pendaftaran ini tidak ada. Kembali ke antrean untuk memilih pendaftar lain.' });
       res.set('Cache-Control', 'no-store');
       return res.render('pages/antrean-detail', {
         title: 'Detail pendaftar',
@@ -184,7 +206,7 @@ function halamanRouter({ pool, cfg, jam }) {
   r.get('/selektor/peserta/:id', halamanPeran('SELEKTOR'), async (req, res, next) => {
     try {
       const p = await pin.profil(pool, Number(req.params.id), { cfg });
-      if (!p) return res.status(404).type('text/plain; charset=utf-8').send('Peserta tidak ditemukan');
+      if (!p) return tampilGalat(req, res, 404, { judul: 'Peserta tidak ditemukan', pesan: 'Data peserta ini tidak ada. Cari lagi dengan nama atau kode peserta.', kembali: { href: '/selektor/peserta', label: 'Cari peserta' } });
       const kembali = jalurAman(req.query.dari) || '/selektor/peserta';
       res.set('Cache-Control', 'no-store');
       return res.render('pages/peserta-profil', { title: 'Profil peserta', p, kembali, scripts: ['/js/pages/ganti-pin.js'] });
@@ -218,11 +240,8 @@ function halamanRouter({ pool, cfg, jam }) {
       return res.send(pdf);
     } catch (err) {
       if (err.status === 403 || err.status === 409) {
-        res.set('Cache-Control', 'no-store');
-        return res.status(err.status).render('pages/terlarang', {
-          title: err.status === 403 ? 'Tidak berhak' : 'Surat belum tersedia', pengguna: null,
-          pesan: err.message, beranda: '/pemuda/status',
-        });
+        // 403 dipakai juga untuk nomor yang tidak ada, jadi halaman ini tidak membocorkan apakah data ada.
+        return tampilGalat(req, res, err.status, err.status === 403 ? {} : { ikon: 'schedule', judul: 'Surat belum tersedia', pesan: err.message });
       }
       return next(err);
     }
