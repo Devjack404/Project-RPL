@@ -1,5 +1,5 @@
-// Halaman EJS. Semua halaman tersambung ke basis data; lib/sample-data.js hanya dipakai katalog
-// komponen dan pratinjau tanda terima (?contoh=1).
+// Halaman EJS. Semua halaman tersambung ke basis data; lib/sample-data.js hanya dipakai
+// pratinjau tanda terima (?contoh=1).
 const express = require('express');
 const data = require('../lib/sample-data');
 const { kelasPublik } = require('../services/kelas');
@@ -37,11 +37,13 @@ function halamanRouter({ pool, cfg, jam }) {
     });
   });
 
-  r.get('/', (req, res) => res.render('pages/index', { title: 'Prototipe' }));
-
-  r.get('/komponen', (req, res) => res.render('pages/komponen', {
-    title: 'Komponen', DESA_OPSI: data.DESA.dusunRw.map((d) => ({ value: d, label: d })),
-  }));
+  // Beranda: staf ke halaman awal perannya, Pemuda yang sudah masuk ke statusnya, tamu ke pendaftaran publik.
+  // (Halaman peta "Prototipe DayaMuda" dan katalog /komponen dihapus 12 Des 2026 atas keputusan Deveror.)
+  r.get('/', (req, res) => {
+    if (req.pengguna) return res.redirect(berandaPeran(req.pengguna.peran));
+    if (req.peserta) return res.redirect('/pemuda/status');
+    return res.redirect('/pendaftaran');
+  });
 
   // ---- Pendaftaran pemuda (publik) ----
   r.get('/pendaftaran', async (req, res, next) => {

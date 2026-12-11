@@ -60,7 +60,7 @@
   </section>
 </main>
 
-<%- include('../partials/dialog', { dlg: { id: 'dlg-pin', icon: 'lock_reset', headline: 'Ganti PIN',
+<%- include('../partials/dialog', { dlg: { id: 'dlg-pin', headline: 'Ganti PIN',
       content: '../pages/_parts/ganti-pin-isi', formAttrs: '@submit="simpan($event)" novalidate', attrs: '@close="tutup()"',
       actions: [ { label: 'Batal', variant: 'text', type: 'submit', attrs: 'value="batal" formnovalidate' },
                  { label: 'Simpan PIN', variant: 'text', type: 'submit', attrs: 'value="ok" :disabled="sibuk"', labelAttrs: 'x-text="sibuk ? \'Menyimpan…\' : \'Simpan PIN\'"' } ] } }) %>

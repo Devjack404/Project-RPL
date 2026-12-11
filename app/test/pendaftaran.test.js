@@ -252,6 +252,21 @@ test('pendaftaran (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD/DB_MIGRAS
     } finally { await ketat.tutup(); }
   });
 
+  await t.test('beranda "/": tamu ke /pendaftaran, staf ke halaman perannya; halaman peta dan /komponen sudah tidak ada', async () => {
+    const tamu = await api(srv.url, '/');
+    assert.equal(tamu.status, 302);
+    assert.equal(tamu.headers.get('location'), '/pendaftaran');
+    const hal = await api(srv.url, '/pendaftaran');
+    assert.match(hal.teks, /href="\/masuk"/);
+    assert.match(hal.teks, /href="\/pemuda\/masuk"/);
+    assert.doesNotMatch(hal.teks, /Prototipe DayaMuda|href="\/komponen"/);
+    assert.equal((await api(srv.url, '/komponen')).status, 404);
+    const instruktur = await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username: 'instruktur', sandi: SANDI_UJI } });
+    const r = await api(srv.url, '/', { cookie: instruktur.cookie });
+    assert.equal(r.status, 302);
+    assert.equal(r.headers.get('location'), '/instruktur/presensi');
+  });
+
   await t.test('halaman /pendaftaran memuat kelas dari basis data; tanda terima dari sesi', async () => {
     const hal = await api(srv.url, '/pendaftaran');
     assert.equal(hal.status, 200);

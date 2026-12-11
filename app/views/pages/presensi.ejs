@@ -110,14 +110,20 @@
             <span>Hadir <%= p.hadirSebelumnya %>/<%= aktif.nomor - 1 %></span>
           </span>
         </div>
+        <% if (terkunci) { var st = status(p.status || 'BELUM_DIISI'); %>
+          <%# Terkunci: bukan tombol mati, tapi teks status saja (ikon berwarna + label). %>
+          <p class="flex items-center gap-2 text-body-l text-on-surface medium:justify-self-start">
+            <%- icon(st.icon, { fill: true, cls: 'icon-20 ' + st.ink }) %><span><span class="sr-only">Presensi: </span><%= st.label %></span></p>
+        <% } else { %>
         <div class="seg" role="radiogroup" aria-labelledby="p-<%= p.id %>" @keydown="pintas($event, <%= p.id %>)">
           <% ['HADIR', 'IZIN', 'ALFA'].forEach(function (code) { var s = status(code); %>
             <label class="seg-item seg-<%= code.toLowerCase() %>">
-              <input type="radio" name="p<%= p.id %>" value="<%= code %>" x-model="isian[<%= p.id %>]" <%= p.status === code ? 'checked' : '' %> <%= terkunci ? 'disabled' : '' %>>
+              <input type="radio" name="p<%= p.id %>" value="<%= code %>" x-model="isian[<%= p.id %>]" <%= p.status === code ? 'checked' : '' %>>
               <span class="seg-face"><%- iconUse('check', { cls: 'seg-check' }) %><%- iconUse(s.icon, { fill: true, cls: 'seg-ikon' }) %><%= s.label %></span>
             </label>
           <% }) %>
         </div>
+        <% } %>
       </li>
     <% }) %>
   </ul>

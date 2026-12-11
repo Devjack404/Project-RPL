@@ -1,36 +1,46 @@
-<%- include('../partials/head') %>
-<%- include('../partials/top-app-bar', { bar: { title: 'Masuk staf', back: '/' } }) %>
+<%- include('../partials/head', { bodyClass: 'auth-body' }) %>
 
-<main class="page-narrow pb-12 pt-6 medium:pt-16">
-<div class="pane">
-  <div class="flex items-center gap-3">
-    <span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-primary-container text-on-primary-container"><%- icon('badge') %></span>
-    <div>
-      <h2 class="text-headline-s">Selamat datang</h2>
-      <p class="text-body-m text-on-surface-variant">Untuk Selektor, Instruktur, dan Pengurus inti.</p>
-    </div>
-  </div>
+<main class="auth-page">
+<div class="auth-card">
+  <p class="auth-brand"><%- icon('diversity_3', { fill: true }) %><span>DayaMuda</span></p>
+  <h1 class="auth-title">Masuk staf</h1>
+  <p class="auth-sub">Untuk Selektor, Instruktur, dan Pengurus inti</p>
 
-  <form class="mt-6 flex flex-col gap-4" novalidate x-data="masuk(<%= JSON.stringify({ ke: ke }) %>)" @submit.prevent="kirim">
+  <form class="mt-8" novalidate x-data="masuk(<%= JSON.stringify({ ke: ke }) %>)" @submit.prevent="kirim">
     <template x-if="galat">
-      <div class="banner banner-error" role="alert" tabindex="-1" x-ref="galat">
+      <div class="banner banner-error mb-6" role="alert" tabindex="-1" x-ref="galat">
         <span class="mt-0.5"><%- icon('error', { fill: true, cls: 'icon-20' }) %></span>
         <p class="min-w-0 flex-1" x-text="galat"></p>
       </div>
     </template>
 
-    <%- include('../partials/text-field', { field: { id: 'username', name: 'username', label: 'Nama pengguna', required: true,
-          autocomplete: 'username', maxlength: 60, attrs: 'x-model="username" autocapitalize="none" spellcheck="false"' } }) %>
-    <%- include('../partials/text-field', { field: { id: 'sandi', name: 'sandi', label: 'Sandi', type: 'password', required: true,
-          autocomplete: 'current-password', attrs: 'x-model="sandi"' } }) %>
+    <div class="flex flex-col gap-4">
+      <%- include('../partials/text-field', { field: { id: 'username', name: 'username', label: 'Nama pengguna', required: true,
+            autocomplete: 'username', maxlength: 60, attrs: 'x-model="username" autocapitalize="none" spellcheck="false"' } }) %>
+      <%- include('../partials/text-field', { field: { id: 'sandi', name: 'sandi', label: 'Sandi', type: 'password', required: true,
+            autocomplete: 'current-password', attrs: 'x-model="sandi"' } }) %>
+    </div>
 
-    <%- include('../partials/button', { btn: { label: 'Masuk', type: 'submit', size: 'lg', block: true,
-          attrs: ':disabled="mengirim"', labelAttrs: 'x-text="mengirim ? \'Memeriksa…\' : \'Masuk\'"' } }) %>
+    <details class="auth-help mt-1">
+      <summary class="auth-link">Lupa sandi?</summary>
+      <p class="pb-2 text-body-m text-on-surface-variant">Hubungi Pengurus inti untuk mengatur ulang sandi.</p>
+    </details>
+    <p class="mt-2 text-body-m text-on-surface-variant">Setelah 5 kali salah dalam 15 menit, akun dikunci sementara.</p>
+
+    <div class="auth-actions">
+      <a class="btn btn-text" href="/pendaftaran">Daftar pelatihan</a>
+      <%- include('../partials/button', { btn: { label: 'Masuk', type: 'submit', cls: 'px-6',
+            attrs: ':disabled="mengirim"', labelAttrs: 'x-text="mengirim ? \'Memeriksa…\' : \'Masuk\'"' } }) %>
+    </div>
   </form>
-
-  <p class="mt-6 flex gap-2 text-body-m text-on-surface-variant"><%- icon('info', { cls: 'icon-18 mt-0.5 flex-none' }) %>
-    <span>Lupa sandi? Hubungi Pengurus inti. Setelah 5 kali salah dalam 15 menit, akun dikunci sementara.</span></p>
-  <p class="mt-2 text-body-m text-on-surface-variant">Mau mendaftar pelatihan? <a class="text-primary underline" href="/pendaftaran">Buka formulir pendaftaran</a>.</p>
 </div>
+
+<footer class="auth-footer">
+  <span class="px-2">DayaMuda</span>
+  <nav class="flex" aria-label="Tautan lain">
+    <a href="/pemuda/masuk">Cek status pendaftaran</a>
+    <a href="/">Beranda</a>
+  </nav>
+</footer>
 </main>
 <%- include('../partials/foot') %>

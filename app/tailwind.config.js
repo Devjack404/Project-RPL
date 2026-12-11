@@ -18,8 +18,8 @@ module.exports = {
     extend: {
       colors: { ...colors, transparent: 'transparent', current: 'currentColor' },
       fontFamily: {
-        // Roboto sudah ada di Android; tidak diunduh (REQ-N04).
-        sans: ['Roboto', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
+        // Google Sans Flex disimpan sendiri (public/fonts, ~50 KB, ikut cache SW); Roboto bawaan Android sebagai cadangan.
+        sans: ['"Google Sans Flex"', 'Roboto', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
         mono: ['"Roboto Mono"', 'ui-monospace', '"DejaVu Sans Mono"', 'monospace'],
       },
       // Skala tipografi M3 (type scale). Pakai hanya kelas ini untuk ukuran teks.

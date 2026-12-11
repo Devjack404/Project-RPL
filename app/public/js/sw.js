@@ -5,10 +5,11 @@
    - Halaman /instruktur/presensi: network-first; salinan terakhir dipakai saat offline.
      Salinan hanya berisi nama peserta dan status, tanpa NIK (REQ-N01). Dihapus saat membuka /masuk (keluar).
    - Permintaan lain (API, halaman lain) tidak disentuh: presensi tertahan disimpan di IndexedDB, bukan di sini. */
-const VERSI = 'v2'; // v2: aset bersidik; cache v1 (CSS lama) dihapus saat aktif
+const VERSI = 'v3'; // v3: + font Google Sans Flex; v2: aset bersidik
 const ASET = `dm-aset-${VERSI}`;
 const HALAMAN = 'dm-halaman';
-const DAFTAR_ASET = ['/css/app.css', '/js/m3.js', '/js/pages/presensi.js', '/vendor/alpine.js', '/vendor/idb.js'];
+const DAFTAR_ASET = ['/css/app.css', '/js/m3.js', '/js/pages/presensi.js', '/vendor/alpine.js', '/vendor/idb.js',
+  '/fonts/google-sans-flex-latin-wght.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(ASET).then((c) => c.addAll(DAFTAR_ASET)).then(() => self.skipWaiting()));

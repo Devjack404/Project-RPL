@@ -1,8 +1,13 @@
 <%- include('../partials/head', { rail: locals.pengguna ? Object.assign(navUtama(pengguna.peran, 'daftarkan'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) : null }) %>
-<%- include('../partials/top-app-bar', { bar: { title: 'Daftar pelatihan', back: '/' } }) %>
+<%# Tamu: halaman ini beranda publik ("/" mengarah ke sini), jadi tanpa tombol kembali; pintasan masuk staf di kanan. %>
+<% var tamu = !locals.pengguna && !locals.peserta; %>
+<%# Wadah lebar (form + kolom ringkasan) hanya untuk formulir; tanda terima tetap satu kolom sempit. %>
+<% var formLebar = contoh !== 'terkirim' && KELAS.some(function (k) { return k.status === 'DIBUKA'; }); %>
+<%- include('../partials/top-app-bar', { bar: { title: 'Daftar pelatihan', back: tamu ? null : '/',
+      actions: tamu ? [{ icon: 'login', label: 'Masuk staf', href: '/masuk' }] : [] } }) %>
 <%- include('../partials/proto-switcher', { states }) %>
 
-<main class="page-form pb-12 pt-4 medium:pt-8">
+<main class="page-form <%= formLebar ? 'page-daftar' : '' %> pb-12 pt-4 medium:pt-8">
 <% if (contoh === 'terkirim') { %>
   <%# ---------- Tanda terima (REQ-F01: status DIAJUKAN + kode peserta, waktu server) ---------- %>
   <div class="medium:mx-auto medium:max-w-[560px]">
@@ -32,12 +37,17 @@
   </div>
 </div>
 <% } else if (!KELAS.some(function (k) { return k.status === 'DIBUKA'; })) { %>
+  <div class="daftar-sempit">
   <%- include('../partials/banner', { banner: { tone: 'info', icon: 'info', title: 'Belum ada kelas yang dibuka',
         text: 'Pendaftaran akan dibuka bila ada kelas baru. Tanyakan jadwalnya ke pengurus Karang Taruna.' } }) %>
+  </div>
 <% } else { %>
   <% var kelasPilih = KELAS.find(function (k) { return String(k.id) === String(form.kelas); }) || KELAS[0]; %>
   <form novalidate x-data="pendaftaran(<%= JSON.stringify({ kelas: KELAS, kodeKecamatan: DESA.kodeKecamatan }) %>)"
-        x-init="init()" @submit.prevent="kirim()" @change="cekSatu($event.target)" class="pane flex flex-col gap-5">
+        x-init="init()" @submit.prevent="kirim()" @change="cekSatu($event.target)" class="daftar-grid">
+  <%# Desktop (wadah ≥ 1000 px): formulir di kiri, ringkasan kelas + panduan menempel di kanan.
+      Di bawah itu satu kolom seperti di HP; ringkasan tetap tepat di bawah pilihan kelas. %>
+  <div class="pane flex min-w-0 flex-col gap-5">
 
     <% if (alert) { %><%- include('../partials/banner', { banner: alert }) %><% } %>
 
@@ -56,7 +66,7 @@
           attrs: 'x-model="kelasId"' } }) %>
 
     <%# Ringkasan kelas terpilih (bukan kartu dalam kartu: berdiri sendiri) %>
-    <section class="card card-filled -mt-2 medium:bg-surface-container" aria-live="polite">
+    <section class="daftar-ringkas-inline card card-filled -mt-2 medium:bg-surface-container" aria-live="polite">
       <div class="flex items-baseline justify-between gap-3">
         <div class="min-w-0">
           <p class="text-title-m" x-text="kelas.nama"><%= kelasPilih.nama %></p>
@@ -125,7 +135,40 @@
     <%- include('../partials/button', { btn: { label: 'Kirim pendaftaran', type: 'submit', size: 'lg', block: true, cls: 'medium:ml-auto medium:w-auto medium:min-w-[240px]',
           attrs: ':disabled="mengirim"', labelAttrs: 'x-text="mengirim ? \'Mengirim…\' : \'Kirim pendaftaran\'"' } }) %>
     <p class="-mt-2 text-center text-body-s text-on-surface-variant medium:text-right">Data diperiksa ulang oleh server saat dikirim.</p>
+  </div>
+
+  <aside class="daftar-aside" aria-label="Ringkasan kelas dan panduan">
+    <section class="card card-filled bg-surface-container p-6" aria-live="polite">
+      <p class="text-label-l text-on-surface-variant">Kelas dipilih</p>
+      <p class="mt-1 text-title-l text-on-surface" x-text="kelas.nama"><%= kelasPilih.nama %></p>
+      <p class="mt-1 text-body-m text-on-surface-variant"><span x-text="kelas.mulai"><%= kelasPilih.mulai %></span> – <span x-text="kelas.selesai"><%= kelasPilih.selesai %></span></p>
+      <p class="text-body-m text-on-surface-variant">10 sesi</p>
+      <div class="divider my-4"></div>
+      <p class="flex items-baseline gap-2">
+        <span class="text-display-s text-primary" x-text="kelas.kuota - kelas.disetujui"><%= kelasPilih.kuota - kelasPilih.disetujui %></span>
+        <span class="text-body-m text-on-surface-variant">sisa tempat dari <span x-text="kelas.kuota"><%= kelasPilih.kuota %></span></span>
+      </p>
+    </section>
+
+    <section class="card card-outlined p-6" aria-labelledby="siapkan-judul">
+      <h2 id="siapkan-judul" class="text-title-m text-on-surface">Yang perlu disiapkan</h2>
+      <ul class="mt-3 flex flex-col gap-3 text-body-m text-on-surface-variant">
+        <li class="flex gap-3"><%- icon('badge', { cls: 'icon-20 mt-0.5 text-primary' }) %><span>KTP/KK untuk nama, NIK, dan tanggal lahir. Tidak perlu unggah foto.</span></li>
+        <li class="flex gap-3"><%- icon('call', { cls: 'icon-20 mt-0.5 text-primary' }) %><span>Nomor WhatsApp yang aktif.</span></li>
+        <li class="flex gap-3"><%- icon('lock', { cls: 'icon-20 mt-0.5 text-primary' }) %><span>PIN 6 angka buatanmu sendiri. Jangan beri tahu orang lain.</span></li>
+      </ul>
+      <div class="divider my-4"></div>
+      <h2 class="text-title-s text-on-surface">Sesudah dikirim</h2>
+      <p class="mt-1 text-body-m text-on-surface-variant">Kamu mendapat <strong class="font-medium text-on-surface">kode peserta</strong>. Lihat hasil seleksi dengan kode itu dan PIN.</p>
+    </section>
+  </aside>
   </form>
+<% } %>
+<% if (tamu) { %>
+  <nav class="mt-8 flex flex-wrap items-center justify-center gap-2 border-t border-outline-variant pt-4 medium:justify-end" aria-label="Tautan lain">
+    <%- include('../partials/button', { btn: { label: 'Cek status pendaftaran', variant: 'text', icon: 'description', href: '/pemuda/masuk' } }) %>
+    <%- include('../partials/button', { btn: { label: 'Masuk staf', variant: 'text', icon: 'login', href: '/masuk' } }) %>
+  </nav>
 <% } %>
 </main>
 <%- include('../partials/foot') %>

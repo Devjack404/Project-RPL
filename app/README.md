@@ -188,14 +188,26 @@ Galat selalu `{ "status": "error", "error": { "code", "message", "field"? } }`. 
 ## Tampilan
 
 - Token warna: `npm run tokens` membangkitkan `theme/m3-colors.json` dari seed `#6750A4` (ungu baseline M3, sesuai desain Pen.dev; + success/warning yang dikalemkan).
-- Komponen (partial EJS): `views/partials/` · katalog di `/komponen`.
+- Komponen (partial EJS): `views/partials/`. Katalog `/komponen` sudah dihapus (12 Des 2026).
+- Beranda `/` tidak punya halaman sendiri: tamu dialihkan ke `/pendaftaran` (top app bar punya pintasan Masuk staf,
+  di bawah formulir ada tautan Cek status pendaftaran dan Masuk staf), staf ke halaman awal perannya, Pemuda yang
+  sudah masuk ke `/pemuda/status`.
 - Label status Bahasa Indonesia: `lib/labels.js` (kode enum tidak tampil ke pengguna).
 - Chip "keadaan contoh" di atas halaman hanya untuk meninjau tampilan prototipe.
+- **Halaman masuk (penyimpangan terarah dari M3, 11 Des 2026):** `/masuk` dan `/pemuda/masuk` memakai tata letak
+  ala halaman login akun yang umum, atas permintaan Deveror: tanpa top app bar, kartu datar bergaris di tengah layar
+  (tanpa kartu dan latar putih di < 600 px), merek DayaMuda dan judul di tengah, tautan teks ("Lupa sandi?",
+  "Lupa PIN? Temui Selektor"), tombol teks pendaftaran di kiri dan tombol utama di kanan, footer kecil di bawah kartu.
+  Warna, tipografi, kolom outlined berlabel mengambang, dan tombol tetap token M3 DayaMuda (ungu `#6750A4`);
+  tidak ada logo, nama, atau warna merek lain. Kelas `.auth-*` di `src/css/app.css`. Perilaku login (G1) tidak berubah.
+  Dialog Ganti PIN di profil peserta sudah memakai kolom outlined yang sama dan dibiarkan dalam pola dialog M3.
 
 ## Sebelum demo
 
 Keputusan Deveror (11 Des 2026): halaman peta pengembangan dibiarkan dulu, lalu dihapus sebelum demo.
+Diubah 12 Des 2026: Deveror memutuskan halaman peta dihapus lebih awal, sekarang, supaya aplikasi terasa utuh.
 
-- [ ] Hapus halaman "Prototipe DayaMuda" (`/`) dan katalog `/komponen`; arahkan beranda ke `/masuk` atau `/pendaftaran`. Hapus juga strip "Prototipe · keadaan contoh" dan "Uji offline (pengembangan)".
+- [x] Hapus halaman "Prototipe DayaMuda" (`/`) dan katalog `/komponen`; beranda dialihkan ke `/pendaftaran` (12 Des 2026).
+- [ ] Hapus strip "Prototipe · keadaan contoh" dan "Uji offline (pengembangan)".
 - [ ] Muat ulang paksa (Ctrl+Shift+R) di perangkat demo agar CSS dan Service Worker terbaru yang dipakai.
 - [ ] Uji di HP lewat HTTPS (tunnel): Service Worker presensi offline butuh HTTPS di luar `localhost`.

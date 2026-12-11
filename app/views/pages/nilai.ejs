@@ -74,7 +74,8 @@
             <span x-text="baris[<%= i %>].tampil.label"><%= tampil(p.kode).label %></span>
           </span>
         </div>
-        <div class="field field-surface-lowest-md mt-3 medium:mt-1" :class="baris[<%= i %>].galat && 'field-error'">
+        <%# Sudah disahkan: nilai tampil sebagai teks biasa (input tetap disabled untuk pembaca layar & tes). %>
+        <div class="field <%= rekap.pengesahan ? 'field-locked mt-2 medium:mt-0' : 'field-surface-lowest-md mt-3 medium:mt-1' %>" :class="baris[<%= i %>].galat && 'field-error'">
           <input id="nilai-<%= p.id %>" type="text" class="field-control" placeholder=" " inputmode="decimal" maxlength="6" autocomplete="off"
             value="<%= koma(p.nilai) %>" aria-describedby="nilai-<%= p.id %>-support" x-model="baris[<%= i %>].nilai"
             :aria-invalid="baris[<%= i %>].galat ? 'true' : null" @input="baris[<%= i %>].galat = ''" @keydown.enter.prevent="simpan()"

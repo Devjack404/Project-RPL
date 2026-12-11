@@ -1,44 +1,47 @@
-<%- include('../partials/head') %>
-<%- include('../partials/top-app-bar', { bar: { title: 'Cek status', back: '/pendaftaran' } }) %>
+<%- include('../partials/head', { bodyClass: 'auth-body' }) %>
 
-<main class="page-narrow pb-12 pt-6 medium:pt-16">
-<div class="pane">
-  <div class="flex items-center gap-3">
-    <span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-primary-container text-on-primary-container"><%- icon('person') %></span>
-    <div>
-      <h2 class="text-headline-s">Status pendaftaranmu</h2>
-      <p class="text-body-m text-on-surface-variant">Masuk dengan kode peserta dari tanda terima dan PIN 6 angka yang kamu buat saat mendaftar.</p>
-    </div>
-  </div>
+<main class="auth-page">
+<div class="auth-card">
+  <p class="auth-brand"><%- icon('diversity_3', { fill: true }) %><span>DayaMuda</span></p>
+  <h1 class="auth-title">Cek status pendaftaran</h1>
+  <p class="auth-sub">Masuk dengan kode peserta dari tanda terima dan PIN 6 angka yang kamu buat saat mendaftar</p>
 
-  <form class="mt-6 flex flex-col gap-4" novalidate x-data="masukPemuda" @submit.prevent="kirim">
+  <form class="mt-8" novalidate x-data="masukPemuda" @submit.prevent="kirim">
     <template x-if="galat">
-      <div class="banner banner-error" role="alert" tabindex="-1" x-ref="galat">
+      <div class="banner banner-error mb-6" role="alert" tabindex="-1" x-ref="galat">
         <span class="mt-0.5"><%- icon('error', { fill: true, cls: 'icon-20' }) %></span>
         <p class="min-w-0 flex-1" x-text="galat"></p>
       </div>
     </template>
 
-    <%- include('../partials/text-field', { field: { id: 'kode_peserta', name: 'kode_peserta', label: 'Kode peserta', required: true,
-          maxlength: 12, support: 'Contoh: DM-7K3Q9P', autocomplete: 'username',
-          attrs: 'x-model="kode" autocapitalize="characters" spellcheck="false"' } }) %>
-    <%- include('../partials/text-field', { field: { id: 'pin', name: 'pin', label: 'PIN 6 angka', type: 'password', required: true,
-          inputmode: 'numeric', maxlength: 6, autocomplete: 'current-password', attrs: 'x-model="pin" pattern="[0-9]*"' } }) %>
-
-    <%- include('../partials/button', { btn: { label: 'Lihat status', type: 'submit', size: 'lg', block: true,
-          attrs: ':disabled="mengirim"', labelAttrs: 'x-text="mengirim ? \'Memeriksa…\' : \'Lihat status\'"' } }) %>
-  </form>
-
-  <section class="mt-6 flex gap-3 rounded-md bg-surface-container p-4" aria-labelledby="lupa-pin">
-    <span class="flex-none text-primary"><%- icon('lock_reset') %></span>
-    <div class="min-w-0">
-      <h3 id="lupa-pin" class="text-title-s text-on-surface">Lupa PIN? Temui Selektor</h3>
-      <p class="mt-1 text-body-m text-on-surface-variant">Datang ke Selektor di balai desa dengan membawa KTP. Kamu sendiri yang mengetik PIN baru di perangkat Selektor, dan login yang terkunci ikut dibuka.</p>
+    <div class="flex flex-col gap-4">
+      <%- include('../partials/text-field', { field: { id: 'kode_peserta', name: 'kode_peserta', label: 'Kode peserta', required: true,
+            maxlength: 12, support: 'Contoh: DM-7K3Q9P', autocomplete: 'username',
+            attrs: 'x-model="kode" autocapitalize="characters" spellcheck="false"' } }) %>
+      <%- include('../partials/text-field', { field: { id: 'pin', name: 'pin', label: 'PIN 6 angka', type: 'password', required: true,
+            inputmode: 'numeric', maxlength: 6, autocomplete: 'current-password', attrs: 'x-model="pin" pattern="[0-9]*"' } }) %>
     </div>
-  </section>
-  <p class="mt-4 flex gap-2 text-body-m text-on-surface-variant"><%- icon('info', { cls: 'icon-18 mt-0.5 flex-none' }) %>
-    <span>Setelah 5 kali PIN salah dalam 15 menit, login dikunci sementara.</span></p>
-  <p class="mt-2 text-body-m text-on-surface-variant">Belum mendaftar? <a class="text-primary underline" href="/pendaftaran">Buka formulir pendaftaran</a>.</p>
+
+    <details class="auth-help mt-1">
+      <summary class="auth-link" id="lupa-pin">Lupa PIN? Temui Selektor</summary>
+      <p class="pb-2 text-body-m text-on-surface-variant">Datang ke Selektor di balai desa dengan membawa KTP. Kamu sendiri yang mengetik PIN baru di perangkat Selektor, dan login yang terkunci ikut dibuka.</p>
+    </details>
+    <p class="mt-2 text-body-m text-on-surface-variant">Setelah 5 kali PIN salah dalam 15 menit, login dikunci sementara.</p>
+
+    <div class="auth-actions">
+      <a class="btn btn-text" href="/pendaftaran">Daftar sekarang</a>
+      <%- include('../partials/button', { btn: { label: 'Lihat status', type: 'submit', cls: 'px-6',
+            attrs: ':disabled="mengirim"', labelAttrs: 'x-text="mengirim ? \'Memeriksa…\' : \'Lihat status\'"' } }) %>
+    </div>
+  </form>
 </div>
+
+<footer class="auth-footer">
+  <span class="px-2">DayaMuda</span>
+  <nav class="flex" aria-label="Tautan lain">
+    <a href="/pendaftaran">Formulir pendaftaran</a>
+    <a href="/masuk">Masuk staf</a>
+  </nav>
+</footer>
 </main>
 <%- include('../partials/foot') %>

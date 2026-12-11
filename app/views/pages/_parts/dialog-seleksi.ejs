@@ -1,5 +1,5 @@
 <%# Dialog Tolak / Setujui / galat server, dipakai halaman antrean dan detail. %>
-<%- include('../../partials/dialog', { dlg: { id: 'dlg-tolak', headline: 'Tolak pendaftaran?', headlineAttrs: 'x-text="\'Tolak \' + target.nama + \'?\'"',
+<%- include('../../partials/dialog', { dlg: { id: 'dlg-tolak', icon: 'person_remove', iconCls: 'text-error', headline: 'Tolak pendaftaran?', headlineAttrs: 'x-text="\'Tolak \' + target.nama + \'?\'"',
       content: '../pages/_parts/tolak-isi', formAttrs: '@submit="tolak($event)" novalidate',
       actions: [ { label: 'Batal', variant: 'text', type: 'submit', attrs: 'value="batal" formnovalidate' },
                  { label: 'Tolak pendaftaran', variant: 'text-danger', type: 'submit', attrs: 'value="ok"' } ] } }) %>

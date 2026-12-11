@@ -4,9 +4,23 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Google Sans Flex (SIL OFL 1.1), disimpan sendiri: subset Latin, hanya sumbu tebal, ~50 KB.
+   Ikut cache Service Worker supaya tetap tampil offline (REQ-N02). Lisensi: public/fonts/google-sans-flex-OFL.txt */
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url('/fonts/google-sans-flex-latin-wght.woff2') format('woff2-variations'),
+       url('/fonts/google-sans-flex-latin-wght.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @layer base {
   html { -webkit-tap-highlight-color: transparent; }
-  body { @apply bg-surface text-on-surface font-sans text-body-l antialiased; }
+  /* tabular-nums: angka sama lebar, jadi NIK, kode peserta, nilai, dan PIN sejajar di daftar dan tabel. */
+  body { @apply bg-surface text-on-surface font-sans text-body-l antialiased; font-variant-numeric: tabular-nums; }
   [x-cloak] { display: none !important; }
   :focus-visible { outline: 3px solid theme('colors.primary'); outline-offset: 2px; }
   .icon { width: 24px; height: 24px; flex: none; fill: currentColor; }
@@ -57,10 +71,10 @@
   .btn-text-danger { @apply px-3 text-error; }
   .btn:disabled, .btn[aria-disabled='true'] {
     @apply pointer-events-none shadow-none;
-    color: rgb(25 28 32 / .38); /* on-surface 38% */
+    color: rgb(29 27 32 / .38); /* on-surface 38% */
   }
-  .btn-filled:disabled, .btn-tonal:disabled, .btn-danger:disabled { background: rgb(25 28 32 / .12); }
-  .btn-outlined:disabled { border-color: rgb(25 28 32 / .12); }
+  .btn-filled:disabled, .btn-tonal:disabled, .btn-danger:disabled { background: rgb(29 27 32 / .12); }
+  .btn-outlined:disabled { border-color: rgb(29 27 32 / .12); }
 
   /* Tombol ikon (48 × 48) */
   .icon-btn { @apply inline-flex h-12 w-12 flex-none items-center justify-center rounded-full text-on-surface-variant; }
@@ -72,9 +86,11 @@
            text-body-l text-on-surface placeholder-transparent;
     transition: border-color 200ms cubic-bezier(0.2, 0, 0, 1);
   }
-  textarea.field-control { @apply h-auto min-h-[112px] py-4; }
+  /* Tanpa pegangan ubah-ukuran bawaan; tinggi ikut isi (field-sizing) di peramban yang mendukung. */
+  textarea.field-control { @apply h-auto min-h-[112px] py-4; resize: none; field-sizing: content; }
   select.field-control { @apply pr-12; }
-  .field-control:hover { @apply border-on-surface; }
+  /* Hover hanya di perangkat berpenunjuk: di HP, :hover tertinggal sesudah diketuk sehingga garis tampak hitam. */
+  @media (hover: hover) { .field-control:not(:disabled):not(:focus):hover { @apply border-on-surface; } }
   .field-control:focus { @apply border-primary outline-none; box-shadow: inset 0 0 0 1px theme('colors.primary'); }
   .field-label {
     @apply pointer-events-none absolute left-3 top-0 -translate-y-1/2 bg-surface px-1 text-body-s text-on-surface-variant;
@@ -96,10 +112,41 @@
   .field-err-icon { display: none; }
   .field-error .field-err-icon { display: block; }
   .field-error .field-arrow { display: none; }
+  /* Kolom tanggal sudah punya ikon kalender bawaan di kanan: jangan ditumpuk ikon galat. */
+  .field-error input[type='date'] ~ .field-err-icon { display: none; }
+  /* Disabled M3: garis on-surface 12%, teks & label on-surface 38%. */
+  .field-control:disabled { cursor: default; border-color: rgb(29 27 32 / .12); color: rgb(29 27 32 / .38); -webkit-text-fill-color: rgb(29 27 32 / .38); }
+  .field-control:disabled ~ .field-label { color: rgb(29 27 32 / .38); }
+  /* Nilai terkunci (sudah disahkan): bukan kolom mati, tapi teks biasa dengan label kecil di atasnya. */
+  .field-locked .field-control, .field-locked .field-control:disabled {
+    @apply h-auto border-0 bg-transparent p-0 pt-5 text-title-m text-on-surface;
+    -webkit-text-fill-color: theme('colors.on-surface');
+  }
+  .field-locked .field-label, .field-locked .field-control:placeholder-shown:not(:focus) ~ .field-label,
+  .field-locked .field-control:disabled ~ .field-label {
+    @apply left-0 top-0 translate-y-0 bg-transparent px-0 text-body-s text-on-surface-variant;
+  }
 
   /* Pilihan (radio/checkbox) dengan target 48px */
   .choice { @apply flex min-h-touch cursor-pointer items-center gap-3 rounded-sm px-2; }
-  .choice input[type='checkbox'], .choice input[type='radio'] { @apply h-[18px] w-[18px] flex-none accent-primary; }
+  /* Radio & checkbox M3 digambar sendiri supaya garisnya bisa berwarna galat (bawaan peramban tidak bisa). */
+  .choice input[type='checkbox'], .choice input[type='radio'] {
+    @apply m-0 h-[18px] w-[18px] flex-none cursor-pointer appearance-none border-2 border-on-surface-variant bg-transparent;
+    transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1), border-color 150ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .choice input[type='radio'] { @apply rounded-full; width: 20px; height: 20px; }
+  .choice input[type='radio']:checked { @apply border-primary; background-image: radial-gradient(circle, theme('colors.primary') 0 4.5px, transparent 5px); }
+  .choice input[type='checkbox'] { @apply rounded-[2px]; }
+  .choice input[type='checkbox']:checked {
+    @apply border-primary bg-primary;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M6.6 12.2 3.4 9l-1 1 4.2 4.2 9-9-1-1z' fill='%23fff' transform='translate(-1 -1)'/%3E%3C/svg%3E");
+    background-size: 18px; background-position: center;
+  }
+  .choice input:focus-visible { outline: 2px solid theme('colors.primary'); outline-offset: 3px; }
+  /* Galat: garis kotak pilihan dan kontrolnya ikut merah, sama seperti kolom isian. */
+  .field-error > legend { @apply text-error; }
+  .field-error .choice.border { @apply border-error; }
+  .field-error .choice input:not(:checked) { @apply border-error; }
 
   /* ---------- Kartu (tidak boleh kartu di dalam kartu) ---------- */
   .card { @apply rounded-md p-4; }
@@ -144,6 +191,12 @@
   .seg-alfa .seg-ikon { @apply text-error; }
   /* Alfa terpilih tetap ditandai merah di teks: satu-satunya pilihan yang perlu perhatian. */
   .seg-alfa input:checked + .seg-face { @apply bg-error-container text-on-error-container; }
+  /* Disabled M3 (garis & teks on-surface 12%/38%). Presensi terkunci tidak memakai ini (tampil sebagai teks),
+     tapi segmen tetap punya state yang benar bila suatu saat dinonaktifkan. */
+  .seg:has(input:disabled), .seg:has(input:disabled) .seg-item + .seg-item { border-color: rgb(29 27 32 / .12); }
+  .seg-item input:disabled { cursor: default; }
+  .seg-item input:disabled + .seg-face, .seg-item input:disabled + .seg-face .seg-ikon { color: rgb(29 27 32 / .38); }
+  .seg-item input:disabled:checked + .seg-face { background-color: rgb(29 27 32 / .12); }
 
   /* ---------- Top app bar (small, 64px) ---------- */
   .top-app-bar {
@@ -274,10 +327,55 @@
     .page { max-width: 1240px; }
   }
 
+  /* ---------- Halaman pendaftaran ----------
+     Expanded: wadah sampai 1040 px isi (review desain: konten dibatasi ±1040 px), formulir 720 px di kiri
+     + kolom ringkasan 296 px di kanan. Memakai container query, jadi ikut lebar yang tersisa
+     sesudah drawer staf, bukan lebar jendela. Di bawah 1000 px: satu kolom 720 px di tengah seperti sebelumnya. */
+  @media (min-width: 840px) { .page-daftar { max-width: 1088px; } }
+  .page-daftar { container-type: inline-size; }
+  .daftar-grid { @apply mx-auto flex w-full max-w-[720px] flex-col; }
+  .daftar-sempit { @apply mx-auto w-full max-w-[720px]; }
+  .daftar-aside { display: none; }
+  @container (min-width: 1000px) {
+    .daftar-grid { display: grid; max-width: none; grid-template-columns: minmax(0, 1fr) 296px; gap: 24px; align-items: start; }
+    .daftar-aside { @apply sticky top-6 flex flex-col gap-4; }
+    .daftar-ringkas-inline { display: none; }
+  }
+
   /* Panel (pane) di layar lebar: permukaan lowest + garis, bentuk xl. Bukan kartu: boleh berisi kartu. */
   @media (min-width: 600px) {
     .pane { @apply rounded-xl border border-outline-variant bg-surface-container-lowest p-8; }
     .pane .field-label { @apply bg-surface-container-lowest; }
+  }
+
+  /* ---------- Halaman masuk (staf & Pemuda) ----------
+     Penyimpangan terarah dari M3 murni: tata letak meniru pola login akun yang umum (kartu datar
+     bergaris di tengah layar, judul di tengah, tautan teks, tombol utama di kanan bawah, footer kecil).
+     Warna, tipografi, kolom outlined, dan tombol tetap token M3 DayaMuda. Lihat README "Halaman masuk". */
+  body.auth-body { @apply bg-surface-container-lowest; }
+  .auth-page { @apply mx-auto flex min-h-dvh w-full max-w-[448px] flex-col px-6 pt-10 pb-4; }
+  .auth-card { @apply flex-1; }
+  .auth-card .field-label { @apply bg-surface-container-lowest; }
+  .auth-brand { @apply flex items-center justify-center gap-2 text-title-l font-medium text-primary; }
+  .auth-title { @apply mt-4 text-center text-headline-s text-on-surface; }
+  .auth-sub { @apply mt-2 text-center text-body-l text-on-surface-variant; }
+  .auth-link { @apply inline-flex min-h-touch items-center rounded-xs text-label-l text-primary; font-weight: 500; }
+  .auth-link:hover { @apply underline; }
+  .auth-link:focus-visible { outline: 2px solid theme('colors.primary'); outline-offset: 2px; }
+  .auth-help > summary { @apply cursor-pointer list-none; }
+  .auth-help > summary::-webkit-details-marker { display: none; }
+  .auth-actions { @apply mt-10 flex items-center justify-between gap-4; }
+  .auth-actions .btn-text { @apply -ml-3; }
+  .auth-footer { @apply mt-8 flex flex-wrap items-center justify-between gap-x-4 text-body-s text-on-surface-variant; }
+  .auth-footer a { @apply inline-flex min-h-touch items-center rounded-xs px-2 hover:text-on-surface; }
+  .auth-footer a:focus-visible { outline: 2px solid theme('colors.primary'); }
+  @media (min-width: 600px) {
+    body.auth-body { @apply bg-surface; }
+    .auth-page { @apply max-w-[450px] justify-center px-0 py-6; }
+    .auth-card { @apply flex-none rounded-lg border border-outline-variant bg-surface-container-lowest px-10 pt-12 pb-9; }
+    .auth-footer { @apply mt-2 px-0; }
+    .auth-footer > :first-child { @apply pl-0; }
+    .auth-footer nav > :last-child { @apply pr-0; }
   }
 
   /* ---------- Tabel data adaptif ----------

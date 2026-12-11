@@ -40,7 +40,7 @@ function wajibPeran(...peran) {
 
 // Halaman awal tiap peran sesudah login.
 const BERANDA = { SELEKTOR: '/selektor/antrean', PENGURUS: '/selektor/antrean', INSTRUKTUR: '/instruktur/presensi' };
-const berandaPeran = (peran) => BERANDA[peran] || '/';
+const berandaPeran = (peran) => BERANDA[peran] || '/pendaftaran';
 
 const NAMA_PERAN = { SELEKTOR: 'Selektor', INSTRUKTUR: 'Instruktur', PENGURUS: 'Pengurus inti' };
 

@@ -264,7 +264,9 @@ test('akses Pemuda, kunci presensi, dan surat hasil (integrasi MariaDB)', { skip
     assert.equal(h.status, 200);
     assert.match(h.teks, /Presensi terkunci/);
     assert.match(h.teks, /sudah disahkan Rahmat Hidayat \(Pengurus inti\)/);
-    assert.match(h.teks, /<input type="radio"[^>]*disabled>/);
+    // Terkunci: tidak ada kontrol isian sama sekali, status tiap peserta tampil sebagai teks.
+    assert.doesNotMatch(h.teks, /<input type="radio"/);
+    assert.match(h.teks, /Presensi: <\/span>Izin/);
     assert.doesNotMatch(h.teks, /Semua hadir/, 'tanpa tombol Simpan / Semua hadir');
   });
 
