@@ -8,9 +8,9 @@ const { formatTanggalPanjang } = require('./waktu');
 const JUDUL = 'Surat Keterangan Hasil Pelatihan';
 const NAMA_DOKUMEN = `${JUDUL} DayaMuda`;
 const PENAFIAN = 'Dokumen internal Karang Taruna, bukan sertifikat kompetensi.';
-const WARNA_UTAMA = '#0061A4'; // seed M3 aplikasi
-const WARNA_TEKS = '#1A1C1E';
-const WARNA_SEKUNDER = '#43474E';
+const WARNA_UTAMA = '#6750A4'; // seed M3 aplikasi
+const WARNA_TEKS = '#1D1B20';
+const WARNA_SEKUNDER = '#49454E';
 
 /** "82.50" → "82,50" */
 const angkaId = (nilai) => String(nilai).replace('.', ',');
@@ -111,7 +111,7 @@ function buatPdfSurat(d) {
 
     // ---- Penafian wajib (REQ-D06 kriteria 3), di kotak bawah halaman ----
     const yKotak = doc.page.height - doc.page.margins.bottom - 64;
-    doc.roundedRect(kiri, yKotak, lebar, 52, 6).lineWidth(1).strokeColor('#C3C7CF').stroke();
+    doc.roundedRect(kiri, yKotak, lebar, 52, 6).lineWidth(1).strokeColor('#CAC4CF').stroke();
     doc.font('Helvetica-Bold').fontSize(10).fillColor(WARNA_TEKS)
       .text(PENAFIAN, kiri + 12, yKotak + 10, { width: lebar - 24 });
     doc.font('Helvetica').fontSize(9).fillColor(WARNA_SEKUNDER)

@@ -29,8 +29,15 @@
           attrs: ':disabled="mengirim"', labelAttrs: 'x-text="mengirim ? \'Memeriksa…\' : \'Lihat status\'"' } }) %>
   </form>
 
-  <p class="mt-6 flex gap-2 text-body-m text-on-surface-variant"><%- icon('info', { cls: 'icon-18 mt-0.5 flex-none' }) %>
-    <span>Setelah 5 kali PIN salah dalam 15 menit, login dikunci sementara. Lupa PIN? Datang ke Selektor di balai desa.</span></p>
+  <section class="mt-6 flex gap-3 rounded-md bg-surface-container p-4" aria-labelledby="lupa-pin">
+    <span class="flex-none text-primary"><%- icon('lock_reset') %></span>
+    <div class="min-w-0">
+      <h3 id="lupa-pin" class="text-title-s text-on-surface">Lupa PIN? Temui Selektor</h3>
+      <p class="mt-1 text-body-m text-on-surface-variant">Datang ke Selektor di balai desa dengan membawa KTP. Kamu sendiri yang mengetik PIN baru di perangkat Selektor, dan login yang terkunci ikut dibuka.</p>
+    </div>
+  </section>
+  <p class="mt-4 flex gap-2 text-body-m text-on-surface-variant"><%- icon('info', { cls: 'icon-18 mt-0.5 flex-none' }) %>
+    <span>Setelah 5 kali PIN salah dalam 15 menit, login dikunci sementara.</span></p>
   <p class="mt-2 text-body-m text-on-surface-variant">Belum mendaftar? <a class="text-primary underline" href="/pendaftaran">Buka formulir pendaftaran</a>.</p>
 </div>
 </main>

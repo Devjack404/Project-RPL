@@ -93,7 +93,7 @@ async function antrean(pool, kelasId, { cfg, sekarang }) {
 async function detail(pool, pendaftaranId, { cfg, sekarang, pelaku }) {
   const rows = await pool.query(
     `SELECT d.pendaftaran_id, d.kelas_id, d.created_at, d.status_pendaftaran, d.diputuskan_pada, d.alasan_penolakan,
-            d.didaftarkan_oleh, u.nama AS pemutus, s.nama, s.kode_peserta, s.nik_samaran, s.nik_enkripsi, s.jenis_kelamin,
+            d.didaftarkan_oleh, u.nama AS pemutus, s.peserta_id, s.nama, s.kode_peserta, s.nik_samaran, s.nik_enkripsi, s.jenis_kelamin,
             s.tanggal_lahir, s.dusun_rw, s.no_wa
        FROM pendaftaran d
        JOIN peserta s ON s.peserta_id = d.peserta_id
@@ -106,6 +106,7 @@ async function detail(pool, pendaftaranId, { cfg, sekarang, pelaku }) {
     pendaftaran_id: r.pendaftaran_id,
     kelas: await ambilKelas(pool, r.kelas_id),
     status_pendaftaran: r.status_pendaftaran,
+    peserta_id: r.peserta_id,
     nama: r.nama,
     kode_peserta: r.kode_peserta,
     nik_samaran: r.nik_samaran,

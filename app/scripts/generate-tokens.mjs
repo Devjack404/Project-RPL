@@ -1,4 +1,4 @@
-// Membangkitkan token warna M3 dari satu warna seed (#0061A4) memakai
+// Membangkitkan token warna M3 dari satu warna seed (#6750A4, ungu baseline M3 sesuai desain Pen.dev) memakai
 // @material/material-color-utilities (pustaka yang sama dengan Material Theme Builder).
 // Jalankan: npm run tokens  →  menulis theme/m3-colors.json (dibaca tailwind.config.js)
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -7,15 +7,20 @@ import {
   TonalPalette, Blend, DynamicScheme,
 } from '@material/material-color-utilities';
 
-const SEED = '#0061A4';
+const SEED = '#6750A4';
 // Warna kustom (fitur "Custom colors" di Theme Builder), diharmonikan ke seed.
-// chroma: kekuatan warna palet (hijau diredam agar container tidak neon; kuning dibiarkan kuat
-// supaya pita offline benar-benar terbaca kuning sesuai wireframe G1 5.2).
-const CUSTOM = { success: { hex: '#1B873F', chroma: 32 }, warning: { hex: '#E0A100', chroma: 48 } };
+// chroma: kekuatan warna palet. Sengaja rendah agar warna status kalem dan tidak bersaing dengan
+// primary (paket 1 tinjauan M3). Kuning tetap terbaca kuning untuk pita offline (G1 5.2),
+// mendekati warning-container desain Pen.dev (#FFE7B8). harmonize: false untuk kuning karena
+// diharmonikan ke seed ungu ia bergeser jadi jingga (sama dengan sakelar "Harmonize" Theme Builder).
+const CUSTOM = {
+  success: { hex: '#1B873F', chroma: 20, harmonize: true },
+  warning: { hex: '#E0A100', chroma: 30, harmonize: false },
+};
 
 // Skema "Tonal Spot" (bawaan M3) untuk secondary/tertiary/neutral, tetapi palet primary
-// memakai chroma asli seed supaya primary tetap biru #0061A4 (seperti skema baseline
-// Theme Builder), bukan biru pucat hasil Tonal Spot murni.
+// memakai chroma asli seed supaya primary tetap ungu #6750A4 (seperti skema baseline
+// Theme Builder), bukan ungu pucat hasil Tonal Spot murni.
 const source = Hct.fromInt(argbFromHex(SEED));
 const base = new SchemeTonalSpot(source, false, 0);
 const scheme = new DynamicScheme({
@@ -45,10 +50,10 @@ const kebab = (s) => s.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
 const out = {};
 for (const r of roles) out[kebab(r)] = hexFromArgb(MaterialDynamicColors[r].getArgb(scheme));
 
-// Custom color: resep lama Theme Builder (tone 40 / 100 / 90 / 10), hue diharmonikan ke seed.
-for (const [name, { hex, chroma }] of Object.entries(CUSTOM)) {
-  const harmonized = Blend.harmonize(argbFromHex(hex), argbFromHex(SEED));
-  const hct = Hct.fromInt(harmonized);
+// Custom color: resep lama Theme Builder (tone 40 / 100 / 90 / 10), hue diharmonikan ke seed bila diminta.
+for (const [name, { hex, chroma, harmonize }] of Object.entries(CUSTOM)) {
+  const argb = harmonize ? Blend.harmonize(argbFromHex(hex), argbFromHex(SEED)) : argbFromHex(hex);
+  const hct = Hct.fromInt(argb);
   const pal = TonalPalette.fromHueAndChroma(hct.hue, chroma);
   out[name] = hexFromArgb(pal.tone(40));
   out[`on-${name}`] = hexFromArgb(pal.tone(100));

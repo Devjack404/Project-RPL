@@ -37,6 +37,9 @@
   <p class="mt-2 flex gap-2 text-body-s text-on-surface-variant"><%- icon('lock', { cls: 'icon-18 flex-none' }) %>
     <% if (d.nik) { %><span>NIK utuh hanya tampil di halaman ini untuk Selektor. Setiap pembukaan dicatat di jejak audit. Jangan disalin atau difoto.</span>
     <% } else { %><span>NIK utuh hanya bisa dilihat Selektor.</span><% } %></p>
+  <% if (pengguna.peran === 'SELEKTOR') { %>
+    <a class="btn btn-text -ml-3 mt-1" href="/selektor/peserta/<%= d.peserta_id %>?dari=<%= encodeURIComponent('/selektor/antrean/' + d.pendaftaran_id) %>"><%- icon('lock_reset') %><span>Profil peserta &amp; ganti PIN</span></a>
+  <% } %>
 
   <% if (d.status_pendaftaran !== 'DIAJUKAN') { %>
     <section class="card card-filled mt-4" aria-label="Keputusan">

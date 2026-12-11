@@ -5,7 +5,7 @@ Slice yang sudah tersambung ke basis data: **pendaftaran** (`/pendaftaran`, `POS
 **login staf** (`/masuk`, `/keluar`) dan **antrean seleksi** (`/selektor/antrean`, `PATCH /api/v1/seleksi/{id}`).
 **presensi Instruktur offline-first** (`/instruktur/presensi`, `POST /api/v1/presensi/batch-sync`), **nilai dan kelulusan**
 (`/instruktur/nilai`, `/pengurus/kelulusan`), **akses Pemuda** (`/pemuda/masuk`, `/pemuda/status`) dan
-**Surat Keterangan Hasil Pelatihan PDF** (`/pemuda/surat/{pendaftaran_id}`).
+**Surat Keterangan Hasil Pelatihan PDF** (`/pemuda/surat/{pendaftaran_id}`), dan **lupa PIN** (`/selektor/peserta`, `PUT /api/v1/peserta/{id}/pin`).
 
 ## Menjalankan pertama kali
 
@@ -62,6 +62,7 @@ Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`,
 | `POST /api/v1/auth/pemuda/masuk` | publik | REQ-F06: `{ "kode_peserta": "DM-7K3Q9P", "pin": "604281" }`; 200 / 400 `ERR_VALIDATION` / 401 `ERR_INVALID_CREDENTIALS` / 429 `ERR_LOGIN_LOCKED` (5× PIN salah / 15 menit per kode) |
 | `GET /api/v1/pemuda/saya` | Pemuda | semua pendaftaran milik sendiri: status, alasan tolak, presensi 10 sesi, nilai, hasil, surat. Tanpa NIK / tanggal lahir |
 | `GET /api/v1/pemuda/pendaftaran/{id}` | Pemuda | satu pendaftaran; milik orang lain **atau tidak ada** → 403 `ERR_FORBIDDEN_OWNER` (jawaban sama, cegah IDOR) |
+| `PUT /api/v1/peserta/{id}/pin` | Selektor | lupa PIN (keputusan sementara di luar G1, lihat di bawah): `{ "pin_baru": "583920", "ulangi_pin": "583920" }`; 200 (kunci login dibuka) / 400 `ERR_VALIDATION` (`pin_baru`: bukan 6 angka / terlalu mudah) / 400 `ERR_PIN_CONFIRMATION_MISMATCH` (`ulangi_pin`) / 403 `ERR_FORBIDDEN_ROLE` / 404 `ERR_NOT_FOUND` |
 | `GET /api/v1/seleksi?kelas_id=` | Selektor, Pengurus inti | antrean DIAJUKAN urut `created_at` naik; NIK hanya samaran |
 | `POST /api/v1/kelas/{id}/pengesahan` | Pengurus inti | REQ-D02; `{ "versi_rekap": "…" }`; jawaban memuat `surat_terbit` (REQ-D06) |
 | `PATCH /api/v1/seleksi/{id}` | Selektor | G1 5.5 API 2; `{ "keputusan": "SETUJUI" }` atau `{ "keputusan": "TOLAK", "alasan_penolakan": "…" }`; 200 / 403 `ERR_FORBIDDEN_ROLE` / 404 / 409 `ERR_QUOTA_FULL` / 409 `ERR_ALREADY_DECIDED` / 409 `ERR_CLASS_NOT_OPEN` / 422 `ERR_REASON_MANDATORY` |
@@ -74,6 +75,8 @@ Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`,
 | `POST /keluar` | staf | hapus sesi lalu kembali ke `/masuk` |
 | `/selektor/antrean?kelas=` | Selektor; Pengurus inti hanya lihat | kuota terisi, antrean, Setujui/Tolak (dialog), galat 409 dari server |
 | `/selektor/antrean/{id}` | Selektor; Pengurus inti hanya lihat | **NIK utuh hanya untuk Selektor** (REQ-N01), tiap pembukaan dicatat `LIHAT_NIK` di audit; Pengurus melihat NIK samaran |
+| `/selektor/peserta?q=` | Selektor | cari peserta (nama ≥ 3 huruf, kode peserta, atau NIK 16 angka). NIK dikirim lewat formulir POST dan dicocokkan via HMAC, tidak masuk URL atau log |
+| `/selektor/peserta/{id}` | Selektor | profil untuk dicocokkan dengan KTP (nama, tanggal lahir, NIK samaran), riwayat pendaftaran, tombol **Ganti PIN** |
 | `/instruktur/presensi?kelas=&sesi=` | Instruktur (kelas BERJALAN yang diampu) | peserta DISETUJUI (nama saja), 10 sesi; tersimpan di HP (IndexedDB) lalu dikirim saat ada sinyal |
 
 Belum login → dialihkan ke `/masuk?ke=…`; peran lain → 403.
@@ -109,6 +112,19 @@ Diuji di `test/pemuda.test.js` (integrasi) dan `test/pemuda-unit.test.js`.
 
 ## Keputusan sementara (di luar G1)
 
+- **Lupa PIN: Pemuda mengetik PIN baru sendiri di perangkat Selektor** (disetujui Deveror, 11 Des 2026). G1 REQ-F06 menulis
+  "Selektor membuat PIN sementara; tercatat di audit". Diganti dengan alur yang lebih sederhana: Pemuda datang ke Selektor,
+  Selektor membuka `/selektor/peserta` → profil peserta (dicocokkan dengan KTP) → **Ganti PIN**, lalu Pemuda sendiri mengetik PIN baru
+  di dua kolom "PIN baru" dan "Ulangi PIN baru" (tidak cocok → ditolak). PIN itu **langsung menjadi PIN tetap** (Argon2id),
+  **tanpa PIN sementara dan tanpa wajib ganti**, jadi Selektor tidak pernah tahu PIN siapa pun (sejalan dengan G1 pendaftaran:
+  "PIN diketik sendiri oleh pemuda"). Dalam satu transaksi: hash PIN diganti, sesi Pemuda yang masih terbuka diakhiri, dan audit
+  `GANTI_PIN` ditulis (aktor `STAF` + `pengguna_id` Selektor, entitas `PESERTA` + `peserta_id`, **tanpa PIN**). Kunci login
+  5× salah / 15 menit untuk kode itu ikut dibuka. Aturan PIN sama dengan pendaftaran (6 angka, bukan angka sama/berurutan).
+  Halaman masuk Pemuda menampilkan "Lupa PIN? Temui Selektor"; tombol "Reset PIN" Selektor yang dulu belum mengarah ke mana pun
+  kini menjadi "Ganti PIN" di bottom navigation dan navigation rail. Berkas: `services/pin.js`, `public/js/pages/ganti-pin.js`,
+  `views/pages/peserta-*.ejs`. Uji: `test/pin.test.js`. Bila tim kembali ke PIN sementara sesuai G1, perlu kolom penanda
+  "wajib ganti" di tabel `peserta` dan layar ganti PIN untuk Pemuda.
+
 - **Presensi terkunci setelah pengesahan** (disetujui Deveror, 10 Des 2026). Begitu hasil kelulusan satu kelas disahkan, `batch-sync`
   menolak setiap perubahan presensi kelas itu **per item** dengan kode `PRESENSI_TERKUNCI` (jawaban 200 + `presensi_terkunci: true`),
   bukan 409 untuk seluruh paket: HP Instruktur membuang antrean yang tidak mungkin diterima, jadi tidak mengirim ulang terus-menerus.
@@ -126,8 +142,6 @@ Diuji di `test/pemuda.test.js` (integrasi) dan `test/pemuda-unit.test.js`.
 
 ## Celah yang diketahui
 
-- **Alur PIN sementara (REQ-F06, Fitur_MVP 7)**: G1 menulis "Selektor membuat PIN sementara; tercatat di audit", tetapi belum ada use case,
-  endpoint, atau kolom penanda. **Belum dikerjakan.** Halaman masuk Pemuda hanya menulis "Lupa PIN? Datang ke Selektor".
 - Penghitung login gagal (staf dan Pemuda) disimpan di memori proses (`lib/batas-masuk.js`): hilang saat server dimulai ulang.
 - PDF memakai font standar (WinAnsi): nama dengan huruf di luar Latin tidak tercetak benar.
 - Pembatalan surat (`status_surat = DIBATALKAN`) sudah dihormati saat unduh, tetapi belum ada layar untuk membatalkan.
@@ -173,7 +187,15 @@ Galat selalu `{ "status": "error", "error": { "code", "message", "field"? } }`. 
 
 ## Tampilan
 
-- Token warna: `npm run tokens` membangkitkan `theme/m3-colors.json` dari seed `#0061A4` (+ success/warning).
+- Token warna: `npm run tokens` membangkitkan `theme/m3-colors.json` dari seed `#6750A4` (ungu baseline M3, sesuai desain Pen.dev; + success/warning yang dikalemkan).
 - Komponen (partial EJS): `views/partials/` · katalog di `/komponen`.
 - Label status Bahasa Indonesia: `lib/labels.js` (kode enum tidak tampil ke pengguna).
 - Chip "keadaan contoh" di atas halaman hanya untuk meninjau tampilan prototipe.
+
+## Sebelum demo
+
+Keputusan Deveror (11 Des 2026): halaman peta pengembangan dibiarkan dulu, lalu dihapus sebelum demo.
+
+- [ ] Hapus halaman "Prototipe DayaMuda" (`/`) dan katalog `/komponen`; arahkan beranda ke `/masuk` atau `/pendaftaran`. Hapus juga strip "Prototipe · keadaan contoh" dan "Uji offline (pengembangan)".
+- [ ] Muat ulang paksa (Ctrl+Shift+R) di perangkat demo agar CSS dan Service Worker terbaru yang dipakai.
+- [ ] Uji di HP lewat HTTPS (tunnel): Service Worker presensi offline butuh HTTPS di luar `localhost`.

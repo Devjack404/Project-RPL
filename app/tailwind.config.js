@@ -1,5 +1,5 @@
 /** Token Material Design 3 untuk DayaMuda.
- *  Warna dibangkitkan dari seed #0061A4 oleh scripts/generate-tokens.mjs (npm run tokens).
+ *  Warna dibangkitkan dari seed #6750A4 (ungu baseline M3, desain Pen.dev) oleh scripts/generate-tokens.mjs (npm run tokens).
  *  Jangan menulis hex langsung di view: selalu pakai peran warna (bg-primary, text-on-surface, ...).
  *  @type {import('tailwindcss').Config} */
 const colors = require('./theme/m3-colors.json');

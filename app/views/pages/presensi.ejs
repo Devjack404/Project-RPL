@@ -18,7 +18,7 @@
 </div>
 <% } %>
 
-<%- iconSprite([['check_circle', true], ['event_busy', true], ['cancel', true], ['cloud_upload', false]]) %>
+<%- iconSprite([['check_circle', true], ['event_busy', true], ['cancel', true], ['radio_button_unchecked', false], ['check', false], ['cloud_upload', false]]) %>
 <main class="page px-0 pb-32 medium:px-6 expanded:max-w-[1040px]">
   <p class="px-4 pt-2 medium:px-0 text-body-s text-on-surface-variant">Masuk sebagai <strong class="text-on-surface"><%= pengguna.nama %></strong> · <%= NAMA_PERAN[pengguna.peran] %></p>
 
@@ -84,11 +84,14 @@
     <div class="mt-4 px-4 medium:px-0"><%- include('../partials/banner', { banner: { tone: 'info', icon: 'group_off', text: 'Belum ada peserta yang diterima di kelas ini.' } }) %></div>
   <% } else { %>
   <%# ---------- Ringkasan hitungan ---------- %>
+  <%# Ubin netral (surface-container); warna status hanya di ikon dan angka (paket 1 tinjauan M3). %>
   <dl class="mt-3 grid grid-cols-4 gap-2 px-4 text-center medium:mt-4 medium:gap-3 medium:px-0" aria-label="Ringkasan sesi ini">
-    <div class="rounded-sm bg-success-container py-2 text-on-success-container"><dt class="text-label-m">Hadir</dt><dd class="text-title-l" x-text="hitung('HADIR')">0</dd></div>
-    <div class="rounded-sm bg-warning-container py-2 text-on-warning-container"><dt class="text-label-m">Izin</dt><dd class="text-title-l" x-text="hitung('IZIN')">0</dd></div>
-    <div class="rounded-sm bg-error-container py-2 text-on-error-container"><dt class="text-label-m">Alfa</dt><dd class="text-title-l" x-text="hitung('ALFA')">0</dd></div>
-    <div class="rounded-sm bg-surface-container-highest py-2 text-on-surface-variant"><dt class="text-label-m">Belum</dt><dd class="text-title-l" x-text="hitung(null)"><%= peserta.length %></dd></div>
+    <% [['HADIR', 'Hadir', "hitung('HADIR')"], ['IZIN', 'Izin', "hitung('IZIN')"], ['ALFA', 'Alfa', "hitung('ALFA')"], ['BELUM_DIISI', 'Belum', 'hitung(null)']].forEach(function (x) { var s = status(x[0]); %>
+      <div class="rounded-md bg-surface-container px-1 py-2">
+        <dt class="flex items-center justify-center gap-1 text-label-m text-on-surface-variant"><%- iconUse(s.icon, { fill: x[0] !== 'BELUM_DIISI', cls: 'icon-16 flex-none ' + s.ink }) %><%= x[1] %></dt>
+        <dd class="text-title-l <%= x[0] === 'BELUM_DIISI' ? 'text-on-surface' : s.ink %>" x-text="<%= x[2] %>"><%= x[0] === 'BELUM_DIISI' ? peserta.length : 0 %></dd>
+      </div>
+    <% }) %>
   </dl>
 
   <%# ---------- Daftar peserta (nama saja, tanpa NIK: REQ-N01) ---------- %>
@@ -111,7 +114,7 @@
           <% ['HADIR', 'IZIN', 'ALFA'].forEach(function (code) { var s = status(code); %>
             <label class="seg-item seg-<%= code.toLowerCase() %>">
               <input type="radio" name="p<%= p.id %>" value="<%= code %>" x-model="isian[<%= p.id %>]" <%= p.status === code ? 'checked' : '' %> <%= terkunci ? 'disabled' : '' %>>
-              <span class="seg-face"><%- iconUse(s.icon, { fill: true }) %><%= s.label %></span>
+              <span class="seg-face"><%- iconUse('check', { cls: 'seg-check' }) %><%- iconUse(s.icon, { fill: true, cls: 'seg-ikon' }) %><%= s.label %></span>
             </label>
           <% }) %>
         </div>

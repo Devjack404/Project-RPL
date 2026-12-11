@@ -1,0 +1,16 @@
+<%# Isi dialog Ganti PIN: dua kolom PIN tersamar. Diketik peserta sendiri; tidak disimpan peramban Selektor. %>
+<p class="dialog-body">Serahkan perangkat ke <strong class="text-on-surface" x-text="nama"></strong>. Ia mengetik PIN baru 6 angka dua kali.</p>
+<template x-if="galatUmum">
+  <div class="banner banner-error mt-4" role="alert">
+    <span class="mt-0.5"><%- icon('error', { fill: true, cls: 'icon-20' }) %></span>
+    <p class="min-w-0 flex-1" x-text="galatUmum"></p>
+  </div>
+</template>
+<div class="mt-4 flex flex-col gap-3">
+  <%- include('../../partials/text-field', { field: { id: 'pin_baru', name: 'pin_baru', label: 'PIN baru', type: 'password', required: true,
+        inputmode: 'numeric', maxlength: 6, autocomplete: 'new-password', surface: 'high', support: 'Hindari angka sama atau berurutan.',
+        attrs: 'x-model="pin" x-ref="pin" pattern="[0-9]*" data-lpignore="true" data-1p-ignore' } }) %>
+  <%- include('../../partials/text-field', { field: { id: 'ulangi_pin', name: 'ulangi_pin', label: 'Ulangi PIN baru', type: 'password', required: true,
+        inputmode: 'numeric', maxlength: 6, autocomplete: 'new-password', surface: 'high', support: 'Ketik PIN yang sama sekali lagi.',
+        attrs: 'x-model="ulangi" x-ref="ulangi" pattern="[0-9]*" data-lpignore="true" data-1p-ignore' } }) %>
+</div>

@@ -1,0 +1,65 @@
+<%# Lupa PIN, langkah 1 (REQ-F06): Selektor mencari peserta yang datang. Formulir GET biasa, tanpa JavaScript.
+    Hasil hanya memuat NIK samaran. %>
+<%- include('../partials/head', { bodyStyle: '--snackbar-offset: 96px',
+      rail: Object.assign(navUtama(pengguna.peran, 'pin'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
+<%- include('../partials/top-app-bar', { bar: { title: 'Ganti PIN peserta', actions: [{ icon: 'logout', label: 'Keluar', post: '/keluar', compact: true }] } }) %>
+
+<main class="page-form pb-28 pt-4 medium:pb-12">
+  <div class="flex items-start gap-3">
+    <span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-primary-container text-on-primary-container"><%- icon('lock_reset') %></span>
+    <div class="min-w-0">
+      <h2 class="text-headline-s">Peserta lupa PIN?</h2>
+      <p class="text-body-m text-on-surface-variant">Cari peserta yang datang, cocokkan dengan KTP-nya, lalu biarkan ia mengetik PIN baru sendiri.</p>
+    </div>
+  </div>
+
+  <form class="mt-6 flex items-start gap-3" method="post" action="/selektor/peserta" role="search">
+    <div class="min-w-0 flex-1">
+      <%- include('../partials/text-field', { field: { id: 'q', name: 'q', label: 'Nama, kode peserta, atau NIK', value: q, maxlength: 60,
+            autocomplete: 'off', support: temu.pendek ? 'Ketik minimal 3 huruf nama, kode seperti DM-7K3Q9P, atau 16 angka NIK.' : 'Contoh: Dian, DM-7K3Q9P, atau NIK dari KTP.',
+            error: temu.pendek ? 'Ketik minimal 3 huruf nama, kode seperti DM-7K3Q9P, atau 16 angka NIK.' : '',
+            attrs: 'spellcheck="false" enterkeyhint="search"' } }) %>
+    </div>
+    <%- include('../partials/button', { btn: { label: 'Cari', type: 'submit', icon: 'search', cls: 'mt-1 h-14' } }) %>
+  </form>
+
+  <% if (temu.cara) { %>
+    <section class="mt-6" aria-labelledby="hasil-judul">
+      <h3 id="hasil-judul" class="text-title-m">
+        <%= temu.hasil.length ? temu.hasil.length + (temu.terpotong ? '+' : '') + ' peserta ditemukan' : 'Tidak ada peserta yang cocok' %></h3>
+      <% if (!temu.hasil.length) { %>
+        <p class="mt-1 text-body-m text-on-surface-variant">
+          <%= temu.cara === 'nik' ? 'NIK ini belum pernah mendaftar.' : temu.cara === 'kode' ? 'Periksa lagi kode di tanda terima.' : 'Coba sebagian nama saja, atau cari dengan NIK dari KTP.' %></p>
+      <% } else { %>
+        <ul class="mt-3 flex flex-col gap-3">
+          <% temu.hasil.forEach(function (s) { %>
+            <li>
+              <a class="card card-outlined flex items-center gap-3 transition-colors hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                 href="/selektor/peserta/<%= s.id %><%= q ? '?dari=' + encodeURIComponent('/selektor/peserta?q=' + q) : '' %>">
+                <span class="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-secondary-container text-on-secondary-container"><%- icon('person') %></span>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-title-m"><%= s.nama %></span>
+                  <span class="block text-body-m text-on-surface-variant"><span class="font-mono"><%= s.kode_peserta %></span> · <%= s.dusun_rw %></span>
+                  <span class="block truncate text-body-s text-on-surface-variant">NIK <span class="font-mono"><%= s.nik_samaran %></span><%= s.kelas_terakhir ? ' · ' + s.kelas_terakhir : '' %></span>
+                </span>
+                <span class="flex-none text-on-surface-variant"><%- icon('chevron_right') %></span>
+              </a>
+            </li>
+          <% }) %>
+        </ul>
+        <% if (temu.terpotong) { %>
+          <p class="mt-3 text-body-m text-on-surface-variant">Hanya 20 hasil pertama yang tampil. Persempit dengan nama lengkap, kode peserta, atau NIK.</p>
+        <% } %>
+      <% } %>
+    </section>
+  <% } %>
+
+  <p class="mt-6 flex gap-2 text-body-s text-on-surface-variant"><%- icon('info', { cls: 'icon-18 flex-none' }) %>
+    <span>NIK yang diketik di sini hanya dicocokkan, tidak disimpan dan tidak ditampilkan. Penggantian PIN dicatat di jejak audit atas nama Anda.</span></p>
+</main>
+
+<%- include('../partials/bottom-nav', { nav: [
+      { href: '/selektor/antrean', label: 'Antrean', icon: 'fact_check' },
+      { href: '/pendaftaran', label: 'Daftarkan', icon: 'person_add' },
+      { href: '/selektor/peserta', label: 'Ganti PIN', icon: 'lock_reset', active: true } ] }) %>
+<%- include('../partials/foot') %>

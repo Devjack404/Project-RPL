@@ -12,6 +12,7 @@ const presensi = require('../services/presensi');
 const evaluasi = require('../services/evaluasi');
 const surat = require('../services/surat');
 const pemuda = require('../services/pemuda');
+const pin = require('../services/pin');
 const { BatasGagal } = require('../lib/batas-masuk');
 
 /**
@@ -121,7 +122,7 @@ function apiRouter({ pool, cfg, jam, log = console }) {
       if (!kode) throw new AppError(400, 'ERR_VALIDATION', 'Kode peserta berbentuk DM- lalu 6 huruf/angka, contoh DM-7K3Q9P.', { field: 'kode_peserta' });
       if (!/^\d{6}$/.test(pin)) throw new AppError(400, 'ERR_VALIDATION', 'PIN berupa 6 angka.', { field: 'pin' });
       if (batasPemuda.terkunci(kode)) {
-        throw new AppError(429, 'ERR_LOGIN_LOCKED', 'PIN salah 5 kali. Demi keamanan, coba lagi 15 menit lagi.');
+        throw new AppError(429, 'ERR_LOGIN_LOCKED', 'PIN salah 5 kali. Demi keamanan, coba lagi 15 menit lagi, atau temui Selektor untuk ganti PIN.');
       }
       const p = await pemuda.periksaMasuk(pool, kode, pin);
       if (!p) {
@@ -132,6 +133,17 @@ function apiRouter({ pool, cfg, jam, log = console }) {
       await new Promise((ok, no) => req.session.regenerate((e) => (e ? no(e) : ok())));
       req.session.pesertaId = p.id;
       res.json({ status: 'success', data: { nama: p.nama, kode_peserta: p.kode } });
+    } catch (err) { next(err); }
+  });
+
+  // ---- Lupa PIN (REQ-F06, keputusan sementara di luar G1): Pemuda mengetik PIN baru sendiri di perangkat Selektor ----
+  // PIN langsung menjadi PIN tetap; kunci login kode itu dibuka; audit GANTI_PIN tanpa PIN.
+  r.put('/peserta/:id/pin', wajibPeran('SELEKTOR'), async (req, res, next) => {
+    try {
+      const data = await pin.gantiPin(pool, Number(req.params.id), req.body, { pelaku: req.pengguna, sekarang: jam() });
+      batasPemuda.berhasil(data.kode_peserta);
+      res.json({ status: 'success', data: { peserta_id: data.peserta_id, nama: data.nama, kode_peserta: data.kode_peserta,
+        diganti_pada: data.diganti_pada, kunci_dibuka: true } });
     } catch (err) { next(err); }
   });
 

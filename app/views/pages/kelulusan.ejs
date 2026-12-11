@@ -50,13 +50,13 @@
   <% } %>
   </div>
 
-  <%# Ringkasan: satu angka per status, label + ikon (bukan warna saja). %>
+  <%# Ringkasan: satu angka per status, label + ikon (bukan warna saja). Ubin netral, warna hanya di ikon
+      dan angka; urutan label lalu angka sama dengan ringkasan presensi (paket 1 tinjauan M3). %>
   <dl class="mt-4 grid grid-cols-3 gap-2 text-center medium:gap-3" aria-label="Ringkasan status">
-    <% [['LULUS', 'bg-success-container text-on-success-container'], ['TIDAK_LULUS', 'bg-error-container text-on-error-container'],
-        ['BELUM_DAPAT_DIEVALUASI', 'bg-surface-container-highest text-on-surface-variant']].forEach(function (x) { var s = status(x[0]); %>
-      <div class="rounded-md px-1 py-3 <%= x[1] %>">
-        <dd class="text-headline-s"><%= rekap.ringkasan[x[0]] %></dd>
-        <dt class="mt-0.5 flex items-center justify-center gap-1 text-label-m"><%- icon(s.icon, { fill: true, cls: 'icon-18 flex-none' }) %><%= s.label %></dt>
+    <% ['LULUS', 'TIDAK_LULUS', 'BELUM_DAPAT_DIEVALUASI'].forEach(function (c) { var s = status(c); %>
+      <div class="rounded-md bg-surface-container px-1 py-3">
+        <dt class="flex items-center justify-center gap-1 text-label-m text-on-surface-variant"><%- icon(s.icon, { fill: true, cls: 'icon-16 flex-none ' + s.ink }) %><%= s.label %></dt>
+        <dd class="mt-0.5 text-headline-s <%= c === 'BELUM_DAPAT_DIEVALUASI' ? 'text-on-surface' : s.ink %>"><%= rekap.ringkasan[c] %></dd>
       </div>
     <% }) %>
   </dl>

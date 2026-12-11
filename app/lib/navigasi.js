@@ -1,9 +1,10 @@
 // Navigasi utama per peran untuk layar medium/expanded (navigation rail / drawer M3).
 // Di layar compact (< 600 px) halaman tetap memakai top app bar + bottom navigation yang sudah ada.
-// Hanya tujuan yang benar-benar ada halamannya; "Reset PIN" belum dibangun sehingga tidak ditampilkan.
+// Hanya tujuan yang benar-benar ada halamannya.
 const TUJUAN = {
   antrean: { href: '/selektor/antrean', label: 'Antrean', icon: 'fact_check' },
   daftarkan: { href: '/pendaftaran', label: 'Daftarkan', icon: 'person_add' },
+  pin: { href: '/selektor/peserta', label: 'Ganti PIN', icon: 'lock_reset' },
   presensi: { href: '/instruktur/presensi', label: 'Presensi', icon: 'how_to_reg' },
   nilai: { href: '/instruktur/nilai', label: 'Nilai', icon: 'grading' },
   kelulusan: { href: '/pengurus/kelulusan', label: 'Kelulusan', icon: 'verified' },
@@ -13,7 +14,7 @@ const TUJUAN = {
 };
 
 const MENU = {
-  SELEKTOR: ['antrean', 'daftarkan'],
+  SELEKTOR: ['antrean', 'daftarkan', 'pin'],
   INSTRUKTUR: ['presensi', 'nilai', 'kelulusan'],
   PENGURUS: ['kelulusan', 'antrean'],
   PEMUDA: ['beranda', 'kehadiran', 'surat'],

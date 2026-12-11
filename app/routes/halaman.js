@@ -8,6 +8,7 @@ const presensi = require('../services/presensi');
 const evaluasi = require('../services/evaluasi');
 const pemuda = require('../services/pemuda');
 const surat = require('../services/surat');
+const pin = require('../services/pin');
 const { formatWaktu } = require('../lib/waktu');
 const { halamanPeran, berandaPeran, jalurAman } = require('../middleware/peran');
 
@@ -200,6 +201,44 @@ function halamanRouter({ pool, cfg, jam }) {
         ALASAN_TOLAK: seleksi.ALASAN_SARAN,
         scripts: ['/js/pages/antrean.js'],
       });
+    } catch (err) { return next(err); }
+  });
+
+  // ---- Lupa PIN (REQ-F06, keputusan sementara di luar G1): cari peserta → profil → Ganti PIN ----
+  // Hanya Selektor (G1: "pemuda datang ke Selektor"). Profil memakai NIK samaran; pencocokan dengan KTP
+  // cukup lewat nama, tanggal lahir, dan 4 angka terakhir NIK, jadi tidak membuka NIK utuh.
+  const tampilCari = async (req, res, q) => {
+    const temu = await pin.cari(pool, q, { cfg });
+    res.set('Cache-Control', 'no-store');
+    // Pencarian NIK tidak pernah masuk alamat URL atau dikembalikan ke kolom isian.
+    return res.render('pages/peserta-cari', { title: 'Ganti PIN peserta', q: temu.cara === 'nik' ? '' : q, temu });
+  };
+
+  r.get('/selektor/peserta', halamanPeran('SELEKTOR'), async (req, res, next) => {
+    try {
+      const q = typeof req.query.q === 'string' ? req.query.q.slice(0, 60) : '';
+      if (pin.adalahNik(q)) return res.redirect(303, '/selektor/peserta'); // NIK di URL: buang
+      return await tampilCari(req, res, q);
+    } catch (err) { return next(err); }
+  });
+
+  // Formulir cari dikirim POST agar NIK dari KTP tidak tercatat di riwayat peramban atau log server.
+  // Nama dan kode dialihkan ke GET (?q=) supaya tombol Kembali dari profil tetap bekerja.
+  r.post('/selektor/peserta', halamanPeran('SELEKTOR'), express.urlencoded({ extended: false, limit: '2kb' }), async (req, res, next) => {
+    try {
+      const q = req.body && typeof req.body.q === 'string' ? req.body.q.slice(0, 60) : '';
+      if (!pin.adalahNik(q)) return res.redirect(303, '/selektor/peserta' + (q.trim() ? '?q=' + encodeURIComponent(q.trim()) : ''));
+      return await tampilCari(req, res, q);
+    } catch (err) { return next(err); }
+  });
+
+  r.get('/selektor/peserta/:id', halamanPeran('SELEKTOR'), async (req, res, next) => {
+    try {
+      const p = await pin.profil(pool, Number(req.params.id), { cfg });
+      if (!p) return res.status(404).type('text/plain; charset=utf-8').send('Peserta tidak ditemukan');
+      const kembali = jalurAman(req.query.dari) || '/selektor/peserta';
+      res.set('Cache-Control', 'no-store');
+      return res.render('pages/peserta-profil', { title: 'Profil peserta', p, kembali, scripts: ['/js/pages/ganti-pin.js'] });
     } catch (err) { return next(err); }
   });
 

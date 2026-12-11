@@ -41,14 +41,19 @@
     <ol class="mt-3 grid grid-cols-5 gap-2 medium:grid-cols-10 expanded:grid-cols-5">
       <% d.presensi.forEach(function (p) { var s = status(p.status_hadir || 'BELUM_DIISI');
            var ket = p.status_hadir ? s.label : (p.sudah_mulai ? 'belum dicatat' : 'belum berlangsung'); %>
-        <li class="flex flex-col items-center gap-0.5 rounded-sm py-2 <%= s.chip %>" aria-label="Sesi <%= p.nomor_sesi %>, <%= p.tanggal %>: <%= ket %>" title="<%= p.tanggal %>">
-          <%- icon(s.icon, { fill: !!p.status_hadir, cls: 'icon-20' }) %>
+        <%# Hadir (yang biasa) netral dengan ikon hijau; Izin/Alfa (yang tidak biasa) yang berwarna. %>
+        <% var kotak = p.status_hadir === 'HADIR' ? 'bg-surface-container text-on-surface'
+             : p.status_hadir ? s.chip : 'border border-dashed border-outline-variant text-on-surface-variant'; %>
+        <li class="flex flex-col items-center gap-0.5 rounded-sm py-2 <%= kotak %>" aria-label="Sesi <%= p.nomor_sesi %>, <%= p.tanggal %>: <%= ket %>" title="<%= p.tanggal %>">
+          <%- icon(s.icon, { fill: !!p.status_hadir, cls: 'icon-20 ' + (p.status_hadir === 'HADIR' ? s.ink : '') }) %>
           <span class="text-label-m">S<%= p.nomor_sesi %></span>
         </li>
       <% }) %>
     </ol>
-    <div class="mt-3 flex flex-wrap gap-2" aria-hidden="true">
-      <% ['HADIR', 'IZIN', 'ALFA'].forEach(function (c) { %><%- include('../partials/status-chip', { chip: { code: c, small: true } }) %><% }) %>
+    <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1" aria-hidden="true">
+      <% ['HADIR', 'IZIN', 'ALFA'].forEach(function (c) { var s = status(c); %>
+        <span class="inline-flex items-center gap-1 text-label-m text-on-surface-variant"><%- icon(s.icon, { fill: true, cls: 'icon-16 ' + s.ink }) %><%= s.label %></span>
+      <% }) %>
     </div>
     <p class="mt-2 text-body-s text-on-surface-variant">Izin tidak dihitung sebagai hadir.</p>
   </section>

@@ -1,0 +1,73 @@
+<%# Lupa PIN, langkah 2 (REQ-F06, keputusan sementara di luar G1): profil peserta + tombol Ganti PIN.
+    Pemuda sendiri yang mengetik PIN baru dua kali di dialog; PIN langsung menjadi PIN tetap. NIK hanya samaran. %>
+<%- include('../partials/head', { bodyStyle: '--snackbar-offset: 96px',
+      rail: Object.assign(navUtama(pengguna.peran, 'pin'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
+<div x-data="gantiPin(<%= JSON.stringify({ id: p.id, nama: p.nama }) %>)">
+<%- include('../partials/top-app-bar', { bar: { title: 'Profil peserta', back: kembali, actions: [{ icon: 'logout', label: 'Keluar', post: '/keluar', compact: true }] } }) %>
+
+<main class="page-form pb-28 pt-4 medium:pb-12">
+  <div class="flex items-start gap-3">
+    <span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-secondary-container text-on-secondary-container"><%- icon('person') %></span>
+    <div class="min-w-0">
+      <h2 class="text-headline-s"><%= p.nama %></h2>
+      <p class="text-body-m text-on-surface-variant"><span class="font-mono"><%= p.kode_peserta %></span> · <%= p.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' %></p>
+    </div>
+  </div>
+
+  <section class="card card-outlined mt-4" aria-labelledby="cocok-judul">
+    <h3 id="cocok-judul" class="text-label-l text-on-surface-variant">Cocokkan dengan KTP</h3>
+    <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-m medium:grid-cols-[auto_1fr_auto_1fr] medium:gap-x-6">
+      <dt class="text-on-surface-variant">Nama</dt><dd><%= p.nama %></dd>
+      <dt class="text-on-surface-variant">Tanggal lahir</dt><dd><%= p.tanggal_lahir %></dd>
+      <dt class="text-on-surface-variant">NIK</dt><dd class="font-mono tracking-wide"><%= p.nik_samaran %></dd>
+      <dt class="text-on-surface-variant">Domisili</dt><dd><%= p.dusun_rw %></dd>
+    </dl>
+  </section>
+  <p class="mt-2 flex gap-2 text-body-s text-on-surface-variant"><%- icon('badge', { cls: 'icon-18 flex-none' }) %>
+    <span>Pastikan nama, tanggal lahir, dan 4 angka terakhir NIK sama dengan KTP orang yang datang.</span></p>
+
+  <section class="card card-filled mt-4" aria-labelledby="pin-judul">
+    <div class="flex items-start gap-3">
+      <span class="mt-0.5 flex-none text-primary"><%- icon('password') %></span>
+      <div class="min-w-0 flex-1">
+        <h3 id="pin-judul" class="text-title-m">PIN login</h3>
+        <p class="mt-1 text-body-m text-on-surface-variant">Peserta mengetik PIN baru sendiri. PIN itu langsung berlaku, dan login yang terkunci karena PIN salah ikut dibuka.</p>
+        <p class="mt-1 text-body-s text-on-surface-variant" x-ref="terakhir"><% if (p.pin_terakhir_diganti) { %>Terakhir diganti <%= p.pin_terakhir_diganti.pada %> oleh <%= p.pin_terakhir_diganti.oleh %>.<% } %></p>
+      </div>
+    </div>
+    <div class="mt-4 flex medium:justify-end">
+      <%- include('../partials/button', { btn: { label: 'Ganti PIN', icon: 'lock_reset', cls: 'w-full medium:w-auto', attrs: ':disabled="sibuk" @click="buka()"' } }) %>
+    </div>
+  </section>
+
+  <section class="mt-6" aria-labelledby="riwayat-judul">
+    <h3 id="riwayat-judul" class="text-title-m">Pendaftaran</h3>
+    <% if (!p.pendaftaran.length) { %>
+      <p class="mt-1 text-body-m text-on-surface-variant">Belum ada pendaftaran.</p>
+    <% } else { %>
+      <ul class="mt-2 flex flex-col divide-y divide-outline-variant rounded-md border border-outline-variant">
+        <% p.pendaftaran.forEach(function (d) { %>
+          <li class="flex items-center gap-3 px-4 py-3">
+            <div class="min-w-0 flex-1">
+              <a class="block truncate text-body-l text-on-surface underline-offset-2 hover:underline" href="/selektor/antrean/<%= d.id %>"><%= d.kelas %></a>
+              <p class="text-body-s text-on-surface-variant">Daftar <%= d.pada %></p>
+            </div>
+            <%- include('../partials/status-chip', { chip: { code: d.status, small: true } }) %>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+</main>
+
+<%- include('../partials/dialog', { dlg: { id: 'dlg-pin', icon: 'lock_reset', headline: 'Ganti PIN',
+      content: '../pages/_parts/ganti-pin-isi', formAttrs: '@submit="simpan($event)" novalidate', attrs: '@close="tutup()"',
+      actions: [ { label: 'Batal', variant: 'text', type: 'submit', attrs: 'value="batal" formnovalidate' },
+                 { label: 'Simpan PIN', variant: 'text', type: 'submit', attrs: 'value="ok" :disabled="sibuk"', labelAttrs: 'x-text="sibuk ? \'Menyimpan…\' : \'Simpan PIN\'"' } ] } }) %>
+
+<%- include('../partials/bottom-nav', { nav: [
+      { href: '/selektor/antrean', label: 'Antrean', icon: 'fact_check' },
+      { href: '/pendaftaran', label: 'Daftarkan', icon: 'person_add' },
+      { href: '/selektor/peserta', label: 'Ganti PIN', icon: 'lock_reset', active: true } ] }) %>
+</div>
+<%- include('../partials/foot') %>
