@@ -5,8 +5,7 @@
 <%- include('../partials/head', { rail: Object.assign(navUtama(pengguna.peran, 'kelas'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
 <%- include('../partials/top-app-bar', { bar: { title: 'Kelola kelas', actions: [
       { icon: 'fact_check', label: 'Antrean seleksi', href: '/selektor/antrean', compact: true },
-      { icon: 'history', label: 'Jejak audit', href: '/pengurus/audit?jenis=kelas', compact: true },
-      { icon: 'logout', label: 'Keluar', post: '/keluar', compact: true } ] } }) %>
+      { icon: 'history', label: 'Jejak audit', href: '/pengurus/audit?jenis=kelas', compact: true } ] } }) %>
 
 <main class="page pb-28 pt-2 medium:pb-12">
   <p class="text-body-s text-on-surface-variant">Masuk sebagai <strong class="text-on-surface"><%= pengguna.nama %></strong> · <%= NAMA_PERAN[pengguna.peran] %></p>

@@ -78,7 +78,15 @@ function buatApp({ pool, cfg, jam = () => new Date(), log = console }) {
   app.use(sesi.middleware);
   app.use(muatPengguna(pool));
   app.use(muatPeserta(pool));
-  app.use((req, res, next) => { res.locals.pengguna = req.pengguna; res.locals.peserta = req.peserta; next(); });
+  app.use((req, res, next) => {
+    res.locals.pengguna = req.pengguna;
+    res.locals.peserta = req.peserta;
+    // Identitas untuk menu akun (top app bar & navigation rail), satu sumber untuk semua peran.
+    res.locals.akun = req.pengguna
+      ? { nama: req.pengguna.nama, peran: NAMA_PERAN[req.pengguna.peran] || req.pengguna.peran, keterangan: req.pengguna.username }
+      : req.peserta ? { nama: req.peserta.nama, peran: 'Pemuda', keterangan: req.peserta.kode } : null;
+    next();
+  });
 
   app.use('/api/v1', apiRouter({ pool, cfg, jam, log }));
   app.use(halamanRouter({ pool, cfg, jam }));

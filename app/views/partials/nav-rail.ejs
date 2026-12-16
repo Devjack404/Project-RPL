@@ -17,16 +17,10 @@
       </a>
     <% }) %>
   </div>
-  <div class="mt-auto flex w-full flex-col gap-2">
-    <% if (rail.nama) { %>
-      <p class="nav-rail-wide px-4 text-body-s text-on-surface-variant">
-        <span class="block truncate text-label-l text-on-surface"><%= rail.nama %></span><%= rail.peran %></p>
-    <% } %>
-    <form method="post" action="/keluar" class="contents">
-      <button type="submit" class="rail-item" title="Keluar">
-        <span class="rail-indicator"><%- icon('logout') %></span>
-        <span class="rail-label">Keluar</span>
-      </button>
-    </form>
-  </div>
+  <% var akunRail = locals.akun || (rail.nama ? { nama: rail.nama, peran: rail.peran } : null); %>
+  <% if (akunRail) { %>
+    <div class="mt-auto flex w-full flex-col">
+      <%- include('akun-menu', { akun: akunRail, tempat: 'rail' }) %>
+    </div>
+  <% } %>
 </nav>

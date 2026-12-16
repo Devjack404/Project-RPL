@@ -212,6 +212,44 @@
   .top-app-bar[data-scrolled='true'] { @apply bg-surface-container; }
   .top-app-bar-title { @apply min-w-0 flex-1 truncate px-3 text-title-l; }
 
+  /* ---------- Menu akun (avatar + nama → menu M3) ----------
+     Satu komponen untuk semua peran. Menu M3: surface-container, elevasi 2, sudut extra-small,
+     item 48 px. Di top app bar hanya tampil < 600 px; di atasnya menu yang sama ada di bawah rail. */
+  .akun { @apply relative flex-none; }
+  .akun-bar { @apply mr-1; }
+  @media (min-width: 600px) { .akun-bar { display: none; } }
+  .akun-pemicu {
+    @apply relative flex min-h-touch min-w-touch items-center justify-center rounded-full text-left text-on-surface-variant;
+    isolation: isolate; overflow: hidden;
+  }
+  .akun-pemicu::after, .akun-item::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: currentColor; opacity: 0; border-radius: inherit;
+    transition: opacity 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  @media (hover: hover) { .akun-pemicu:hover::after, .akun-item:hover::after { opacity: .08; } }
+  .akun-pemicu:active::after, .akun-item:active::after, .akun-pemicu[aria-expanded='true']::after { opacity: .10; }
+  .akun-pemicu:focus-visible, .akun-item:focus-visible { outline: 3px solid theme('colors.primary'); outline-offset: -3px; }
+  .akun-avatar {
+    @apply flex h-8 w-8 flex-none items-center justify-center rounded-full bg-primary-container text-label-l text-on-primary-container;
+  }
+  .akun-avatar-besar { @apply h-10 w-10 text-title-m; }
+  .akun-menu {
+    @apply absolute right-0 top-full z-40 mt-1 w-[280px] max-w-[calc(100vw-16px)] rounded-xs bg-surface-container py-2 text-on-surface shadow-elev-2;
+    transform-origin: top right;
+  }
+  .akun-kepala { @apply flex items-center gap-3 px-4 pb-3 pt-2; }
+  .akun-garis { @apply my-1 h-px bg-outline-variant; }
+  .akun-item {
+    @apply relative flex min-h-touch w-full items-center gap-3 px-3 text-left text-label-l text-on-surface;
+    isolation: isolate; overflow: hidden;
+  }
+  .akun-item .icon { @apply text-on-surface-variant; }
+  .akun-masuk { transition: opacity 150ms cubic-bezier(0.05, 0.7, 0.1, 1), transform 250ms cubic-bezier(0.05, 0.7, 0.1, 1); }
+  .akun-keluar { transition: opacity 100ms cubic-bezier(0.3, 0, 0.8, 0.15), transform 100ms cubic-bezier(0.3, 0, 0.8, 0.15); }
+  .akun-awal { opacity: 0; transform: scaleY(.8); }
+  @media (prefers-reduced-motion: reduce) { .akun-masuk, .akun-keluar { transition: none; } }
+
   /* ---------- Navigation bar bawah (80px) ---------- */
   .nav-bar { @apply fixed inset-x-0 bottom-0 z-20 mx-auto flex h-20 max-w-md bg-surface-container; padding-bottom: env(safe-area-inset-bottom); }
   .nav-item { @apply flex min-h-touch flex-1 flex-col items-center justify-center gap-1 text-label-m text-on-surface-variant; }
@@ -286,6 +324,12 @@
     .rail-item[aria-current='page'] { @apply text-on-surface; }
     .rail-item[aria-current='page'] .rail-indicator { @apply bg-secondary-container text-on-secondary-container; }
 
+    /* Menu akun di bawah rail 80 px: avatar 40 px di tengah, menu terbuka ke kanan sejajar bawah. */
+    .akun-rail { @apply flex w-full justify-center; }
+    .akun-rail .akun-pemicu { @apply h-14 w-14; }
+    .akun-rail .akun-avatar { @apply h-10 w-10 text-title-m; }
+    .akun-rail .akun-menu { @apply bottom-0 left-full right-auto top-auto ml-2 mt-0; transform-origin: bottom left; }
+
     /* Aksi menempel di bawah: mengikuti kolom isi, tombol rata kanan dengan lebar alami. */
     .bottom-actions {
       left: var(--nav-w, 0px); right: 0; max-width: none; margin: 0;
@@ -316,6 +360,11 @@
     .rail-item[aria-current='page'] .rail-indicator { @apply bg-transparent; }
     .rail-item:focus-visible { outline: 3px solid theme('colors.primary'); outline-offset: -3px; }
     .rail-item:focus-visible .rail-indicator { outline: none; }
+
+    /* Menu akun di drawer 280 px: baris avatar + nama + peran, menu terbuka ke atas selebar drawer. */
+    .akun-rail .akun-pemicu { @apply h-auto min-h-touch-lg w-full justify-start gap-3 rounded-xl px-3 py-2; }
+    .akun-teks { @apply min-w-0 flex-1; }
+    .akun-rail .akun-menu { @apply bottom-full left-0 right-0 mb-1 ml-0 w-auto; transform-origin: bottom center; }
   }
 
   /* ---------- Wadah halaman ----------

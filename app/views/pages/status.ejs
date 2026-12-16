@@ -1,7 +1,7 @@
 <%- include('../partials/head', { bodyStyle: '--snackbar-offset: 96px',
       rail: Object.assign(navUtama('PEMUDA', 'beranda'), { nama: saya.nama, peran: 'Pemuda · ' + saya.kode }) }) %>
 <%# Status saya (REQ-F06): hanya data milik Pemuda yang login. Tanpa NIK dan tanpa tanggal lahir (REQ-N01). %>
-<%- include('../partials/top-app-bar', { bar: { title: 'DayaMuda', actions: [{ icon: 'logout', label: 'Keluar', post: '/keluar', compact: true }] } }) %>
+<%- include('../partials/top-app-bar', { bar: { title: 'DayaMuda', actions: [] } }) %>
 
 <main class="page flex flex-col gap-4 pb-28 pt-4 medium:pb-12 expanded:grid expanded:max-w-[1040px] expanded:grid-cols-2 expanded:items-start expanded:gap-6">
   <section class="expanded:col-span-2">

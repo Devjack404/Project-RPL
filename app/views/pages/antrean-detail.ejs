@@ -2,7 +2,7 @@
 <% var kembali = '/selektor/antrean?kelas=' + d.kelas.id; %>
 <div x-data="antrean(<%= JSON.stringify({ kuota: d.kelas.kuota, terisi: d.kelas.disetujui, jumlah: 1,
       nama: { [d.pendaftaran_id]: d.nama }, kembali: kembali }) %>)">
-<%- include('../partials/top-app-bar', { bar: { title: 'Detail pendaftar', back: kembali, actions: [{ icon: 'logout', label: 'Keluar', post: '/keluar', compact: true }] } }) %>
+<%- include('../partials/top-app-bar', { bar: { title: 'Detail pendaftar', back: kembali, actions: [] } }) %>
 
 <main class="page-form pb-12 pt-4">
   <div class="flex items-start justify-between gap-3">

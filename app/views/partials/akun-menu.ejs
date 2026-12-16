@@ -1,0 +1,40 @@
+<%# Menu akun M3: satu pemicu (avatar + nama) yang membuka menu berisi identitas dan aksi akun.
+    Satu sumber untuk semua peran (Pengurus inti, Selektor, Instruktur, Pemuda).
+    akun: { nama, peran, keterangan }   tempat: 'rail' (navigation rail/drawer, layar ≥ 600 px) | 'bar' (top app bar, layar < 600 px)
+    Isi menu hanya fitur yang memang ada. Tambah item baru di blok "Aksi akun" bila fiturnya sudah dibuat. %>
+<% var inisial = String(akun.nama || '?').trim().split(/\s+/).slice(0, 2).map(function (k) { return k.charAt(0); }).join('').toUpperCase();
+   var idMenu = 'menu-akun-' + tempat; %>
+<div class="akun <%= tempat === 'rail' ? 'akun-rail' : 'akun-bar' %>" x-data="{ buka: false, tutup(fokus) { this.buka = false; if (fokus) this.$refs.pemicu.focus(); } }"
+     @keydown.escape.window="buka && tutup(true)" @click.outside="buka = false">
+  <button type="button" class="akun-pemicu" x-ref="pemicu" aria-haspopup="menu" aria-controls="<%= idMenu %>"
+          :aria-expanded="buka.toString()" aria-expanded="false"
+          @click="buka = !buka; buka && $event.detail === 0 && $nextTick(() => $refs.menu.querySelector('[role=menuitem]').focus())"
+          aria-label="Akun: <%= akun.nama %>, <%= akun.peran %>" title="<%= akun.nama %>">
+    <span class="akun-avatar" aria-hidden="true"><%= inisial %></span>
+    <% if (tempat === 'rail') { %>
+      <span class="akun-teks nav-rail-wide" aria-hidden="true">
+        <span class="block truncate text-label-l text-on-surface"><%= akun.nama %></span>
+        <span class="block truncate text-body-s text-on-surface-variant"><%= akun.peran %></span>
+      </span>
+      <span class="nav-rail-wide flex-none text-on-surface-variant" aria-hidden="true"><%- icon('unfold_more') %></span>
+    <% } %>
+  </button>
+
+  <div class="akun-menu" id="<%= idMenu %>" role="menu" aria-label="Menu akun" x-ref="menu" x-cloak x-show="buka"
+       x-transition:enter="akun-masuk" x-transition:enter-start="akun-awal" x-transition:leave="akun-keluar" x-transition:leave-end="akun-awal">
+    <div class="akun-kepala">
+      <span class="akun-avatar akun-avatar-besar" aria-hidden="true"><%= inisial %></span>
+      <span class="min-w-0">
+        <span class="block truncate text-title-s text-on-surface"><%= akun.nama %></span>
+        <span class="block truncate text-body-s text-on-surface-variant"><%= akun.peran %><%= akun.keterangan ? ' · ' + akun.keterangan : '' %></span>
+      </span>
+    </div>
+    <div class="akun-garis" role="separator"></div>
+    <%# Aksi akun %>
+    <form method="post" action="/keluar">
+      <button type="submit" class="akun-item" role="menuitem" @keydown.tab="tutup(false)">
+        <%- icon('logout') %><span>Keluar</span>
+      </button>
+    </form>
+  </div>
+</div>

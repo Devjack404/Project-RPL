@@ -9,8 +9,7 @@
       return { id: p.id, nama: p.nama, nilai: koma(p.nilai), asli: koma(p.nilai), tampil: tampil(p.kode) }; }) : [] }) %>)">
 <%- include('../partials/top-app-bar', { bar: { title: 'Nilai praktik', actions: [
       { icon: 'fact_check', label: 'Presensi', href: '/instruktur/presensi', compact: true },
-      { icon: 'verified', label: 'Hasil kelulusan', href: '/pengurus/kelulusan' + (k ? '?kelas=' + k.id : ''), compact: true },
-      { icon: 'logout', label: 'Keluar', post: '/keluar', compact: true } ] } }) %>
+      { icon: 'verified', label: 'Hasil kelulusan', href: '/pengurus/kelulusan' + (k ? '?kelas=' + k.id : ''), compact: true } ] } }) %>
 
 <%- iconSprite([['school', true], ['cancel', true], ['pending', true], ['error', true]]) %>
 <main class="page px-0 pb-32 medium:px-6 expanded:max-w-[1040px]">

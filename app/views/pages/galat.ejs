@@ -5,8 +5,7 @@
    else if (peserta) rail = { items: navUtama('PEMUDA', null).items.map(function (n) { return Object.assign({}, n, { href: '/pemuda/status' + n.href }); }),
                               nama: peserta.nama, peran: 'Pemuda · ' + peserta.kode }; %>
 <%- include('../partials/head', { rail: rail }) %>
-<%- include('../partials/top-app-bar', { bar: { title: 'DayaMuda',
-      actions: rail ? [{ icon: 'logout', label: 'Keluar', post: '/keluar', compact: true }] : [] } }) %>
+<%- include('../partials/top-app-bar', { bar: { title: 'DayaMuda' } }) %>
 <main class="page-narrow galat pb-16 pt-8 text-center medium:pt-16" data-galat="<%= kode %>">
   <div class="galat-ilustrasi" aria-hidden="true">
     <span class="galat-kode"><%= kode %></span>

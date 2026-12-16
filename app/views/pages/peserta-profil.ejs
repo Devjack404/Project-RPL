@@ -3,7 +3,7 @@
 <%- include('../partials/head', { bodyStyle: '--snackbar-offset: 96px',
       rail: Object.assign(navUtama(pengguna.peran, 'pin'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
 <div x-data="gantiPin(<%= JSON.stringify({ id: p.id, nama: p.nama }) %>)">
-<%- include('../partials/top-app-bar', { bar: { title: 'Profil peserta', back: kembali, actions: [{ icon: 'logout', label: 'Keluar', post: '/keluar', compact: true }] } }) %>
+<%- include('../partials/top-app-bar', { bar: { title: 'Profil peserta', back: kembali, actions: [] } }) %>
 
 <main class="page-form pb-28 pt-4 medium:pb-12">
   <div class="flex items-start gap-3">
