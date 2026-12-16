@@ -9,6 +9,7 @@
    var adaFilter = !!(f.jenis || f.dari || f.sampai); %>
 <%- include('../partials/head', { rail: Object.assign(navUtama(pengguna.peran, 'audit'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
 <%- include('../partials/top-app-bar', { bar: { title: 'Jejak audit', actions: [
+      { icon: 'school', label: 'Kelola kelas', href: '/pengurus/kelas', compact: true },
       { icon: 'verified', label: 'Kelulusan', href: '/pengurus/kelulusan', compact: true },
       { icon: 'logout', label: 'Keluar', post: '/keluar', compact: true } ] } }) %>
 

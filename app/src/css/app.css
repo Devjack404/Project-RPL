@@ -155,6 +155,12 @@
   .card-elevated { @apply bg-surface-container-low shadow-elev-1; }
   .divider { @apply border-t border-outline-variant; }
 
+  /* ---------- Extended FAB M3 (56px, sudut 16px, elevasi 3) ---------- */
+  .fab {
+    @apply fixed bottom-4 right-4 z-20 inline-flex h-14 items-center gap-3 rounded-lg bg-primary-container pl-4 pr-5 text-label-l text-on-primary-container shadow-elev-3 transition-shadow hover:shadow-elev-2;
+    margin-bottom: env(safe-area-inset-bottom);
+  }
+
   /* ---------- Chip status (tidak interaktif) & chip filter ---------- */
   .status-chip { @apply inline-flex h-8 flex-none whitespace-nowrap items-center gap-1.5 rounded-sm pl-2 pr-3 text-label-l; }
   .status-chip .icon { @apply icon-18; }

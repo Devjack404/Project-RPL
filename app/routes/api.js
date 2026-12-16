@@ -7,6 +7,7 @@ const { wajibMasuk, wajibPeran } = require('../middleware/peran');
 const { apiTidakDitemukan, wajibJson } = require('../middleware/galat');
 const pendaftaran = require('../services/pendaftaran');
 const { kelasPublik } = require('../services/kelas');
+const kelolaKelas = require('../services/kelola-kelas');
 const seleksi = require('../services/seleksi');
 const presensi = require('../services/presensi');
 const evaluasi = require('../services/evaluasi');
@@ -216,6 +217,29 @@ function apiRouter({ pool, cfg, jam, log = console }) {
     try {
       const { surat_ids: suratIds, ...data } = await evaluasi.sahkan(pool, Number(req.params.id), req.body, { pelaku: req.pengguna, sekarang: jam(), cfg });
       await surat.tulisBerkasBaru(pool, suratIds, { cfg, log });
+      res.json({ status: 'success', data });
+    } catch (err) { next(err); }
+  });
+
+  // ---- Kelola kelas dan jadwal (REQ-F11, UC-04, P-5) · Pengurus inti ----
+  // Operasi status mengikuti state machine KelasPelatihan G2: buka(), mulai(), selesaikan().
+  r.post('/kelas', wajibPeran('PENGURUS'), async (req, res, next) => {
+    try {
+      const data = await kelolaKelas.buat(pool, req.body, { pelaku: req.pengguna, sekarang: jam(), cfg });
+      res.status(201).json({ status: 'success', data });
+    } catch (err) { next(err); }
+  });
+
+  r.put('/kelas/:id', wajibPeran('PENGURUS'), async (req, res, next) => {
+    try {
+      const data = await kelolaKelas.ubah(pool, Number(req.params.id), req.body, { pelaku: req.pengguna, sekarang: jam(), cfg });
+      res.json({ status: 'success', data });
+    } catch (err) { next(err); }
+  });
+
+  r.post('/kelas/:id/:operasi', wajibPeran('PENGURUS'), async (req, res, next) => {
+    try {
+      const data = await kelolaKelas.ubahStatus(pool, Number(req.params.id), req.params.operasi, { pelaku: req.pengguna, sekarang: jam(), cfg });
       res.json({ status: 'success', data });
     } catch (err) { next(err); }
   });

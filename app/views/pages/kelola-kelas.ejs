@@ -1,0 +1,67 @@
+<%# Kelola kelas dan jadwal (REQ-F11, UC-04). Hanya Pengurus inti. Daftar semua kelas, filter status (GET biasa).
+    Kartu di HP, baris tabel di layar lebar (pola data-table yang sama dengan Jejak audit). %>
+<% var total = Object.keys(d.jumlah).reduce(function (n, s) { return n + d.jumlah[s]; }, 0);
+   var tautan = function (s) { return '/pengurus/kelas' + (s ? '?status=' + s : ''); }; %>
+<%- include('../partials/head', { rail: Object.assign(navUtama(pengguna.peran, 'kelas'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
+<%- include('../partials/top-app-bar', { bar: { title: 'Kelola kelas', actions: [
+      { icon: 'fact_check', label: 'Antrean seleksi', href: '/selektor/antrean', compact: true },
+      { icon: 'history', label: 'Jejak audit', href: '/pengurus/audit?jenis=kelas', compact: true },
+      { icon: 'logout', label: 'Keluar', post: '/keluar', compact: true } ] } }) %>
+
+<main class="page pb-28 pt-2 medium:pb-12">
+  <p class="text-body-s text-on-surface-variant">Masuk sebagai <strong class="text-on-surface"><%= pengguna.nama %></strong> · <%= NAMA_PERAN[pengguna.peran] %></p>
+
+  <div class="mt-4 flex items-start gap-3">
+    <span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-primary-container text-on-primary-container"><%- icon('school') %></span>
+    <div class="min-w-0 flex-1">
+      <h2 class="text-headline-s">Kelas dan jadwal</h2>
+      <p class="text-body-m text-on-surface-variant">Buat kelas sebagai draf, lengkapi 10 sesi, lalu buka pendaftaran. Mulai dan selesaikan kelas dari halaman kelasnya.</p>
+    </div>
+    <span class="hidden flex-none medium:block"><%- include('../partials/button', { btn: { label: 'Buat kelas', href: '/pengurus/kelas/baru', icon: 'add' } }) %></span>
+  </div>
+
+  <nav class="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 medium:mx-0 medium:flex-wrap medium:px-0" aria-label="Status kelas">
+    <a class="chip-hit" href="<%= tautan('') %>" <%- !d.filter ? 'aria-current="page"' : '' %>>
+      <span class="chip <%= !d.filter ? 'chip-selected' : '' %>"><% if (!d.filter) { %><%- icon('check') %><% } %>Semua · <%= total %></span></a>
+    <% ['DRAF', 'DIBUKA', 'KUOTA_PENUH', 'BERJALAN', 'SELESAI'].forEach(function (s) { var aktif = d.filter === s; %>
+      <a class="chip-hit" href="<%= tautan(s) %>" <%- aktif ? 'aria-current="page"' : '' %>>
+        <span class="chip <%= aktif ? 'chip-selected' : '' %>"><%- icon(aktif ? 'check' : status(s).icon) %><%= status(s).label %> · <%= d.jumlah[s] || 0 %></span></a>
+    <% }) %>
+  </nav>
+
+  <% if (!d.kelas.length) { %>
+    <section class="mt-8 text-center">
+      <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-surface-container-highest text-on-surface-variant"><%- icon('school', { cls: 'icon-36' }) %></span>
+      <h3 class="mt-4 text-title-l"><%= d.filter ? 'Tidak ada kelas dengan status ini' : 'Belum ada kelas' %></h3>
+      <p class="mt-1 text-body-m text-on-surface-variant"><%= d.filter ? 'Pilih status lain.' : 'Mulai dengan membuat kelas baru.' %></p>
+    </section>
+  <% } else { %>
+  <div class="mt-4 data-table" style="--cols: minmax(0,1.6fr) 200px minmax(0,1.1fr) 120px minmax(0,1fr)">
+  <div class="data-head" aria-hidden="true"><span>Kelas</span><span>Status</span><span>Jadwal</span><span>Sesi</span><span>Peserta</span></div>
+  <ul class="flex flex-col gap-3 expanded:gap-0">
+    <% d.kelas.forEach(function (k) { %>
+      <li class="card card-outlined data-row state-layer relative" data-kelas="<%= k.id %>">
+        <div class="flex items-start justify-between gap-3 expanded:contents">
+          <div class="min-w-0">
+            <h3 class="text-title-m expanded:text-body-l"><a class="after:absolute after:inset-0" href="/pengurus/kelas/<%= k.id %>"><%= k.nama %></a></h3>
+            <p class="text-body-s text-on-surface-variant"><%= k.jenis %> · <%= k.instruktur %></p>
+          </div>
+          <span class="flex-none expanded:col-start-2 expanded:row-start-1"><%- include('../partials/status-chip', { chip: { code: k.status, small: true } }) %></span>
+        </div>
+        <dl class="data-cells mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-m expanded:contents">
+          <dt class="text-on-surface-variant">Jadwal</dt>
+          <dd class="expanded:col-start-3 expanded:row-start-1"><%= k.mulai %> – <%= k.selesai %></dd>
+          <dt class="text-on-surface-variant">Sesi</dt>
+          <dd class="expanded:col-start-4 expanded:row-start-1"><% if (k.jumlahSesi < 10) { %><strong class="text-error"><%= k.jumlahSesi %></strong><% } else { %><%= k.jumlahSesi %><% } %> dari 10</dd>
+          <dt class="text-on-surface-variant">Peserta</dt>
+          <dd class="expanded:col-start-5 expanded:row-start-1"><%= k.disetujui %> diterima dari <%= k.kuota %><%= k.diajukan ? ' · ' + k.diajukan + ' menunggu' : '' %></dd>
+        </dl>
+      </li>
+    <% }) %>
+  </ul>
+  </div>
+  <% } %>
+</main>
+
+<a class="fab medium:hidden" href="/pengurus/kelas/baru" aria-label="Buat kelas"><%- icon('add') %><span>Buat kelas</span></a>
+<%- include('../partials/foot') %>

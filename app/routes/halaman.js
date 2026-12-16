@@ -8,6 +8,8 @@ const pemuda = require('../services/pemuda');
 const surat = require('../services/surat');
 const pin = require('../services/pin');
 const audit = require('../services/audit');
+const kelolaKelas = require('../services/kelola-kelas');
+const { SINGKATAN_ZONA } = require('../lib/waktu');
 const { formatWaktu } = require('../lib/waktu');
 const { halamanPeran, berandaPeran, jalurAman } = require('../middleware/peran');
 const { tampilGalat } = require('../lib/halaman-galat');
@@ -144,6 +146,37 @@ function halamanRouter({ pool, cfg, jam }) {
       const a = await audit.daftar(pool, req.query, { cfg });
       res.set('Cache-Control', 'no-store');
       return res.render('pages/audit', { title: 'Jejak audit', a });
+    } catch (err) { return next(err); }
+  });
+
+  // ---- Kelola kelas dan jadwal (REQ-F11, UC-04): hanya Pengurus inti (matriks akses G1 5.3). ----
+  // Formulir mengirim JSON ke /api/v1/kelas; status kelas mengikuti state machine KelasPelatihan G2.
+  r.get('/pengurus/kelas', halamanPeran('PENGURUS'), async (req, res, next) => {
+    try {
+      const d = await kelolaKelas.daftar(pool, { status: req.query.status });
+      res.set('Cache-Control', 'no-store');
+      return res.render('pages/kelola-kelas', { title: 'Kelola kelas', d });
+    } catch (err) { return next(err); }
+  });
+
+  const tampilForm = async (res, k) => {
+    res.set('Cache-Control', 'no-store');
+    return res.render('pages/kelola-kelas-form', {
+      title: k ? k.form.nama_kelas : 'Kelas baru', k, form: k ? k.form : kelolaKelas.formKosong(),
+      instruktur: await kelolaKelas.daftarInstruktur(pool), zona: SINGKATAN_ZONA[cfg.zonaWaktu] || cfg.zonaWaktu,
+      scripts: ['/js/pages/kelola-kelas.js'],
+    });
+  };
+
+  r.get('/pengurus/kelas/baru', halamanPeran('PENGURUS'), async (req, res, next) => {
+    try { return await tampilForm(res, null); } catch (err) { return next(err); }
+  });
+
+  r.get('/pengurus/kelas/:id', halamanPeran('PENGURUS'), async (req, res, next) => {
+    try {
+      const k = await kelolaKelas.detail(pool, Number(req.params.id), { cfg, sekarang: jam() });
+      if (!k) return tampilGalat(req, res, 404, { judul: 'Kelas tidak ditemukan', pesan: 'Kelas ini tidak ada. Kembali ke daftar kelas.', kembali: { href: '/pengurus/kelas', label: 'Daftar kelas' } });
+      return await tampilForm(res, k);
     } catch (err) { return next(err); }
   });
 

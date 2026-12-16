@@ -1,0 +1,139 @@
+<%# Formulir kelas + jadwal 10 sesi (REQ-F11) dan langkah status (state machine KelasPelatihan G2):
+    DRAF → buka() → DIBUKA (→ KUOTA_PENUH lewat seleksi) → mulai() → BERJALAN → selesaikan() → SELESAI.
+    Formulir dikirim JSON ke POST /api/v1/kelas (baru) atau PUT /api/v1/kelas/{id}; tombol status ke POST /api/v1/kelas/{id}/{operasi}.
+    k = null untuk kelas baru. %>
+<% var baru = !k;
+   var kunci = !baru && !k.bolehUbah;
+   var opsiInstruktur = instruktur.map(function (u) { return { value: u.id, label: u.nama }; });
+   if (!baru && !instruktur.some(function (u) { return u.id === form.instruktur_id; })) opsiInstruktur.push({ value: form.instruktur_id, label: k.instruktur + ' (tidak aktif)', disabled: true });
+   var OPS = {
+     buka: { label: 'Buka pendaftaran', icon: 'how_to_reg', judul: 'Buka pendaftaran kelas ini?',
+       isi: 'Kelas akan tampil di halaman pilih kelas dan pemuda bisa mendaftar. Setelah dibuka, kuota tidak bisa diubah dan jadwal harus tetap 10 sesi.' },
+     mulai: { label: 'Mulai kelas', icon: 'play_circle', judul: 'Mulai kelas sekarang?',
+       isi: 'Pendaftaran ditutup dan Instruktur bisa mulai mencatat presensi. Data kelas dan jadwal terkunci.'
+         + (!baru && k.diajukan ? ' ' + k.diajukan + ' pendaftar yang masih menunggu seleksi akan ditolak otomatis oleh sistem.' : '') },
+     selesaikan: { label: 'Selesaikan kelas', icon: 'done_all', judul: 'Selesaikan kelas?',
+       isi: 'Kelas ditandai selesai. Nilai dan pengesahan kelulusan tetap bisa dikerjakan sesudahnya.' },
+   };
+   var opAktif = baru ? null : ['buka', 'mulai', 'selesaikan'].filter(function (o) { return k.syarat[o].boleh; })[0] || null;
+   var LANGKAH = [['DRAF', 'Draf'], ['DIBUKA', 'Pendaftaran'], ['BERJALAN', 'Berjalan'], ['SELESAI', 'Selesai']];
+   var posisi = baru ? -1 : ({ DRAF: 0, DIBUKA: 1, KUOTA_PENUH: 1, BERJALAN: 2, SELESAI: 3 })[k.status]; %>
+<%- include('../partials/head', { bodyStyle: kunci ? '' : '--snackbar-offset: 96px',
+      rail: Object.assign(navUtama(pengguna.peran, 'kelas'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
+<div x-data="kelolaKelas(<%= JSON.stringify({ id: baru ? null : k.id }) %>)">
+<%- include('../partials/top-app-bar', { bar: { title: baru ? 'Kelas baru' : 'Kelola kelas', back: '/pengurus/kelas', actions: [
+      { icon: 'history', label: 'Jejak audit', href: '/pengurus/audit?jenis=kelas', compact: true },
+      { icon: 'logout', label: 'Keluar', post: '/keluar', compact: true } ] } }) %>
+
+<main class="page pt-2 <%= kunci ? 'pb-12' : 'pb-32' %>">
+  <div class="mt-2 flex items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="text-label-l text-primary"><%= baru ? 'Kelas baru · disimpan sebagai draf' : form.jenis_keterampilan %></p>
+      <h2 class="text-headline-s"><%= baru ? 'Buat kelas' : form.nama_kelas %></h2>
+      <% if (!baru) { %><p class="text-body-m text-on-surface-variant">Instruktur: <%= k.instruktur %> · <%= k.jumlahSesi %> dari 10 sesi · <%= k.totalJp %> JP</p><% } %>
+    </div>
+    <% if (!baru) { %><%- include('../partials/status-chip', { chip: { code: k.status } }) %><% } %>
+  </div>
+
+  <% if (!baru) { %>
+  <%# Langkah status: posisi kelas di state machine + satu tombol untuk langkah berikutnya. %>
+  <section class="card card-outlined mt-4" aria-labelledby="judul-status">
+    <h3 id="judul-status" class="text-title-m">Status kelas</h3>
+    <ol class="mt-3 grid grid-cols-4 gap-1" aria-label="Tahap kelas">
+      <% LANGKAH.forEach(function (l, i) { var lewat = i < posisi, kini = i === posisi; %>
+        <li class="flex flex-col items-center gap-1 text-center" <%- kini ? 'aria-current="step"' : '' %>>
+          <span class="h-1 w-full rounded-full <%= lewat || kini ? 'bg-primary' : 'bg-surface-container-highest' %>"></span>
+          <span class="text-label-m <%= kini ? 'text-on-surface' : 'text-on-surface-variant' %>"><%= kini && k.status === 'KUOTA_PENUH' ? 'Kuota penuh' : l[1] %></span>
+        </li>
+      <% }) %>
+    </ol>
+    <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-m">
+      <dt class="text-on-surface-variant">Peserta</dt>
+      <dd><%= k.disetujui %> diterima dari kuota <%= form.kuota_maks %><%= k.diajukan ? ' · ' + k.diajukan + ' menunggu seleksi' : '' %></dd>
+    </dl>
+    <% if (opAktif) { var o = OPS[opAktif], s = k.syarat[opAktif]; %>
+      <div class="mt-4 flex flex-col gap-2 medium:flex-row medium:items-center">
+        <% if (!s.siap) { %>
+          <p class="flex items-start gap-1.5 text-body-s text-on-surface-variant medium:flex-1" id="op-ket"><%- icon('lock', { cls: 'icon-18 flex-none' }) %><%= s.alasan %></p>
+        <% } else if (opAktif === 'mulai' && k.diajukan) { %>
+          <p class="flex items-start gap-1.5 text-body-s text-on-surface-variant medium:flex-1"><%- icon('info', { cls: 'icon-18 flex-none' }) %><%= k.diajukan %> pendaftar masih menunggu seleksi dan akan ditolak otomatis saat kelas dimulai.</p>
+        <% } %>
+        <%- include('../partials/button', { btn: { label: o.label, icon: o.icon, variant: opAktif === 'buka' ? 'filled' : 'tonal', cls: 'medium:ml-auto',
+              disabled: !s.siap, attrs: (s.siap ? ':disabled="sibuk" @click="tanya(\'' + opAktif + '\')"' : 'aria-describedby="op-ket"') + ' data-operasi="' + opAktif + '"' } }) %>
+      </div>
+    <% } else if (k.status === 'SELESAI') { %>
+      <p class="mt-3 flex items-start gap-1.5 text-body-m text-on-surface-variant"><%- icon('done_all', { cls: 'icon-18 mt-0.5 flex-none' }) %>Kelas sudah selesai. Kelas tidak bisa dibatalkan atau dibuka kembali.</p>
+    <% } %>
+  </section>
+  <% } %>
+
+  <% if (kunci) { %>
+    <div class="mt-4"><%- include('../partials/banner', { banner: { tone: 'info', icon: 'lock', title: 'Data kelas terkunci',
+          text: 'Kelas yang sudah berjalan atau selesai tidak bisa diubah, agar presensi dan nilai tetap cocok dengan jadwalnya.' } }) %></div>
+  <% } else if (!baru && k.sudahDibuka) { %>
+    <div class="mt-4"><%- include('../partials/banner', { banner: { tone: 'info', icon: 'info',
+          text: 'Pendaftaran sudah dibuka: kuota terkunci dan jadwal harus tetap 10 sesi. Perubahan lain langsung terlihat oleh calon peserta.' } }) %></div>
+  <% } %>
+
+  <form id="form-kelas" class="mt-4" novalidate @submit.prevent="simpan($event)" aria-label="Data kelas dan jadwal">
+  <fieldset <%= kunci ? 'disabled' : '' %> class="contents">
+    <section aria-labelledby="judul-data">
+      <h3 id="judul-data" class="text-title-m">Data kelas</h3>
+      <div class="mt-3 grid gap-x-4 gap-y-5 medium:grid-cols-2">
+        <div class="medium:col-span-2"><%- include('../partials/text-field', { field: { id: 'nama_kelas', name: 'nama_kelas', label: 'Nama kelas', value: form.nama_kelas, required: true, maxlength: 120, support: 'Contoh: Menjahit Dasar' } }) %></div>
+        <%- include('../partials/text-field', { field: { id: 'jenis_keterampilan', name: 'jenis_keterampilan', label: 'Jenis keterampilan', value: form.jenis_keterampilan, required: true, maxlength: 100, support: 'Contoh: Tata busana' } }) %>
+        <%- include('../partials/text-field', { field: { id: 'instruktur_id', name: 'instruktur_id', label: 'Instruktur', value: form.instruktur_id, required: true,
+              options: opsiInstruktur, placeholderOption: 'Pilih Instruktur', support: 'Hanya akun berperan Instruktur' } }) %>
+        <%- include('../partials/text-field', { field: { id: 'tanggal_mulai', name: 'tanggal_mulai', label: 'Tanggal mulai', type: 'date', value: form.tanggal_mulai, required: true, support: ' ' } }) %>
+        <%- include('../partials/text-field', { field: { id: 'tanggal_selesai', name: 'tanggal_selesai', label: 'Tanggal selesai', type: 'date', value: form.tanggal_selesai, required: true, support: ' ' } }) %>
+        <%- include('../partials/text-field', { field: { id: 'kuota_maks', name: 'kuota_maks', label: 'Kuota peserta', type: 'number', inputmode: 'numeric', value: form.kuota_maks, required: true,
+              attrs: 'min="1" max="30"' + (!baru && k.sudahDibuka ? ' readonly' : ''),
+              support: !baru && k.sudahDibuka ? 'Terkunci sejak pendaftaran dibuka' : '1–30 peserta (1 instruktur untuk 30 peserta)' } }) %>
+        <div class="medium:col-span-2"><%- include('../partials/text-field', { field: { id: 'deskripsi', name: 'deskripsi', label: 'Deskripsi singkat (opsional)', rows: 3, maxlength: 500, value: form.deskripsi,
+              support: 'Tampil di kartu kelas untuk calon peserta' } }) %></div>
+      </div>
+    </section>
+
+    <section class="mt-6" aria-labelledby="judul-sesi">
+      <div class="flex items-baseline justify-between gap-3">
+        <h3 id="judul-sesi" class="text-title-m">Jadwal 10 sesi</h3>
+        <p class="text-body-s text-on-surface-variant">Waktu <%= zona %></p>
+      </div>
+      <p class="mt-1 text-body-m text-on-surface-variant" data-field="sesi"><span data-support>Kelas baru bisa dibuka setelah 10 sesi terisi. Sesi berurutan: sesi berikutnya mulai setelah sesi sebelumnya selesai.</span></p>
+      <ol class="mt-3 flex flex-col gap-3">
+        <% form.sesi.forEach(function (s) { var n = 'sesi.' + s.nomor + '.'; %>
+          <li class="card card-outlined" data-sesi="<%= s.nomor %>">
+            <p class="text-title-s">Sesi <%= s.nomor %></p>
+            <div class="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 expanded:grid-cols-[1.3fr_1fr_1fr_88px_2fr]">
+              <div class="col-span-2 expanded:col-span-1"><%- include('../partials/text-field', { field: { id: 's' + s.nomor + '-tanggal', name: n + 'tanggal', label: 'Tanggal', type: 'date', value: s.tanggal, surface: 'lowest', support: ' ' } }) %></div>
+              <%- include('../partials/text-field', { field: { id: 's' + s.nomor + '-mulai', name: n + 'jam_mulai', label: 'Mulai', type: 'time', value: s.jam_mulai, surface: 'lowest', support: ' ' } }) %>
+              <%- include('../partials/text-field', { field: { id: 's' + s.nomor + '-selesai', name: n + 'jam_selesai', label: 'Selesai', type: 'time', value: s.jam_selesai, surface: 'lowest', support: ' ' } }) %>
+              <%- include('../partials/text-field', { field: { id: 's' + s.nomor + '-jp', name: n + 'durasi_jp', label: 'JP', type: 'number', inputmode: 'numeric', value: s.durasi_jp, surface: 'lowest', attrs: 'min="1" max="10"', support: ' ' } }) %>
+              <div class="col-span-1 expanded:col-span-1"><%- include('../partials/text-field', { field: { id: 's' + s.nomor + '-topik', name: n + 'topik', label: 'Topik (opsional)', value: s.topik, maxlength: 255, surface: 'lowest', support: ' ' } }) %></div>
+            </div>
+          </li>
+        <% }) %>
+      </ol>
+    </section>
+  </fieldset>
+
+  <% if (!kunci) { %>
+  <div class="bottom-actions">
+    <%- include('../partials/button', { btn: { label: baru ? 'Simpan sebagai draf' : 'Simpan perubahan', icon: 'save', type: 'submit', size: 'lg', block: true,
+          cls: 'medium:w-auto medium:flex-none', attrs: ':disabled="sibuk" data-simpan' } }) %>
+  </div>
+  <% } %>
+  </form>
+
+  <p class="mt-6 flex gap-2 text-body-s text-on-surface-variant"><%- icon('history', { cls: 'icon-18 flex-none' }) %>
+    <span>Setiap perubahan data, jadwal, dan status tercatat di <a class="text-primary underline" href="/pengurus/audit?jenis=kelas">jejak audit</a> atas nama Anda.</span></p>
+</main>
+
+<% if (opAktif && k.syarat[opAktif].siap) { var o = OPS[opAktif]; %>
+<%- include('../partials/dialog', { dlg: { id: 'dlg-operasi', icon: o.icon, headline: o.judul, body: o.isi,
+      formAttrs: '@submit="jalankan($event, \'' + opAktif + '\')"',
+      actions: [ { label: 'Batal', variant: 'text', type: 'submit', attrs: 'value="batal"' },
+                 { label: o.label, variant: 'text', type: 'submit', attrs: 'value="ok"' } ] } }) %>
+<% } %>
+</div>
+<%- include('../partials/foot') %>

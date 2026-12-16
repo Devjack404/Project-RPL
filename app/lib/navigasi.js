@@ -9,6 +9,7 @@ const TUJUAN = {
   nilai: { href: '/instruktur/nilai', label: 'Nilai', icon: 'grading' },
   kelulusan: { href: '/pengurus/kelulusan', label: 'Kelulusan', icon: 'verified' },
   audit: { href: '/pengurus/audit', label: 'Audit', icon: 'history' },
+  kelas: { href: '/pengurus/kelas', label: 'Kelas', icon: 'school' },
   beranda: { href: '#pendaftaran', label: 'Beranda', icon: 'home' },
   kehadiran: { href: '#kehadiran', label: 'Kehadiran', icon: 'fact_check' },
   surat: { href: '#surat', label: 'Surat', icon: 'description' },
@@ -17,7 +18,7 @@ const TUJUAN = {
 const MENU = {
   SELEKTOR: ['antrean', 'daftarkan', 'pin'],
   INSTRUKTUR: ['presensi', 'nilai', 'kelulusan'],
-  PENGURUS: ['kelulusan', 'antrean', 'audit'],
+  PENGURUS: ['kelas', 'antrean', 'kelulusan', 'audit'],
   PEMUDA: ['beranda', 'kehadiran', 'surat'],
 };
 

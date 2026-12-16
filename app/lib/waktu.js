@@ -41,4 +41,29 @@ function formatTanggalPendek(date, zona) {
   return new Intl.DateTimeFormat('id-ID', { timeZone: zona, day: 'numeric', month: 'short' }).format(date);
 }
 
-module.exports = { tanggalDiZona, formatWaktu, formatTanggal, formatTanggalPanjang, formatSesi, formatTanggalPendek };
+/** "08:00" (jam:menit 24 jam) dari Date di zona tertentu; untuk isian <input type="time">. */
+function jamDiZona(date, zona) {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: zona, hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).format(date);
+}
+
+/**
+ * Tanggal 'YYYY-MM-DD' + jam 'HH:MM' menurut jam dinding di zona desa → Date (UTC).
+ * Contoh: ('2027-01-05', '08:00', 'Asia/Jakarta') → 2027-01-05T01:00:00Z.
+ */
+function dariZona(tanggal, jam, zona) {
+  const [y, m, d] = tanggal.split('-').map(Number);
+  const [h, mi] = jam.split(':').map(Number);
+  const tebak = Date.UTC(y, m - 1, d, h, mi);
+  const geser = (t) => {
+    const b = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+      timeZone: zona, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    }).formatToParts(new Date(t)).map((p) => [p.type, p.value]));
+    return Date.UTC(+b.year, +b.month - 1, +b.day, +b.hour, +b.minute) - t;
+  };
+  const kira = tebak - geser(tebak);
+  return new Date(tebak - geser(kira));
+}
+
+module.exports = {
+  tanggalDiZona, formatWaktu, formatTanggal, formatTanggalPanjang, formatSesi, formatTanggalPendek, jamDiZona, dariZona, SINGKATAN_ZONA,
+};

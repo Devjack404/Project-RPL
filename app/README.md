@@ -65,6 +65,9 @@ Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`,
 | `PUT /api/v1/peserta/{id}/pin` | Selektor | lupa PIN (keputusan sementara di luar G1, lihat di bawah): `{ "pin_baru": "583920", "ulangi_pin": "583920" }`; 200 (kunci login dibuka) / 400 `ERR_VALIDATION` (`pin_baru`: bukan 6 angka / terlalu mudah) / 400 `ERR_PIN_CONFIRMATION_MISMATCH` (`ulangi_pin`) / 403 `ERR_FORBIDDEN_ROLE` / 404 `ERR_NOT_FOUND` |
 | `GET /api/v1/seleksi?kelas_id=` | Selektor, Pengurus inti | antrean DIAJUKAN urut `created_at` naik; NIK hanya samaran |
 | `POST /api/v1/kelas/{id}/pengesahan` | Pengurus inti | REQ-D02; `{ "versi_rekap": "…" }`; jawaban memuat `surat_terbit` (REQ-D06) |
+| `POST /api/v1/kelas` | Pengurus inti | REQ-F11: kelas baru berstatus DRAF + sesi yang sudah diisi (boleh < 10). `{ nama_kelas, jenis_keterampilan, deskripsi?, tanggal_mulai, tanggal_selesai, kuota_maks, instruktur_id, sesi: [{ nomor_sesi, tanggal, jam_mulai, jam_selesai, durasi_jp, topik? }] }` (jam dinding zona desa); 201 / 400 `ERR_VALIDATION` (`fields` per kolom, termasuk `sesi.{n}.{kolom}`) / 403 `ERR_FORBIDDEN_ROLE` |
+| `PUT /api/v1/kelas/{id}` | Pengurus inti | ganti seluruh isian kelas + jadwal; jawaban memuat `perubahan` (jumlah baris audit). 200 / 400 `ERR_VALIDATION` / 404 / 409 `ERR_CLASS_LOCKED` (BERJALAN/SELESAI, atau kuota diubah setelah DIBUKA) / 422 `ERR_SESSIONS_INCOMPLETE` (kelas sudah dibuka tapi < 10 sesi) |
+| `POST /api/v1/kelas/{id}/buka`, `/mulai`, `/selesaikan` | Pengurus inti | operasi state machine KelasPelatihan G2; isi `{}`. 200 `{ status_sebelum, status_kelas, ditolak_otomatis }` / 404 / 409 `ERR_INVALID_TRANSITION` / 409 `ERR_TOO_EARLY` (mulai sebelum `tanggal_mulai`, selesaikan sebelum sesi ke-10 berakhir) / 422 `ERR_SESSIONS_INCOMPLETE` (buka sebelum 10 sesi) |
 | `PATCH /api/v1/seleksi/{id}` | Selektor | G1 5.5 API 2; `{ "keputusan": "SETUJUI" }` atau `{ "keputusan": "TOLAK", "alasan_penolakan": "…" }`; 200 / 403 `ERR_FORBIDDEN_ROLE` / 404 / 409 `ERR_QUOTA_FULL` / 409 `ERR_ALREADY_DECIDED` / 409 `ERR_CLASS_NOT_OPEN` / 422 `ERR_REASON_MANDATORY` |
 
 ## Halaman publik
@@ -87,6 +90,9 @@ Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`,
 | `/selektor/antrean/{id}` | Selektor; Pengurus inti hanya lihat | **NIK utuh hanya untuk Selektor** (REQ-N01), tiap pembukaan dicatat `LIHAT_NIK` di audit; Pengurus melihat NIK samaran |
 | `/selektor/peserta?q=` | Selektor | cari peserta (nama ≥ 3 huruf, kode peserta, atau NIK 16 angka). NIK dikirim lewat formulir POST dan dicocokkan via HMAC, tidak masuk URL atau log |
 | `/selektor/peserta/{id}` | Selektor | profil untuk dicocokkan dengan KTP (nama, tanggal lahir, NIK samaran), riwayat pendaftaran, tombol **Ganti PIN** |
+| `/pengurus/kelas?status=` | Pengurus inti | REQ-F11: semua kelas (filter status), jumlah sesi dan peserta, tombol **Buat kelas** |
+| `/pengurus/kelas/baru`, `/pengurus/kelas/{id}` | Pengurus inti | formulir data kelas + jadwal 10 sesi; kartu **Status kelas** dengan satu tombol langkah berikutnya (Buka pendaftaran / Mulai kelas / Selesaikan kelas) dan alasan bila belum bisa; kelas BERJALAN/SELESAI hanya baca |
+| `/pengurus/audit?jenis=&dari=&sampai=` | Pengurus inti | jejak audit, hanya baca (REQ-D05) |
 | `/instruktur/presensi?kelas=&sesi=` | Instruktur (kelas BERJALAN yang diampu) | peserta DISETUJUI (nama saja), 10 sesi; tersimpan di HP (IndexedDB) lalu dikirim saat ada sinyal |
 
 Belum login → dialihkan ke `/masuk?ke=…`; peran lain → 403.
@@ -131,7 +137,7 @@ Diuji di `test/pemuda.test.js` (integrasi) dan `test/pemuda-unit.test.js`.
   Formulir pendaftaran, validasi, dan aturan G1 tidak berubah (hanya tombol kembali tamu ke `/kelas` dan tautan "Lihat silabus" di ringkasan kelas).
   Data contoh: deskripsi + topik untuk Menjahit Dasar dan Servis Ponsel, ditambah Budidaya Lele Bioflok (DIBUKA) dan Desain Grafis dengan HP
   (KUOTA_PENUH). `npm run db:isi` di basis data lama mengisi deskripsi/topik yang masih kosong tanpa menimpa isian lain.
-  Belum ada layar staf untuk mengubah deskripsi/topik (G1 REQ-F11 kelas masih data contoh). Berkas: `services/kelas.js`,
+  Deskripsi dan topik kini diisi Pengurus inti di `/pengurus/kelas/{id}` (REQ-F11). Berkas: `services/kelas.js`,
   `views/pages/kelas*.ejs`. Uji: `test/kelas.test.js`.
 
 - **Lupa PIN: Pemuda mengetik PIN baru sendiri di perangkat Selektor** (disetujui Deveror, 11 Des 2026). G1 REQ-F06 menulis
@@ -161,6 +167,22 @@ Diuji di `test/pemuda.test.js` (integrasi) dan `test/pemuda-unit.test.js`.
 - **Surat tanpa kode peserta dan tanggal lahir**: kode peserta adalah separuh data login; tanggal lahir tidak perlu untuk keterangan internal.
 - **Unduhan surat tidak diaudit**, hanya penerbitannya (REQ-D05 menyebut "surat"; dibaca sebagai penerbitan).
 - **Staf belum bisa mengunduh surat** peserta; G1 hanya menyebut Pemuda.
+
+- **Kelola kelas (REQ-F11) mengikuti state machine KelasPelatihan G2** (dibangun 16 Des 2026). Hal yang tidak diatur G1/G2 dan
+  diputuskan sendiri, perlu dibahas dengan tim:
+  - Data kelas dan jadwal boleh diubah saat DRAF, DIBUKA, dan KUOTA_PENUH; terkunci saat BERJALAN/SELESAI (presensi dan nilai menempel
+    pada sesi). Setelah DIBUKA, **kuota terkunci** (kuota dijaga PenjagaKuota saat seleksi; menaikkan/menurunkan kuota di tengah jalan
+    perlu aturan baru untuk KUOTA_PENUH) dan jadwal harus tetap 10 sesi. Sesi hanya bisa dihapus saat DRAF.
+  - Sesi harus berada di antara tanggal mulai dan selesai kelas, dan berurutan (sesi berikutnya mulai setelah sesi sebelumnya selesai).
+  - `mulai()` syaratnya hari ini (zona desa) ≥ `tanggal_mulai`; `selesaikan()` syaratnya waktu selesai sesi ke-10 sudah lewat.
+  - Tolak otomatis saat kelas mulai memakai aksi audit yang sama dengan kuota penuh (`TOLAK_OTOMATIS`, aktor SISTEM, `diputuskan_oleh` NULL)
+    dengan alasan "Pendaftaran ditutup karena kelas sudah dimulai". Label aksi di halaman audit diubah dari "Menolak otomatis (kuota penuh)"
+    menjadi "Menolak otomatis"; penyebabnya tampil di baris Alasan.
+  - Kode galat baru (G1/G2 tidak menyebutkan): `ERR_CLASS_LOCKED`, `ERR_INVALID_TRANSITION`, `ERR_SESSIONS_INCOMPLETE`, `ERR_TOO_EARLY`.
+    Rute dan kode galat lama tidak diubah.
+  - Audit: `BUAT_KELAS`, satu baris `UBAH_KELAS` per kolom yang berubah ("Kuota: 25" → "Kuota: 20"), satu baris `ATUR_SESI`/`HAPUS_SESI`
+    per sesi, dan `BUKA_KELAS`/`MULAI_KELAS`/`SELESAIKAN_KELAS`, semuanya entitas KELAS.
+  Berkas: `services/kelola-kelas.js`, `views/pages/kelola-kelas*.ejs`, `public/js/pages/kelola-kelas.js`. Uji: `test/kelola-kelas.test.js`.
 
 ## Celah yang diketahui
 

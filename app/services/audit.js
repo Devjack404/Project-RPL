@@ -25,7 +25,7 @@ const AKSI = {
   DAFTAR_DIBANTU: { label: 'Mendaftarkan peserta', icon: 'person_add' },
   SETUJUI: { label: 'Menyetujui pendaftaran', icon: 'check_circle' },
   TOLAK: { label: 'Menolak pendaftaran', icon: 'cancel' },
-  TOLAK_OTOMATIS: { label: 'Menolak otomatis (kuota penuh)', icon: 'block' },
+  TOLAK_OTOMATIS: { label: 'Menolak otomatis', icon: 'block' },
   LIHAT_NIK: { label: 'Membuka NIK utuh', icon: 'visibility' },
   KUOTA_PENUH: { label: 'Menutup kelas karena kuota penuh', icon: 'groups' },
   KOREKSI_PRESENSI: { label: 'Mengoreksi presensi', icon: 'edit' },
@@ -34,6 +34,14 @@ const AKSI = {
   SAHKAN: { label: 'Mengesahkan hasil', icon: 'verified' },
   TERBITKAN_SURAT: { label: 'Menerbitkan surat', icon: 'description' },
   GANTI_PIN: { label: 'Mengganti PIN peserta', icon: 'lock_reset' },
+  // Kelola kelas dan jadwal (REQ-F11)
+  BUAT_KELAS: { label: 'Membuat kelas', icon: 'add_circle' },
+  UBAH_KELAS: { label: 'Mengubah data kelas', icon: 'edit' },
+  ATUR_SESI: { label: 'Mengatur jadwal sesi', icon: 'edit_calendar' },
+  HAPUS_SESI: { label: 'Menghapus sesi', icon: 'event_busy' },
+  BUKA_KELAS: { label: 'Membuka pendaftaran kelas', icon: 'how_to_reg' },
+  MULAI_KELAS: { label: 'Memulai kelas', icon: 'play_circle' },
+  SELESAIKAN_KELAS: { label: 'Menyelesaikan kelas', icon: 'done_all' },
 };
 
 const aksiLabel = (kode) => AKSI[kode] || { label: kode, icon: 'history' };
