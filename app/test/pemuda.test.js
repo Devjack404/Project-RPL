@@ -248,6 +248,10 @@ test('akses Pemuda, kunci presensi, dan surat hasil (integrasi MariaDB)', { skip
     assert.match(teks, /9 dari 10 sesi/);
     assert.match(teks, /88,50/);
     assert.ok(teks.includes('Dokumen internal Karang Taruna, bukan sertifikat kompetensi.'));
+    // Kop memakai profil penyelenggara (REQ-F09, config/desa.js); VIN kosong tidak dicetak.
+    assert.ok(teks.includes(cfg.desa.karangTaruna.toUpperCase()), 'kop: nama Karang Taruna');
+    assert.ok(teks.includes(cfg.desa.alamat), 'kop: alamat');
+    if (!cfg.desa.vin) assert.doesNotMatch(teks, /VIN /);
     assert.equal((teks.match(/sertifikat/gi) || []).length, 1, 'kata "sertifikat" hanya di kalimat penafian');
     assert.doesNotMatch(teks, /\d{16}/);
     for (const n of nik) assert.ok(!teks.includes(n.nik_samaran));

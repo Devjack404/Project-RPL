@@ -21,6 +21,7 @@ const namaBerkas = (nomor) => `Surat-Keterangan-Hasil-Pelatihan-${nomor.replace(
 /**
  * @param {{
  *   nomor: string, tanggalTerbit: string, desa: string,
+ *   penyelenggara?: { nama: string, alamat?: string, vin?: string },  // REQ-F09 (config/desa.js)
  *   peserta: { nama: string, dusunRw: string },
  *   kelas: { nama: string, jenis: string, mulai: string, selesai: string },
  *   jpSesi: number[], totalJp: number, hadir: number, nilai: string,
@@ -31,13 +32,14 @@ const namaBerkas = (nomor) => `Surat-Keterangan-Hasil-Pelatihan-${nomor.replace(
 function buatPdfSurat(d) {
   return new Promise((resolve, reject) => {
     const terbit = new Date(`${d.tanggalTerbit}T00:00:00Z`);
+    const pny = d.penyelenggara || { nama: `Karang Taruna ${d.desa}` };
     const doc = new PDFDocument({
       size: 'A4',
       margins: { top: 56, bottom: 56, left: 64, right: 64 },
       info: {
         Title: `${NAMA_DOKUMEN} ${d.nomor}`,
         Subject: PENAFIAN,
-        Author: `Karang Taruna ${d.desa}`,
+        Author: pny.nama,
         Creator: 'DayaMuda',
         Producer: 'DayaMuda',
         // Tanggal tetap (= tanggal terbit) agar PDF yang dibuat ulang isinya sama.
@@ -55,9 +57,12 @@ function buatPdfSurat(d) {
 
     // ---- Kop ----
     doc.fillColor(WARNA_UTAMA).font('Helvetica-Bold').fontSize(15)
-      .text(`KARANG TARUNA ${d.desa.toUpperCase()}`, { align: 'center' });
+      .text(pny.nama.toUpperCase(), { align: 'center' });
     doc.fillColor(WARNA_SEKUNDER).font('Helvetica').fontSize(10)
       .text('Program Pelatihan Keterampilan Pemuda Desa DayaMuda', { align: 'center' });
+    // Alamat dan VIN dari profil penyelenggara; yang kosong tidak dicetak (REQ-F09 kriteria 1).
+    const identitas = [pny.alamat, pny.vin ? `VIN ${pny.vin}` : ''].filter(Boolean).join(' · ');
+    if (identitas) doc.fontSize(9).text(identitas, { align: 'center' });
     doc.moveDown(0.6);
     doc.moveTo(kiri, doc.y).lineTo(kiri + lebar, doc.y).lineWidth(1.5).strokeColor(WARNA_UTAMA).stroke();
     doc.moveDown(1.4);
@@ -104,7 +109,7 @@ function buatPdfSurat(d) {
     const yTtd = doc.y;
     doc.font('Helvetica').fontSize(11).fillColor(WARNA_TEKS)
       .text(`${d.desa}, ${formatTanggalPanjang(d.tanggalTerbit)}`, xTtd, yTtd, { width: 220 })
-      .text('Pengurus inti Karang Taruna', xTtd, doc.y, { width: 220 });
+      .text(`Pengurus inti ${pny.nama}`, xTtd, doc.y, { width: 220 });
     doc.moveDown(3.5);
     doc.font('Helvetica-Bold').text(d.disahkan.oleh, xTtd, doc.y, { width: 220, underline: true });
     doc.x = kiri;

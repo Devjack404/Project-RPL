@@ -114,6 +114,7 @@ async function dataSurat(db, suratId, cfg) {
     nomor: r.nomor_registrasi,
     tanggalTerbit: r.tanggal_terbit,
     desa: cfg.desa.nama,
+    penyelenggara: { nama: cfg.desa.karangTaruna, alamat: cfg.desa.alamat, vin: cfg.desa.vin },
     peserta: { nama: r.nama, dusunRw: r.dusun_rw },
     kelas: { nama: r.nama_kelas, jenis: r.jenis_keterampilan, mulai: r.tanggal_mulai, selesai: r.tanggal_selesai },
     jpSesi: sesi.map((x) => x.durasi_jp),

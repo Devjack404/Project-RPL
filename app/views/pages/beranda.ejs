@@ -1,0 +1,99 @@
+<%- include('../partials/head', {}) %>
+<%# Beranda tamu "/": perkenalan singkat lalu kelas yang sedang dibuka.
+    Dasar: matriks G1 5.3 (Pemuda "Lihat (kelas dibuka)") dan REQ-F09 (profil penyelenggara sebagai pengaturan
+    server, config/desa.js). Satu desa per pemasangan: tidak ada pilihan desa. Sengaja tanpa foto, testimoni,
+    atau galeri (tidak ada dasarnya di G1/G2) dan tanpa gambar agar ringan di Slow 3G (REQ-N04). %>
+<% var NADA = ['kelas-nada-1', 'kelas-nada-2', 'kelas-nada-3']; %>
+<% var jenisList = KELAS.map(function (k) { return k.jenis; }).filter(function (j, i, a) { return a.indexOf(j) === i; }); %>
+<% var kontak = DESA.kontak || {}; %>
+<% var waDigit = String(kontak.whatsapp || '').replace(/\D/g, '').replace(/^0/, '62'); %>
+<% var LANGKAH = [
+  { ikon: 'edit_note', judul: 'Daftar', teks: 'Pilih kelas, isi formulir dengan NIK, dan buat PIN 6 digit. Simpan kode peserta dari tanda terima.' },
+  { ikon: 'how_to_reg', judul: 'Tunggu seleksi', teks: 'Selektor memeriksa pendaftar sesuai urutan waktu daftar. Cek hasilnya dengan kode peserta dan PIN.' },
+  { ikon: 'event_available', judul: 'Ikut ' + JUMLAH_SESI + ' sesi', teks: 'Instruktur mencatat kehadiranmu di setiap sesi. Hadir minimal ' + MIN_HADIR + ' dari ' + JUMLAH_SESI + ' sesi.' },
+  { ikon: 'workspace_premium', judul: 'Uji praktik', teks: 'Nilai minimal 75. Peserta yang lulus mendapat Surat Keterangan Hasil Pelatihan dari Karang Taruna.' },
+]; %>
+<%- include('../partials/top-app-bar', { bar: { title: 'DayaMuda',
+      actions: [{ icon: 'description', label: 'Cek status pendaftaran', href: '/pemuda/masuk' }, { icon: 'login', label: 'Masuk staf', href: '/staf/masuk' }] } }) %>
+
+<main class="page pb-12 pt-2 medium:pt-6">
+  <section class="beranda-hero" aria-labelledby="hero-judul">
+    <p class="text-label-l text-on-primary-container"><%= DESA.karangTaruna %></p>
+    <h2 id="hero-judul" class="mt-2 max-w-[720px] text-headline-m text-on-primary-container expanded:text-display-s">Pelatihan keterampilan gratis untuk pemuda <%= DESA.nama %></h2>
+    <p class="mt-3 max-w-[600px] text-body-l text-on-primary-container">
+      Untuk warga usia 18–29 tahun. Pilih kelas, daftar dari HP, lalu pantau hasil seleksi dan kehadiranmu di sini.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <%- include('../partials/button', { btn: { label: 'Lihat kelas yang dibuka', icon: 'arrow_downward', href: '#kelas-dibuka', size: 'lg' } }) %>
+      <%- include('../partials/button', { btn: { label: 'Cek status pendaftaran', variant: 'outlined', href: '/pemuda/masuk', size: 'lg' } }) %>
+    </div>
+  </section>
+
+  <section class="mt-10" aria-labelledby="cara-judul">
+    <h2 id="cara-judul" class="text-title-l text-on-surface">Cara ikut</h2>
+    <ol class="beranda-langkah mt-4">
+    <% LANGKAH.forEach(function (l, i) { %>
+      <li class="beranda-langkah-item">
+        <span class="beranda-langkah-ikon"><%- icon(l.ikon) %></span>
+        <div class="min-w-0">
+          <p class="text-label-m text-on-surface-variant">Langkah <%= i + 1 %></p>
+          <h3 class="text-title-m text-on-surface"><%= l.judul %></h3>
+          <p class="mt-1 text-body-m text-on-surface-variant"><%= l.teks %></p>
+        </div>
+      </li>
+    <% }) %>
+    </ol>
+  </section>
+
+  <section id="kelas-dibuka" class="mt-10 scroll-mt-20" aria-labelledby="kelas-judul">
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <h2 id="kelas-judul" class="text-title-l text-on-surface">Kelas yang sedang dibuka</h2>
+        <p class="mt-1 text-body-m text-on-surface-variant">
+          <%= jumlahDibuka %> kelas masih menerima pendaftar<%= jumlahPenuh ? ' · ' + jumlahPenuh + ' kelas sudah penuh' : '' %>
+        </p>
+      </div>
+      <% if (jumlahDibuka + jumlahPenuh > KELAS.length) { %>
+        <%- include('../partials/button', { btn: { label: 'Lihat semua kelas', variant: 'text', icon: 'arrow_forward', href: '/kelas' } }) %>
+      <% } %>
+    </div>
+  <% if (!KELAS.length) { %>
+    <div class="mt-4"><%- include('../partials/banner', { banner: { tone: 'info', icon: 'info', title: 'Belum ada kelas yang dibuka',
+          text: 'Pendaftaran akan dibuka bila ada kelas baru. Tanyakan jadwalnya ke pengurus ' + DESA.karangTaruna + '.' } }) %></div>
+  <% } else { %>
+    <ul class="kelas-grid mt-4" aria-label="Kelas yang sedang dibuka">
+    <% KELAS.forEach(function (k) { %>
+      <%- include('../partials/kelas-card', { kartu: { k: k, nada: NADA[jenisList.indexOf(k.jenis) % NADA.length] } }) %>
+    <% }) %>
+    </ul>
+  <% } %>
+  </section>
+
+  <section class="beranda-penyelenggara mt-10" aria-labelledby="penyelenggara-judul">
+    <span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-secondary-container text-on-secondary-container"><%- icon('groups') %></span>
+    <div class="min-w-0 flex-1">
+      <p class="text-label-l text-on-surface-variant">Penyelenggara</p>
+      <h2 id="penyelenggara-judul" class="text-title-l text-on-surface"><%= DESA.karangTaruna %></h2>
+      <ul class="mt-3 flex flex-col gap-2 text-body-m text-on-surface-variant">
+        <% if (DESA.alamat) { %>
+        <li class="flex items-start gap-2"><%- icon('location_on', { cls: 'icon-20 mt-px flex-none text-primary' }) %><span><%= DESA.alamat %></span></li>
+        <% } %>
+        <% if (kontak.whatsapp) { %>
+        <li class="flex items-start gap-2"><%- icon('chat', { cls: 'icon-20 mt-px flex-none text-primary' }) %>
+          <span>WhatsApp <a class="text-primary underline underline-offset-2" href="https://wa.me/<%= waDigit %>" rel="noopener"><%= kontak.whatsapp %></a></span></li>
+        <% } %>
+        <% if (kontak.email) { %>
+        <li class="flex items-start gap-2"><%- icon('mail', { cls: 'icon-20 mt-px flex-none text-primary' }) %>
+          <span><a class="text-primary underline underline-offset-2" href="mailto:<%= kontak.email %>"><%= kontak.email %></a></span></li>
+        <% } %>
+      </ul>
+      <p class="mt-3 text-body-s text-on-surface-variant">Ada pertanyaan tentang kelas atau jadwal? Hubungi pengurus, atau datang ke Selektor di balai desa untuk dibantu mendaftar.</p>
+    </div>
+  </section>
+
+  <nav class="mt-8 flex flex-wrap items-center justify-center gap-2 border-t border-outline-variant pt-4 medium:justify-end" aria-label="Tautan lain">
+    <%- include('../partials/button', { btn: { label: 'Cek status pendaftaran', variant: 'text', icon: 'description', href: '/pemuda/masuk' } }) %>
+    <%- include('../partials/button', { btn: { label: 'Masuk staf', variant: 'text', icon: 'login', href: '/staf/masuk' } }) %>
+  </nav>
+</main>
+<%- include('../partials/foot') %>

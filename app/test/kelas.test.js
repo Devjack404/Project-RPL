@@ -53,6 +53,41 @@ test('dashboard pilih kelas (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD
     assert.match(h.teks, /Servis Ponsel[\s\S]*?<strong[^>]*>19<\/strong> <span[^>]*>tempat tersisa/);
   });
 
+  await t.test('beranda tamu "/": perkenalan, hanya kelas DIBUKA (maks 3), profil penyelenggara dari pengaturan', async () => {
+    const h = await api(srv.url, '/');
+    assert.equal(h.status, 200);
+    assert.match(h.teks, new RegExp(`Pelatihan keterampilan gratis untuk pemuda ${cfg.desa.nama}`));
+    assert.match(h.teks, /Cara ikut/);
+    assert.match(h.teks, /Hadir minimal 8 dari 10 sesi/);
+    const desain = await idKelas('Desain Grafis dengan HP');
+    assert.ok(!h.teks.includes('Desain Grafis dengan HP'), 'kelas KUOTA_PENUH tidak tampil di beranda');
+    assert.ok(!h.teks.includes(`href="/pendaftaran?kelas=${desain}"`));
+    const kartu = h.teks.match(/class="kelas-card"/g) || [];
+    assert.ok(kartu.length >= 1 && kartu.length <= 3, `jumlah kartu ${kartu.length}`);
+    assert.match(h.teks, /kelas masih menerima pendaftar · 1 kelas sudah penuh/);
+    assert.ok(h.teks.includes('href="/kelas"'), 'tautan ke semua kelas');
+    for (const jalur of ['/pemuda/masuk', '/staf/masuk']) assert.ok(h.teks.includes(`href="${jalur}"`), jalur);
+    assert.ok(h.teks.includes(cfg.desa.karangTaruna));
+    assert.ok(h.teks.includes(cfg.desa.alamat));
+    assert.doesNotMatch(h.teks, /<select|pilih desa/i, 'satu desa per pemasangan: tanpa pilihan desa');
+  });
+
+  await t.test('beranda: profil penyelenggara mengikuti config/desa.js; kontak kosong tidak tampil', async () => {
+    const desa = { ...cfg.desa, nama: 'Desa Contoh', karangTaruna: 'Karang Taruna Tunas Contoh', alamat: 'Jl. Uji No. 9',
+      kontak: { whatsapp: '0811-2222-333', email: '' }, vin: '' };
+    const lain = await jalankan(db.poolApp, cfgUji({ desa }), () => JAM);
+    try {
+      const h = await api(lain.url, '/');
+      assert.match(h.teks, /Karang Taruna Tunas Contoh/);
+      assert.match(h.teks, /untuk pemuda Desa Contoh/);
+      assert.match(h.teks, /Jl\. Uji No\. 9/);
+      assert.ok(h.teks.includes('href="https://wa.me/628112222333"'));
+      assert.doesNotMatch(h.teks, /mailto:/);
+      const k = await api(lain.url, '/kelas');
+      assert.match(k.teks, /Karang Taruna Tunas Contoh/);
+    } finally { await lain.tutup(); }
+  });
+
   await t.test('alamat silabus lama /kelas/:id sudah tidak ada → 404', async () => {
     for (const jalur of ['/kelas/1', '/kelas/abc']) {
       const r = await api(srv.url, jalur);

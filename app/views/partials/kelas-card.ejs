@@ -1,0 +1,40 @@
+<%# Kartu kelas M3 (outlined) untuk tamu dan Pemuda: dipakai /kelas dan beranda "/".
+    kartu: { k (kelas dari kelasPublik), nada ('kelas-nada-1|2|3'), xShow (opsional, ekspresi Alpine) } %>
+<% var IKON_JENIS = { 'Tata busana': 'apparel', 'Elektronika': 'build', 'Perikanan': 'phishing', 'Desain dan multimedia': 'palette', 'Tata boga': 'restaurant' }; %>
+<% var k = kartu.k, penuh = k.status !== 'DIBUKA', terisi = Math.round(100 * (k.kuota - k.sisa) / k.kuota); %>
+<li class="kelas-card" <% if (kartu.xShow) { %>x-show="<%= kartu.xShow %>"<% } %> aria-labelledby="kelas-<%= k.id %>-nama">
+  <div class="kelas-media <%= kartu.nada %>">
+    <span class="kelas-media-ikon"><%- icon(IKON_JENIS[k.jenis] || 'school', { cls: 'icon-36' }) %></span>
+    <% if (penuh) { %><span class="ml-auto"><%- include('status-chip', { chip: { code: 'KUOTA_PENUH', small: true } }) %></span><% } %>
+  </div>
+  <div class="flex flex-1 flex-col gap-3 p-4">
+    <div>
+      <p class="text-label-l text-on-surface-variant"><%= k.jenis %></p>
+      <h3 id="kelas-<%= k.id %>-nama" class="mt-0.5 text-title-l text-on-surface"><%= k.nama %></h3>
+    </div>
+    <ul class="flex flex-col gap-1.5 text-body-m text-on-surface-variant">
+      <li class="flex items-center gap-2"><%- icon('calendar_month', { cls: 'icon-18 text-primary' }) %><span><%= k.mulai %> – <%= k.selesai %></span></li>
+      <li class="flex items-center gap-2"><%- icon('schedule', { cls: 'icon-18 text-primary' }) %><span><%= k.jumlahSesi %> sesi · <%= k.totalJp %> JP</span></li>
+      <li class="flex items-center gap-2"><%- icon('person', { cls: 'icon-18 text-primary' }) %><span>Instruktur <%= k.instruktur %></span></li>
+    </ul>
+    <div class="mt-auto pt-1">
+      <p class="flex items-baseline justify-between gap-2 text-body-m">
+        <% if (penuh) { %>
+          <span class="text-on-surface-variant">Tidak ada tempat tersisa</span>
+        <% } else { %>
+          <span><strong class="text-title-m text-primary"><%= k.sisa %></strong> <span class="text-on-surface-variant">tempat tersisa</span></span>
+        <% } %>
+        <span class="text-body-s text-on-surface-variant">kuota <%= k.kuota %></span>
+      </p>
+      <div class="progress mt-2" role="presentation"><span style="width: <%= penuh ? 100 : terisi %>%"></span></div>
+    </div>
+  </div>
+  <div class="flex flex-wrap items-center justify-end gap-2 px-4 pb-4">
+    <% if (penuh) { %>
+      <%- include('button', { btn: { label: 'Kuota penuh', disabled: true } }) %>
+    <% } else { %>
+      <%- include('button', { btn: { label: 'Daftar sekarang', href: '/pendaftaran?kelas=' + k.id,
+            attrs: 'aria-describedby="kelas-' + k.id + '-nama"' } }) %>
+    <% } %>
+  </div>
+</li>

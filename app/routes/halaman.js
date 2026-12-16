@@ -14,6 +14,10 @@ const { SINGKATAN_ZONA } = require('../lib/waktu');
 const { formatWaktu } = require('../lib/waktu');
 const { halamanPeran, berandaPeran, jalurAman } = require('../middleware/peran');
 const { tampilGalat } = require('../lib/halaman-galat');
+const { JUMLAH_SESI, MIN_HADIR } = require('../lib/kelulusan');
+
+/** Kartu kelas di beranda; sisanya lewat tautan "Lihat semua kelas" ke /kelas. */
+const BERANDA_MAKS_KELAS = 3;
 
 function halamanRouter({ pool, cfg, jam }) {
   const r = express.Router();
@@ -36,12 +40,21 @@ function halamanRouter({ pool, cfg, jam }) {
     });
   });
 
-  // Beranda: staf ke halaman awal perannya, Pemuda yang sudah masuk ke statusnya, tamu ke dashboard pilih kelas.
+  // Beranda: staf ke halaman awal perannya, Pemuda yang sudah masuk ke statusnya.
+  // Tamu melihat halaman perkenalan: program, cara ikut, kelas yang sedang DIBUKA (matriks G1 5.3 Pemuda
+  // "Lihat (kelas dibuka)"), dan profil penyelenggara dari config/desa.js (REQ-F09, pengaturan server).
   // (Halaman peta "Prototipe DayaMuda" dan katalog /komponen dihapus 12 Des 2026 atas keputusan Deveror.)
-  r.get('/', (req, res) => {
+  r.get('/', async (req, res, next) => {
     if (req.pengguna) return res.redirect(berandaPeran(req.pengguna.peran));
     if (req.peserta) return res.redirect('/pemuda/status');
-    return res.redirect('/kelas');
+    try {
+      const semua = await kelasPublik(pool);
+      const dibuka = semua.filter((k) => k.status === 'DIBUKA');
+      return res.render('pages/beranda', {
+        title: 'Beranda', DESA: cfg.desa, KELAS: dibuka.slice(0, BERANDA_MAKS_KELAS), jumlahDibuka: dibuka.length,
+        jumlahPenuh: semua.length - dibuka.length, JUMLAH_SESI, MIN_HADIR,
+      });
+    } catch (err) { return next(err); }
   });
 
   // ---- Daftar kelas dibuka (matriks G1 5.3: Pemuda "Lihat (kelas dibuka)") ----

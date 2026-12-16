@@ -87,7 +87,7 @@ Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`,
 
 | Halaman | Catatan |
 |---|---|
-| `/` | tamu → `/kelas`; staf → halaman awal perannya; Pemuda yang sudah masuk → `/pemuda/status` |
+| `/` | **beranda tamu** (16 Des 2026): perkenalan program, cara ikut (4 langkah), maks 3 kelas DIBUKA dengan **Daftar sekarang** + tautan ke `/kelas`, profil penyelenggara (REQ-F09), tautan Cek status dan Masuk staf. Staf → halaman awal perannya; Pemuda yang sudah masuk → `/pemuda/status` |
 | `/kelas` | daftar kelas (UC-01 "Lihat daftar kelas", matriks G1 5.3): kartu kelas DIBUKA lalu KUOTA_PENUH, chip saring jenis keterampilan, tombol **Daftar sekarang** |
 | `/pendaftaran?kelas=` | formulir pendaftaran (tidak berubah); `?kelas=` memilih kelas itu bila DIBUKA, selain itu kelas DIBUKA pertama |
 | `/pemuda/masuk` | cek status dengan kode peserta + PIN |
@@ -247,9 +247,13 @@ Galat selalu `{ "status": "error", "error": { "code", "message", "field"? } }`. 
 
 - Token warna: `npm run tokens` membangkitkan `theme/m3-colors.json` dari seed `#6750A4` (ungu baseline M3, sesuai desain Pen.dev; + success/warning yang dikalemkan).
 - Komponen (partial EJS): `views/partials/`. Katalog `/komponen` sudah dihapus (12 Des 2026).
-- Beranda `/` tidak punya halaman sendiri: tamu dialihkan ke `/pendaftaran` (top app bar punya pintasan Masuk staf,
-  di bawah formulir ada tautan Cek status pendaftaran dan Masuk staf), staf ke halaman awal perannya, Pemuda yang
-  sudah masuk ke `/pemuda/status`.
+- Beranda `/` (16 Des 2026): halaman perkenalan untuk tamu (`views/pages/beranda.ejs`), tanpa gambar, testimoni, atau
+  galeri. Kartu kelas dipakai bersama `/kelas` lewat `views/partials/kelas-card.ejs`. Staf ke halaman awal perannya,
+  Pemuda yang sudah masuk ke `/pemuda/status`.
+- Profil penyelenggara (REQ-F09) ada di `config/desa.js`: nama desa, kode kecamatan, dusun/RW, nama Karang Taruna,
+  alamat, kontak (WhatsApp, email), VIN (boleh kosong). **Satu pemasangan = satu desa**; tidak ada pilihan desa dan
+  tidak ada menu pengaturan di aplikasi. Yang mengubah berkas ini adalah orang yang memasang server; jalankan ulang
+  server sesudahnya. Dipakai di beranda, `/kelas`, persetujuan data di formulir, dan kop Surat Keterangan Hasil Pelatihan.
 - Label status Bahasa Indonesia: `lib/labels.js` (kode enum tidak tampil ke pengguna).
 - **Halaman galat (12 Des 2026):** `views/pages/galat.ejs` + `lib/halaman-galat.js` (`tampilGalat(req, res, status, ubah)`)
   menggantikan `terlarang.ejs` dan semua jawaban teks polos di halaman. Angka kode (display large) di wadah tonal 28 px

@@ -124,7 +124,7 @@
     <div class="field <%= errors.persetujuan ? 'field-error' : '' %>" data-field="persetujuan">
       <label class="choice items-start py-3">
         <input type="checkbox" name="persetujuan" class="mt-0.5" aria-describedby="persetujuan-support" <%= form.persetujuan ? 'checked' : '' %>>
-        <span class="text-body-m text-on-surface">Saya setuju data ini dipakai Karang Taruna <%= DESA.nama %> hanya untuk seleksi dan pelaksanaan pelatihan.</span>
+        <span class="text-body-m text-on-surface">Saya setuju data ini dipakai <%= DESA.karangTaruna %> hanya untuk seleksi dan pelaksanaan pelatihan.</span>
       </label>
       <p id="persetujuan-support" class="field-support" data-default="">
         <span data-support><%= errors.persetujuan || '' %></span>

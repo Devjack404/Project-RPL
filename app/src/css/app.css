@@ -412,6 +412,18 @@
   .kelas-nada-2 { @apply bg-tertiary-container text-on-tertiary-container; }
   .kelas-nada-3 { @apply bg-secondary-container text-on-secondary-container; }
 
+  /* ---------- Beranda tamu "/" (G1 5.3 kelas dibuka + REQ-F09 profil penyelenggara) ----------
+     Hero = permukaan primary-container bentuk xl, tanpa gambar (Slow 3G). Langkah: 1 kolom di compact,
+     2 di medium, 4 di large. Kartu kelas memakai .kelas-card yang sama dengan /kelas. */
+  .beranda-hero { @apply rounded-xl bg-primary-container px-5 py-8; }
+  @media (min-width: 840px) { .beranda-hero { @apply px-10 py-12; } }
+  .beranda-langkah { @apply grid gap-3; }
+  @media (min-width: 600px) { .beranda-langkah { @apply grid-cols-2 gap-4; } }
+  @media (min-width: 1200px) { .beranda-langkah { @apply grid-cols-4; } }
+  .beranda-langkah-item { @apply flex gap-4 rounded-md bg-surface-container-low p-4; }
+  .beranda-langkah-ikon { @apply flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary text-on-primary; }
+  .beranda-penyelenggara { @apply flex flex-col gap-4 rounded-md border border-outline-variant bg-surface-container-lowest p-4 medium:flex-row medium:p-6; }
+
   /* Panel (pane) di layar lebar: permukaan lowest + garis, bentuk xl. Bukan kartu: boleh berisi kartu. */
   @media (min-width: 600px) {
     .pane { @apply rounded-xl border border-outline-variant bg-surface-container-lowest p-8; }
