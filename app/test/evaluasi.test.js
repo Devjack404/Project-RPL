@@ -1,5 +1,6 @@
 // Uji integrasi nilai praktik dan kelulusan (REQ-F04, REQ-D02, REQ-D05) dengan MariaDB sungguhan.
 // TC-002: 8 HADIR dan nilai 74,90 → TIDAK_LULUS; pengesahan oleh Pengurus inti tercatat di audit.
+// Pengesahan per pendaftaran sesuai G2: POST /api/v1/evaluasi/{pendaftaran_id}/pengesahan; data belum lengkap → 422.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { adaDb, cfgUji, siapkanDb, jalankan, api, isian, SANDI_UJI } = require('./bantu');
@@ -31,8 +32,7 @@ test('nilai praktik dan kelulusan (integrasi MariaDB)', { skip: !adaDb && 'DB_PA
   const masuk = async (username) => (await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username, sandi: SANDI_UJI } })).cookie;
   const q = (sql, p = []) => db.poolMigrasi.query(sql, p);
   const isiNilai = (id, nilai, cookie) => api(srv.url, `/api/v1/evaluasi/${id}`, { method: 'PUT', body: { nilai_praktik: nilai }, cookie });
-  const sahkan = (versi, cookie, kelas = 1) => api(srv.url, `/api/v1/kelas/${kelas}/pengesahan`, { method: 'POST', body: { versi_rekap: versi }, cookie });
-  const versiDari = (html) => (/versi&#34;:&#34;([0-9a-f]{16})/.exec(html) || [])[1];
+  const sahkan = (id, cookie) => api(srv.url, `/api/v1/evaluasi/${id}/pengesahan`, { method: 'POST', body: {}, cookie });
   const auditEvaluasi = () => q("SELECT * FROM audit_log WHERE entitas = 'EVALUASI' ORDER BY audit_id");
 
   const selektor = await masuk('selektor');
@@ -85,7 +85,7 @@ test('nilai praktik dan kelulusan (integrasi MariaDB)', { skip: !adaDb && 'DB_PA
 
   await t.test('akses peran: Instruktur dan Selektor tidak bisa mengesahkan; Instruktur hanya melihat rekap', async () => {
     for (const cookie of [instruktur, selektor]) {
-      const r = await sahkan('0123456789abcdef', cookie);
+      const r = await sahkan(ids[0], cookie);
       assert.equal(r.status, 403);
       assert.equal(r.json.error.code, 'ERR_FORBIDDEN_ROLE');
     }
@@ -153,44 +153,66 @@ test('nilai praktik dan kelulusan (integrasi MariaDB)', { skip: !adaDb && 'DB_PA
     assert.equal(e.disahkan_oleh, null);
   });
 
-  await t.test('REQ-D02 (3): data belum lengkap → Sahkan tidak aktif dan ditolak server; label tanpa kode mentah', async () => {
+  await t.test('REQ-D02 (3): data belum lengkap → Sahkan peserta itu tidak aktif dan ditolak 422; label tanpa kode mentah', async () => {
     const h = await api(srv.url, '/pengurus/kelulusan', { cookie: pengurus });
     assert.equal(h.status, 200);
-    assert.match(h.teks, /<button[^>]*\sdisabled\s[^>]*data-sahkan/);
-    assert.match(h.teks, /Presensi 10 sesi atau nilai belum lengkap \(2 peserta\)/);
+    for (const id of [E, F]) assert.match(h.teks, new RegExp(`<button[^>]*\\sdisabled\\s[^>]*data-sahkan="${id}"`), `Sahkan ${id} nonaktif`);
+    assert.doesNotMatch(h.teks, new RegExp(`<button[^>]*\\sdisabled\\s[^>]*data-sahkan="${A}"`), 'Sahkan A aktif');
     assert.match(h.teks, /Presensi baru 9 dari 10 sesi/);
     assert.match(h.teks, /Nilai belum diisi/);
     assert.match(h.teks, /Tidak lulus/);
+    assert.match(h.teks, /Menunggu pengesahan/);
     assert.doesNotMatch(h.teks, KODE_MENTAH);
     assert.doesNotMatch((await api(srv.url, '/instruktur/nilai', { cookie: instruktur })).teks, KODE_MENTAH);
 
-    const r = await sahkan(versiDari(h.teks), pengurus);
-    assert.equal(r.status, 409);
-    assert.equal(r.json.error.code, 'ERR_NOT_EVALUABLE');
-    assert.match(r.json.error.message, /Presensi 10 sesi atau nilai belum lengkap/);
+    for (const id of [E, F]) {
+      const r = await sahkan(id, pengurus);
+      assert.equal(r.status, 422);
+      assert.equal(r.json.error.code, 'ERR_EVALUATION_INCOMPLETE');
+      assert.match(r.json.error.message, /Presensi 10 sesi atau nilai belum lengkap/);
+    }
+    const bukan = await sahkan(menunggu, pengurus);
+    assert.equal(bukan.status, 409);
+    assert.equal(bukan.json.error.code, 'ERR_NOT_ACCEPTED_PARTICIPANT');
     assert.equal((await q('SELECT COUNT(*) n FROM evaluasi_praktik WHERE disahkan_oleh IS NOT NULL'))[0].n, 0);
   });
 
-  await t.test('pengesahan ditolak bila data berubah sejak rekap dibuka', async () => {
+  await t.test('pengesahan menghitung ulang dari data terbaru; hanya peserta yang disahkan yang terkunci', async () => {
     assert.equal((await isiNilai(F, '80', instruktur)).status, 200);
-    const lama = versiDari((await api(srv.url, '/pengurus/kelulusan', { cookie: pengurus })).teks);
     // Presensi sesi 10 peserta E baru terkirim dari HP Instruktur.
     const kirim = await api(srv.url, '/api/v1/presensi/batch-sync', { method: 'POST', cookie: instruktur, body: {
       kelas_id: 1, sesi_id: sesi[9], presensi_items: [{ pendaftaran_id: E, status_hadir: 'HADIR', sync_key: `UJI-${E}-9-hp`, dicatat_pada: '2027-02-04T02:00:00.000Z' }],
     } });
     assert.equal(kirim.json.data.berhasil_disimpan, 1);
-    const r = await sahkan(lama, pengurus);
-    assert.equal(r.status, 409);
-    assert.equal(r.json.error.code, 'ERR_DATA_CHANGED');
+    const r = await sahkan(E, pengurus);
+    assert.equal(r.status, 200, JSON.stringify(r.json));
+    assert.equal(r.json.data.pendaftaran_id, E);
+    assert.equal(r.json.data.status_kelulusan, 'LULUS', 'presensi sesi 10 menyusul');
+    assert.equal(r.json.data.boleh_diberi_surat, true);
+
+    const kunci = await isiNilai(E, '90', instruktur);
+    assert.equal(kunci.status, 409);
+    assert.equal(kunci.json.error.code, 'ERR_RESULT_APPROVED');
+    assert.equal((await isiNilai(B, '75', instruktur)).status, 200, 'peserta lain masih bisa dinilai');
+    const n = await api(srv.url, '/instruktur/nilai', { cookie: instruktur });
+    assert.match(n.teks, /1 peserta sudah disahkan hasilnya/);
+    const h = await api(srv.url, '/pengurus/kelulusan', { cookie: pengurus });
+    assert.match(h.teks, /1 dari 10 peserta sudah disahkan/);
+    assert.match(h.teks, /Disahkan Rahmat Hidayat/);
+    // Pengesahan tidak menerbitkan surat; surat diterbitkan lewat tombol tersendiri (POST /api/v1/surat).
+    assert.match(h.teks, new RegExp(`data-terbitkan="${E}"`));
+    assert.equal((await q('SELECT COUNT(*) n FROM surat_hasil'))[0].n, 0);
   });
 
   await t.test('TC-002: 8 HADIR + 74,90 → TIDAK_LULUS; pengesahan Pengurus inti tercatat', async () => {
     const h = await api(srv.url, '/pengurus/kelulusan', { cookie: pengurus });
     assert.doesNotMatch(h.teks, /<button[^>]*\sdisabled\s[^>]*data-sahkan/, 'Sahkan aktif saat data lengkap');
-    const r = await sahkan(versiDari(h.teks), pengurus);
-    assert.equal(r.status, 200, JSON.stringify(r.json));
-    assert.deepEqual({ ...r.json.data, disahkan_pada: undefined },
-      { kelas_id: 1, disahkan: 10, lulus: 7, tidak_lulus: 3, surat_terbit: 7, disahkan_pada: undefined });
+    const a0 = await sahkan(A, pengurus);
+    assert.equal(a0.status, 200, JSON.stringify(a0.json));
+    assert.equal(a0.json.data.status_kelulusan, 'TIDAK_LULUS');
+    assert.equal(a0.json.data.tampil.label, 'Tidak lulus');
+    assert.equal(a0.json.data.boleh_diberi_surat, false);
+    for (const id of ids) if (id !== A && id !== E) assert.equal((await sahkan(id, pengurus)).status, 200, `sahkan ${id}`);
 
     const [a] = await q('SELECT evaluasi_id, status_kelulusan, disahkan_oleh, disahkan_pada FROM evaluasi_praktik WHERE pendaftaran_id = ?', [A]);
     assert.equal(a.status_kelulusan, 'TIDAK_LULUS');
@@ -221,7 +243,8 @@ test('nilai praktik dan kelulusan (integrasi MariaDB)', { skip: !adaDb && 'DB_PA
     assert.match(h.teks, /Hasil sudah disahkan/);
     assert.match(h.teks, /Rahmat Hidayat/);
     assert.doesNotMatch(h.teks, /data-sahkan/);
-    const ulang = await sahkan(versiDari(h.teks), pengurus);
+    assert.equal((h.teks.match(/data-terbitkan="/g) || []).length, 7, 'Terbitkan surat hanya untuk 7 peserta LULUS');
+    const ulang = await sahkan(A, pengurus);
     assert.equal(ulang.status, 409);
     assert.equal(ulang.json.error.code, 'ERR_ALREADY_APPROVED');
 

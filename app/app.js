@@ -34,6 +34,7 @@ function buatApp({ pool, cfg, jam = () => new Date(), log = console }) {
   app.locals.status = status;
   app.locals.NAMA_PERAN = NAMA_PERAN;
   app.locals.navUtama = navUtama;
+  Object.assign(app.locals, require('./lib/kelas'));
   app.locals.aset = aset;
   app.locals.formatTanggal = formatTanggal;
   app.locals.angka = (n, digit = 2) =>

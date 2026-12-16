@@ -177,6 +177,14 @@ function apiRouter({ pool, cfg, jam, log = console }) {
     } catch (err) { next(err); }
   });
 
+  // ---- Mengundurkan diri (REQ-F08, UC-10, P-1.3) · Pemuda pemilik pendaftaran ----
+  r.post('/pendaftaran/:id/pengunduran-diri', pemuda.wajibPemuda, async (req, res, next) => {
+    try {
+      const data = await pendaftaran.undurkanDiri(pool, Number(req.params.id), req.body, { pesertaId: req.peserta.id, sekarang: jam() });
+      res.json({ status: 'success', data });
+    } catch (err) { next(err); }
+  });
+
   r.get('/auth/saya', wajibMasuk, (req, res) => {
     res.json({ status: 'success', data: { nama: req.pengguna.nama, username: req.pengguna.username, peran: req.pengguna.peran } });
   });

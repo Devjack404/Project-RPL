@@ -1,0 +1,6 @@
+<%# Isi dialog mengundurkan diri (REQ-F08): alasan boleh kosong; dicatat di jejak audit. %>
+<p class="dialog-body">Kamu akan keluar dari kelas <strong x-text="kelas"></strong>. Tempatmu tidak akan diisi pendaftar lain, dan keputusan ini tidak bisa dibatalkan.</p>
+<div class="mt-4">
+  <%- include('../../partials/text-field', { field: { id: 'alasan-mundur', name: 'alasan', label: 'Alasan (boleh kosong)', rows: 2,
+        maxlength: 255, surface: 'high', support: 'Contoh: mendapat pekerjaan di luar desa.', attrs: 'x-model="alasan"' } }) %>
+</div>

@@ -64,8 +64,8 @@ test('halaman 404 dan 403 per peran (integrasi MariaDB)', { skip: !adaDb && 'DB_
     const post = await fetch(srv.url + '/tidak-ada', { method: 'POST', redirect: 'manual' });
     assert.equal(post.status, 404);
     assert.match(await post.text(), /Halaman tidak ditemukan/);
-    // Data kelas yang tidak ada memakai halaman yang sama dengan judul khusus.
-    cekHalaman(await api(srv.url, '/kelas/999999'), 404, { judul: /Kelas tidak ditemukan/, kembali: '/kelas', rail: false });
+    // Halaman silabus /kelas/:id sudah dihapus (di luar G1/G2): alamatnya kini 404 biasa.
+    cekHalaman(await api(srv.url, '/kelas/999999'), 404, { judul: /Halaman tidak ditemukan/, kembali: '/kelas', rail: false });
   });
 
   await t.test('staf: 404 dengan rail perannya, tombol ke halaman awal peran', async () => {

@@ -1,0 +1,65 @@
+<%# Laporan ringkas kegiatan (REQ-F07, UC-09, P-4) · Pengurus inti.
+    Rekap per kelas: pendaftar, disetujui, ditolak, mundur, rata-rata kehadiran, lulus, tidak lulus.
+    Tidak memuat NIK sama sekali (kriteria 1); angka dihitung langsung dari tabel (kriteria 2). %>
+<%- include('../partials/head', { rail: Object.assign(navUtama(pengguna.peran, 'laporan'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
+<%- include('../partials/top-app-bar', { bar: { title: 'Laporan' } }) %>
+<% var aktifId = lap ? lap.kelas.id : null; %>
+<main class="page pb-16 pt-2">
+  <p class="text-body-s text-on-surface-variant">Masuk sebagai <strong class="text-on-surface"><%= pengguna.nama %></strong> · <%= NAMA_PERAN[pengguna.peran] %></p>
+
+  <div class="mt-4 flex items-start gap-3">
+    <span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-primary-container text-on-primary-container"><%- icon('summarize') %></span>
+    <div class="min-w-0">
+      <h2 class="text-headline-s">Laporan ringkas kegiatan</h2>
+      <p class="text-body-m text-on-surface-variant">Rekap per kelas untuk laporan ke perangkat <%= DESA.nama %>. Tanpa NIK peserta.</p>
+    </div>
+  </div>
+
+  <% if (!lap) { %>
+    <section class="mt-10 text-center">
+      <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-surface-container-highest text-on-surface-variant"><%- icon('summarize', { cls: 'icon-36' }) %></span>
+      <h3 class="mt-4 text-title-l">Belum ada kelas yang dibuka</h3>
+      <p class="mt-1 text-body-m text-on-surface-variant">Laporan tersedia setelah kelas dibuka dan punya pendaftar.</p>
+    </section>
+  <% } else { %>
+    <% if (daftarKelas.length > 1) { %>
+      <nav class="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 medium:mx-0 medium:flex-wrap medium:px-0" aria-label="Pilih kelas">
+        <% daftarKelas.forEach(function (k) { var aktif = aktifId === k.id; %>
+          <a class="chip-hit" href="/pengurus/laporan?kelas=<%= k.id %>" <%- aktif ? 'aria-current="page"' : '' %>>
+            <span class="chip <%= aktif ? 'chip-selected' : '' %>"><% if (aktif) { %><%- icon('check') %><% } %><%= k.nama %></span></a>
+        <% }) %>
+      </nav>
+    <% } %>
+
+    <section class="card card-outlined mt-4 p-4" data-laporan="<%= lap.kelas.id %>">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-title-l"><%= lap.kelas.nama %></h3>
+          <p class="text-body-m text-on-surface-variant"><%= lap.kelas.jenis %> · <%= lap.kelas.mulai %> – <%= lap.kelas.selesai %> · Instruktur <%= lap.kelas.instruktur %></p>
+        </div>
+        <%- include('../partials/status-chip', { chip: { code: lap.kelas.status, small: true } }) %>
+      </div>
+
+      <h4 class="mt-5 text-title-s text-on-surface-variant">Pendaftaran</h4>
+      <dl class="mt-2 grid grid-cols-2 gap-3 medium:grid-cols-4">
+        <div class="rounded-md bg-surface-container p-3"><dt class="text-body-s text-on-surface-variant">Pendaftar</dt><dd class="text-headline-s" data-stat="pendaftar"><%= lap.pendaftar %></dd></div>
+        <div class="rounded-md bg-surface-container p-3"><dt class="text-body-s text-on-surface-variant">Disetujui</dt><dd class="text-headline-s" data-stat="disetujui"><%= lap.disetujui %> <span class="text-body-s text-on-surface-variant">/ <%= lap.kelas.kuota %></span></dd></div>
+        <div class="rounded-md bg-surface-container p-3"><dt class="text-body-s text-on-surface-variant">Ditolak</dt><dd class="text-headline-s" data-stat="ditolak"><%= lap.ditolak %></dd></div>
+        <div class="rounded-md bg-surface-container p-3"><dt class="text-body-s text-on-surface-variant">Mengundurkan diri</dt><dd class="text-headline-s" data-stat="mundur"><%= lap.mundur %></dd></div>
+      </dl>
+      <% if (lap.menunggu) { %><p class="mt-2 text-body-s text-on-surface-variant"><%= lap.menunggu %> pendaftaran masih menunggu seleksi.</p><% } %>
+
+      <h4 class="mt-5 text-title-s text-on-surface-variant">Kehadiran dan hasil</h4>
+      <dl class="mt-2 grid grid-cols-2 gap-3 medium:grid-cols-4">
+        <div class="rounded-md bg-surface-container p-3"><dt class="text-body-s text-on-surface-variant">Rata-rata kehadiran</dt>
+          <dd class="text-headline-s" data-stat="kehadiran"><%= lap.kehadiran.persen === null ? '–' : String(lap.kehadiran.persen).replace('.', ',') + '%' %></dd>
+          <% if (lap.kehadiran.rataSesi !== null) { %><dd class="text-body-s text-on-surface-variant"><%= String(lap.kehadiran.rataSesi).replace('.', ',') %> dari 10 sesi per peserta</dd><% } %></div>
+        <div class="rounded-md bg-surface-container p-3"><dt class="text-body-s text-on-surface-variant">Lulus</dt><dd class="text-headline-s" data-stat="lulus"><%= lap.lulus %></dd></div>
+        <div class="rounded-md bg-surface-container p-3"><dt class="text-body-s text-on-surface-variant">Tidak lulus</dt><dd class="text-headline-s" data-stat="tidak-lulus"><%= lap.tidakLulus %></dd></div>
+        <div class="rounded-md bg-surface-container p-3"><dt class="text-body-s text-on-surface-variant">Belum disahkan</dt><dd class="text-headline-s" data-stat="belum-sah"><%= lap.belumSah %></dd></div>
+      </dl>
+      <p class="mt-4 text-body-s text-on-surface-variant">Lulus dan tidak lulus dihitung dari hasil yang sudah disahkan Pengurus inti. Dibuat <%= lap.dibuat %>.</p>
+    </section>
+  <% } %>
+</main>
+<%- include('../partials/foot') %>

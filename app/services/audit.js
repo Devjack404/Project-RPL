@@ -27,6 +27,7 @@ const AKSI = {
   TOLAK: { label: 'Menolak pendaftaran', icon: 'cancel' },
   TOLAK_OTOMATIS: { label: 'Menolak otomatis', icon: 'block' },
   LIHAT_NIK: { label: 'Membuka NIK utuh', icon: 'visibility' },
+  UNDURKAN_DIRI: { label: 'Mengundurkan diri', icon: 'logout' },
   KUOTA_PENUH: { label: 'Menutup kelas karena kuota penuh', icon: 'groups' },
   KOREKSI_PRESENSI: { label: 'Mengoreksi presensi', icon: 'edit' },
   ISI_NILAI: { label: 'Mengisi nilai praktik', icon: 'edit_note' },

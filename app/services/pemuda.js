@@ -120,8 +120,13 @@ async function bentukPendaftaran(pool, r, { cfg, sekarang }) {
     nilai_praktik: nilai,
     hasil: hasilKode,
     disahkan_pada: sah ? formatWaktu(keDate(r.disahkan_pada), cfg.zonaWaktu) : null,
+    // REQ-F08: mundur boleh saat DIAJUKAN atau DISETUJUI dan kelas belum SELESAI (G2 state Pendaftaran);
+    // tidak lagi setelah hasilnya disahkan (hasil sah dan surat menempel pada pendaftaran yang DISETUJUI).
+    boleh_mundur: ['DIAJUKAN', 'DISETUJUI'].includes(r.status_pendaftaran) && r.status_kelas !== 'SELESAI' && !sah,
     surat: lulusSah ? {
-      tersedia: r.status_surat !== 'DIBATALKAN',
+      // Surat terbit lewat tombol "Terbitkan surat" Pengurus inti (G2 Gambar 6.7); sebelum itu belum ada nomor.
+      terbit: Boolean(r.nomor_registrasi),
+      tersedia: Boolean(r.nomor_registrasi) && r.status_surat !== 'DIBATALKAN',
       nomor_registrasi: r.nomor_registrasi || null,
       total_jp: r.total_jp ?? presensi.reduce((t, p) => t + p.jp, 0),
       tanggal_terbit: r.tanggal_terbit ? formatTanggal(r.tanggal_terbit) : null,

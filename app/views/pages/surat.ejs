@@ -1,0 +1,84 @@
+<%# Surat Keterangan Hasil Pelatihan untuk Pengurus inti (REQ-D06, UC-08; matriks G1 5.3 "Lihat", G2 6.7 no. 6 "terbitkan").
+    Daftar peserta yang hasilnya sudah disahkan LULUS. Yang belum punya surat mendapat tombol Terbitkan surat
+    (POST /api/v1/surat); yang sudah terbit bisa dilihat PDF-nya (GET /api/v1/surat/{id}/pdf). Tanpa NIK. %>
+<% var belum = d.surat.filter(function (s) { return !s.terbit; }).length;
+   var NAMA = Object.fromEntries(d.surat.map(function (s) { return [s.pendaftaranId, s.nama]; })); %>
+<%- include('../partials/head', { rail: Object.assign(navUtama(pengguna.peran, 'suratPengurus'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
+<div x-data="kelulusan(<%= JSON.stringify({ nama: NAMA }) %>)">
+<%- include('../partials/top-app-bar', { bar: { title: 'Surat', actions: [
+      { icon: 'verified', label: 'Kelulusan', href: '/pengurus/kelulusan', compact: true },
+      { icon: 'history', label: 'Jejak audit', href: '/pengurus/audit?jenis=surat', compact: true } ] } }) %>
+
+<main class="page pb-16 pt-2">
+  <p class="text-body-s text-on-surface-variant">Masuk sebagai <strong class="text-on-surface"><%= pengguna.nama %></strong> · <%= NAMA_PERAN[pengguna.peran] %></p>
+
+  <div class="mt-4 flex items-start gap-3">
+    <span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-primary-container text-on-primary-container"><%- icon('description') %></span>
+    <div class="min-w-0">
+      <h2 class="text-headline-s">Surat Keterangan Hasil Pelatihan</h2>
+      <p class="text-body-m text-on-surface-variant">Untuk peserta yang hasilnya sudah disahkan Lulus. Dokumen internal Karang Taruna, bukan sertifikat kompetensi.</p>
+    </div>
+  </div>
+
+  <% if (d.kelas.length > 1) { %>
+    <nav class="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 medium:mx-0 medium:flex-wrap medium:px-0" aria-label="Pilih kelas">
+      <a class="chip-hit" href="/pengurus/surat" <%- !d.kelasId ? 'aria-current="page"' : '' %>>
+        <span class="chip <%= !d.kelasId ? 'chip-selected' : '' %>"><% if (!d.kelasId) { %><%- icon('check') %><% } %>Semua kelas</span></a>
+      <% d.kelas.forEach(function (k) { var aktif = d.kelasId === k.id; %>
+        <a class="chip-hit" href="/pengurus/surat?kelas=<%= k.id %>" <%- aktif ? 'aria-current="page"' : '' %>>
+          <span class="chip <%= aktif ? 'chip-selected' : '' %>"><% if (aktif) { %><%- icon('check') %><% } %><%= k.nama %></span></a>
+      <% }) %>
+    </nav>
+  <% } %>
+
+  <% if (!d.surat.length) { %>
+    <section class="mt-10 text-center">
+      <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-surface-container-highest text-on-surface-variant"><%- icon('description', { cls: 'icon-36' }) %></span>
+      <h3 class="mt-4 text-title-l">Belum ada peserta yang disahkan Lulus</h3>
+      <p class="mt-1 text-body-m text-on-surface-variant">Surat bisa diterbitkan setelah hasil peserta disahkan di halaman Kelulusan.</p>
+    </section>
+  <% } else { %>
+    <p class="mt-4 text-body-m text-on-surface-variant"><%= d.surat.length - belum %> surat terbit<%= belum ? ' · ' + belum + ' menunggu diterbitkan' : '' %></p>
+    <div class="mt-3 data-table" style="--cols: minmax(0,1.3fr) minmax(0,1.2fr) 196px minmax(0,1.3fr)">
+      <div class="data-head" aria-hidden="true"><span>Peserta</span><span>Kelas</span><span>Nomor registrasi</span><span>Surat</span></div>
+      <ul class="flex flex-col gap-3 expanded:gap-0">
+        <% d.surat.forEach(function (s) { %>
+          <li class="card card-outlined data-row">
+            <div class="min-w-0">
+              <h3 class="truncate text-title-m expanded:text-body-l"><%= s.nama %></h3>
+              <p class="font-mono text-body-s text-on-surface-variant"><%= s.kode %></p>
+            </div>
+            <dl class="data-cells mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-m expanded:contents">
+              <dt class="text-on-surface-variant">Kelas</dt><dd><%= s.kelas %></dd>
+              <dt class="text-on-surface-variant">Nomor</dt><dd class="font-mono"><%= s.terbit ? s.terbit.nomor : '–' %></dd>
+            </dl>
+            <div class="mt-3 flex flex-col gap-1 expanded:mt-0">
+              <% if (s.terbit) { %>
+                <p class="text-body-s text-on-surface-variant">Terbit <%= s.terbit.tanggal %> · <%= s.terbit.totalJp %> JP</p>
+                <% if (s.terbit.status === 'TERBIT') { %>
+                  <a class="auth-link self-start" href="/api/v1/surat/<%= s.terbit.id %>/pdf" target="_blank" rel="noopener">Lihat PDF</a>
+                <% } else { %>
+                  <%- include('../partials/status-chip', { chip: { code: s.terbit.status, small: true } }) %>
+                <% } %>
+              <% } else { %>
+                <p class="text-body-s text-on-surface-variant">Disahkan <%= s.disahkan %></p>
+                <%- include('../partials/button', { btn: { label: 'Terbitkan surat', icon: 'description', cls: 'self-start',
+                      attrs: ':disabled="sibuk" @click="tanya(\'terbitkan\', ' + s.pendaftaranId + ')" data-terbitkan="' + s.pendaftaranId + '"' } }) %>
+              <% } %>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  <% } %>
+</main>
+
+<%- include('../partials/dialog', { dlg: { id: 'dlg-terbitkan', icon: 'description', headline: 'Terbitkan surat?',
+      content: '../pages/_parts/kelulusan-tanya', formAttrs: '@submit="kirim($event)"',
+      actions: [ { label: 'Batal', variant: 'text', type: 'submit', attrs: 'value="batal"' },
+                 { label: 'Terbitkan', variant: 'text', type: 'submit', attrs: 'value="ok"' } ] } }) %>
+<%- include('../partials/dialog', { dlg: { id: 'dlg-galat', icon: 'error', iconCls: 'text-error', headline: 'Belum bisa diproses',
+      content: '../pages/_parts/galat-isi', attrs: '@close="muatUlang()"',
+      actions: [ { label: 'Muat ulang', variant: 'text', type: 'submit', attrs: 'value="ok"' } ] } }) %>
+</div>
+<%- include('../partials/foot') %>

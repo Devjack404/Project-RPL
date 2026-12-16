@@ -18,6 +18,9 @@
         kuota: cfg.kuota,
         terisi: cfg.terisi,
         jumlah: cfg.jumlah,
+        // REQ-F10: peringatan bila peserta diterima < 20 (hanya saat kelas DIBUKA / KUOTA_PENUH; tidak memblokir).
+        cekPeringatan: !!cfg.cekPeringatan,
+        ambang: cfg.ambang || 20,
         target: { id: null, nama: '' },
         alasan: '',
         sibuk: false,

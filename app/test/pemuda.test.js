@@ -1,7 +1,9 @@
 // Uji integrasi Slice 5 dengan MariaDB sungguhan:
-// - presensi terkunci setelah pengesahan (keputusan sementara di luar G1, README);
+// - presensi terkunci per peserta setelah hasilnya disahkan (README);
 // - akses Pemuda REQ-F06: kode peserta + PIN, kunci 5× salah / 15 menit, hanya data sendiri (403), tanpa NIK;
-// - REQ-D06 Surat Keterangan Hasil Pelatihan (PDF). G1 belum punya kasus uji D06; usulan TC-006 ada di README.
+// - REQ-D06 Surat Keterangan Hasil Pelatihan (PDF): pengesahan per peserta (POST /api/v1/evaluasi/{id}/pengesahan),
+//   lalu Pengurus inti menerbitkan surat lewat tombol (POST /api/v1/surat), PDF di GET /api/v1/surat/{id}/pdf (G2 6.3, 6.7).
+//   G1 belum punya kasus uji D06; usulan TC-006 ada di README.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -155,32 +157,77 @@ test('akses Pemuda, kunci presensi, dan surat hasil (integrasi MariaDB)', { skip
     assert.equal((await q('SELECT COUNT(*) n FROM surat_hasil'))[0].n, 0);
   });
 
-  await t.test('REQ-D06 (2): pengesahan menerbitkan surat untuk yang LULUS: nomor unik berurutan, total JP = jumlah 10 sesi, audit', async () => {
-    const h = await api(srv.url, '/pengurus/kelulusan', { cookie: pengurus });
-    const versi = (/versi&#34;:&#34;([0-9a-f]{16})/.exec(h.teks) || [])[1];
-    const r = await api(srv.url, '/api/v1/kelas/1/pengesahan', { method: 'POST', body: { versi_rekap: versi }, cookie: pengurus });
-    assert.equal(r.status, 200, JSON.stringify(r.json));
-    assert.equal(r.json.data.lulus, 2);
-    assert.equal(r.json.data.surat_terbit, 2);
-    assert.equal(r.json.data.surat_ids, undefined, 'id internal tidak dikirim');
+  await t.test('REQ-D06 (2): pengesahan tidak menerbitkan surat; status Pemuda menampilkan "Surat belum diterbitkan"', async () => {
+    for (const k of ['lulus', 'tidakLulus', 'lulus2']) {
+      const r = await api(srv.url, `/api/v1/evaluasi/${P[k].id}/pengesahan`, { method: 'POST', body: {}, cookie: pengurus });
+      assert.equal(r.status, 200, JSON.stringify(r.json));
+    }
+    assert.equal((await q('SELECT COUNT(*) n FROM surat_hasil'))[0].n, 0);
+    const st = await api(srv.url, '/pemuda/status', { cookie: cookie.lulus });
+    assert.match(st.teks, /Surat belum diterbitkan/);
+    assert.match(st.teks, /Belum ada/);
+    assert.doesNotMatch(st.teks, /Unduh PDF/);
+    const r = await api(srv.url, `/pemuda/surat/${P.lulus.id}`, { cookie: cookie.lulus });
+    assert.equal(r.status, 409);
+    assert.match(r.teks, /surat belum diterbitkan Pengurus inti/);
+    // Halaman Surat Pengurus inti: dua peserta LULUS sah menunggu diterbitkan.
+    const h = await api(srv.url, '/pengurus/surat', { cookie: pengurus });
+    assert.equal(h.status, 200);
+    assert.match(h.teks, /0 surat terbit · 2 menunggu diterbitkan/);
+    for (const k of ['lulus', 'lulus2']) assert.ok(h.teks.includes(`data-terbitkan="${P[k].id}"`), k);
+    assert.ok(!h.teks.includes(`data-terbitkan="${P.tidakLulus.id}"`));
+    assert.doesNotMatch(h.teks, /\d{16}/);
+    assert.equal((await api(srv.url, '/pengurus/surat', { cookie: selektor })).status, 403);
+  });
+
+  await t.test('REQ-D06 (2): "Terbitkan surat" (POST /api/v1/surat): nomor unik berurutan, total JP = jumlah 10 sesi, audit STAF', async () => {
+    const terbit = (pendaftaran_id, c = pengurus) => api(srv.url, '/api/v1/surat', { method: 'POST', body: { pendaftaran_id }, cookie: c });
+    for (const c of [selektor, instruktur]) {
+      const r = await terbit(P.lulus.id, c);
+      assert.equal(r.status, 403);
+      assert.equal(r.json.error.code, 'ERR_FORBIDDEN_ROLE');
+    }
+    assert.equal((await terbit(P.lulus.id, cookie.lulus)).status, 401, 'Pemuda tidak bisa menerbitkan');
+    assert.equal((await terbit('abc')).status, 400);
+    assert.equal((await terbit(999999)).status, 404);
+    for (const k of ['tidakLulus', 'menunggu']) {
+      const r = await terbit(P[k].id);
+      assert.equal(r.status, 409, k);
+      assert.equal(r.json.error.code, 'ERR_LETTER_NOT_AVAILABLE');
+    }
+
+    const a = await terbit(P.lulus.id);
+    assert.equal(a.status, 201, JSON.stringify(a.json));
+    assert.equal(a.json.data.nomor_registrasi, 'SKHP/DM/2027/0001');
+    assert.equal(a.json.data.total_jp, 40);
+    const b = await terbit(P.lulus2.id);
+    assert.equal(b.json.data.nomor_registrasi, 'SKHP/DM/2027/0002');
+    const ulang = await terbit(P.lulus.id);
+    assert.equal(ulang.status, 409);
+    assert.equal(ulang.json.error.code, 'ERR_LETTER_ALREADY_ISSUED');
 
     const surat = await q('SELECT * FROM surat_hasil ORDER BY surat_id');
-    assert.deepEqual(surat.map((s) => s.pendaftaran_id).sort(), [P.lulus.id, P.lulus2.id].sort());
-    assert.deepEqual(surat.map((s) => s.nomor_registrasi), ['SKHP/DM/2027/0001', 'SKHP/DM/2027/0002']);
-    for (const s of surat) {
-      assert.equal(s.total_jp, JP.reduce((a, b) => a + b, 0));
-      assert.equal(s.tanggal_terbit, '2027-02-05');
-      assert.equal(s.status_surat, 'TERBIT');
-      assert.ok(fs.existsSync(path.join(cfg.suratDir, s.lokasi_file_pdf)), 'berkas PDF tertulis setelah pengesahan');
+    assert.deepEqual(surat.map((x) => x.pendaftaran_id), [P.lulus.id, P.lulus2.id]);
+    for (const x of surat) {
+      assert.equal(x.total_jp, JP.reduce((m, n) => m + n, 0));
+      assert.equal(x.tanggal_terbit, '2027-02-05');
+      assert.equal(x.status_surat, 'TERBIT');
+      assert.ok(fs.existsSync(path.join(cfg.suratDir, x.lokasi_file_pdf)), 'berkas PDF tertulis setelah terbit');
     }
     const log = await q("SELECT * FROM audit_log WHERE entitas = 'SURAT' ORDER BY audit_id");
     assert.equal(log.length, 2);
     for (const x of log) {
       assert.equal(x.aksi, 'TERBITKAN_SURAT');
-      assert.equal(x.aktor, 'SISTEM');
-      assert.match(x.nilai_sesudah, /^SKHP\/DM\/2027\/\d{4}$/);
+      assert.equal(x.aktor, 'STAF');
+      assert.equal(x.pengguna_id, db.staf.pengurus);
+      assert.equal(x.nilai_sesudah, 'TERBIT');
+      assert.match(x.alasan, /^SKHP\/DM\/2027\/\d{4}; total 40 JP dari 10 sesi$/);
       assert.doesNotMatch(`${x.nilai_sebelum} ${x.nilai_sesudah} ${x.alasan}`, /\d{16}/);
     }
+    const h = await api(srv.url, '/pengurus/surat', { cookie: pengurus });
+    assert.match(h.teks, /2 surat terbit/);
+    assert.doesNotMatch(h.teks, /data-terbitkan=/);
+    for (const x of surat) assert.ok(h.teks.includes(`href="/api/v1/surat/${x.surat_id}/pdf"`));
   });
 
   await t.test('TC-006 (usulan, REQ-D06): Pemuda LULUS sah mengunduh PDF; isi sesuai tiga kriteria', async () => {
@@ -204,6 +251,22 @@ test('akses Pemuda, kunci presensi, dan surat hasil (integrasi MariaDB)', { skip
     assert.equal((teks.match(/sertifikat/gi) || []).length, 1, 'kata "sertifikat" hanya di kalimat penafian');
     assert.doesNotMatch(teks, /\d{16}/);
     for (const n of nik) assert.ok(!teks.includes(n.nik_samaran));
+
+    // Rute G2: GET /api/v1/surat/{surat_id}/pdf. Pemilik mengunduh; Pengurus inti melihat; lainnya ditolak.
+    const [{ surat_id: idA }] = await q('SELECT surat_id FROM surat_hasil WHERE pendaftaran_id = ?', [P.lulus.id]);
+    const [{ surat_id: idB }] = await q('SELECT surat_id FROM surat_hasil WHERE pendaftaran_id = ?', [P.lulus2.id]);
+    const milik = await api(srv.url, `/api/v1/surat/${idA}/pdf`, { cookie: cookie.lulus });
+    assert.equal(milik.status, 200);
+    assert.match(milik.headers.get('content-disposition'), /^attachment/);
+    assert.equal(milik.pdf.subarray(0, 5).toString(), '%PDF-');
+    const lihat = await api(srv.url, `/api/v1/surat/${idA}/pdf`, { cookie: pengurus });
+    assert.equal(lihat.status, 200);
+    assert.match(lihat.headers.get('content-disposition'), /^inline/);
+    assert.equal((await api(srv.url, `/api/v1/surat/${idB}/pdf`, { cookie: cookie.lulus })).status, 403);
+    assert.equal((await api(srv.url, '/api/v1/surat/999999/pdf', { cookie: cookie.lulus })).status, 403);
+    assert.equal((await api(srv.url, '/api/v1/surat/999999/pdf', { cookie: pengurus })).status, 404);
+    for (const c of [selektor, instruktur]) assert.equal((await api(srv.url, `/api/v1/surat/${idA}/pdf`, { cookie: c })).status, 403);
+    assert.equal((await api(srv.url, `/api/v1/surat/${idA}/pdf`)).status, 401);
   });
 
   await t.test('REQ-D06 (1): surat tidak tersedia untuk TIDAK_LULUS, belum diterima, atau milik orang lain', async () => {
@@ -226,21 +289,14 @@ test('akses Pemuda, kunci presensi, dan surat hasil (integrasi MariaDB)', { skip
     assert.match(ok.teks, /bukan sertifikat kompetensi/);
   });
 
-  await t.test('REQ-D06: berkas PDF hilang dibuat ulang dari basis data; kelas yang disahkan sebelum ada fitur surat ikut terbit', async () => {
+  await t.test('REQ-D06: berkas PDF hilang dibuat ulang dari basis data dengan nomor yang sama', async () => {
     const [s] = await q('SELECT surat_id, lokasi_file_pdf, nomor_registrasi FROM surat_hasil WHERE pendaftaran_id = ?', [P.lulus2.id]);
     fs.rmSync(path.join(cfg.suratDir, s.lokasi_file_pdf));
     const r = await api(srv.url, `/pemuda/surat/${P.lulus2.id}`, { cookie: cookie.lulus2 });
     assert.equal(r.status, 200);
     assert.ok(teksPdf(r.pdf).includes(s.nomor_registrasi));
     assert.ok(fs.existsSync(path.join(cfg.suratDir, s.lokasi_file_pdf)));
-
-    // Tiru data lama: pengesahan sudah ada tetapi baris surat belum (akun migrasi; akun aplikasi tidak bisa DELETE).
-    await q('DELETE FROM surat_hasil WHERE surat_id = ?', [s.surat_id]);
-    const lagi = await api(srv.url, `/pemuda/surat/${P.lulus2.id}`, { cookie: cookie.lulus2 });
-    assert.equal(lagi.status, 200);
-    const [baru] = await q('SELECT nomor_registrasi FROM surat_hasil WHERE pendaftaran_id = ?', [P.lulus2.id]);
-    assert.equal(baru.nomor_registrasi, 'SKHP/DM/2027/0003', 'nomor baru, tidak memakai ulang nomor lama');
-    assert.equal((await q("SELECT COUNT(*) n FROM audit_log WHERE aksi = 'TERBITKAN_SURAT'"))[0].n, 3);
+    assert.equal((await q("SELECT COUNT(*) n FROM audit_log WHERE aksi = 'TERBITKAN_SURAT'"))[0].n, 2, 'membuka tidak menerbitkan ulang');
   });
 
   await t.test('Presensi terkunci setelah pengesahan: koreksi lewat batch-sync ditolak per item; halaman menampilkan kunci', async () => {

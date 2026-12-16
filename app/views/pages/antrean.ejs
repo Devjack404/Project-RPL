@@ -3,6 +3,7 @@
 <%- include('../partials/head', { bodyStyle: bolehPutuskan ? '--snackbar-offset: 96px' : '',
       rail: Object.assign(navUtama(pengguna.peran, 'antrean'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
 <div x-data="antrean(<%= JSON.stringify({ kuota: kelas ? kelas.kuota : 0, terisi: kelas ? kelas.disetujui : 0, jumlah: antrean.length,
+      cekPeringatan: !!(kelas && ['DIBUKA', 'KUOTA_PENUH'].includes(kelas.status)), ambang: AMBANG_PESERTA,
       nama: Object.fromEntries(antrean.map(function (a) { return [a.pendaftaran_id, a.nama]; })),
       pertama: antrean.length ? antrean[0].pendaftaran_id : null,
       rinci: Object.fromEntries(antrean.map(function (a, i) { return [a.pendaftaran_id, { urut: i + 1, nama: a.nama,
@@ -52,6 +53,11 @@
     </div>
     <p class="mt-2 text-body-m text-on-surface-variant">Sisa <strong class="text-on-surface" x-text="kuota - terisi"><%= kelas.kuota - kelas.disetujui %></strong> tempat ·
       <span x-text="jumlah"><%= antrean.length %></span> pendaftar menunggu</p>
+    <%# REQ-F10 (P-1.2 langkah 7): peringatan peserta < 20, tidak memblokir. %>
+    <div class="mt-3" x-show="cekPeringatan && terisi < ambang" <%- perluPeringatanPeserta(kelas.status, kelas.disetujui) ? '' : 'style="display:none"' %> data-peringatan-peserta>
+      <%- include('../partials/banner', { banner: { tone: 'warning', icon: 'warning',
+            text: 'Peserta diterima masih kurang dari ' + AMBANG_PESERTA + ' per angkatan. Ini hanya peringatan; seleksi tetap bisa berjalan.' } }) %>
+    </div>
   </section>
 
   <%# Panel detail (expanded saja). Data diambil dari baris yang sudah ada di halaman: NIK tetap tersamar. %>

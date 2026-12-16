@@ -9,6 +9,7 @@ const surat = require('../services/surat');
 const pin = require('../services/pin');
 const audit = require('../services/audit');
 const kelolaKelas = require('../services/kelola-kelas');
+const laporan = require('../services/laporan');
 const { SINGKATAN_ZONA } = require('../lib/waktu');
 const { formatWaktu } = require('../lib/waktu');
 const { halamanPeran, berandaPeran, jalurAman } = require('../middleware/peran');
@@ -140,6 +141,28 @@ function halamanRouter({ pool, cfg, jam }) {
     } catch (err) { return next(err); }
   });
 
+  // ---- Surat (REQ-D06, UC-08): Pengurus inti melihat dan menerbitkan (matriks G1 5.3 + G2 6.7 no. 6). ----
+  // Daftar peserta LULUS yang sudah sah; yang belum punya surat mendapat tombol Terbitkan surat (POST /api/v1/surat).
+  r.get('/pengurus/surat', halamanPeran('PENGURUS'), async (req, res, next) => {
+    try {
+      const kelasId = Number(req.query.kelas);
+      const d = await surat.daftar(pool, { kelasId: Number.isSafeInteger(kelasId) && kelasId > 0 ? kelasId : null, cfg });
+      res.set('Cache-Control', 'no-store');
+      return res.render('pages/surat', { title: 'Surat', d, scripts: ['/js/pages/kelulusan.js'] });
+    } catch (err) { return next(err); }
+  });
+
+  // ---- Laporan ringkas kegiatan (REQ-F07, UC-09, P-4): hanya Pengurus inti; tanpa NIK. ----
+  r.get('/pengurus/laporan', halamanPeran('PENGURUS'), async (req, res, next) => {
+    try {
+      const daftarKelas = await laporan.daftarKelas(pool);
+      const pilih = daftarKelas.find((k) => String(k.id) === String(req.query.kelas)) || daftarKelas[0] || null;
+      const lap = pilih ? await laporan.rekapKelas(pool, pilih.id, { cfg, sekarang: jam() }) : null;
+      res.set('Cache-Control', 'no-store');
+      return res.render('pages/laporan', { title: 'Laporan', daftarKelas, lap, DESA: cfg.desa });
+    } catch (err) { return next(err); }
+  });
+
   // ---- Kelola kelas dan jadwal (REQ-F11, UC-04): hanya Pengurus inti (matriks akses G1 5.3). ----
   // Formulir mengirim JSON ke /api/v1/kelas; status kelas mengikuti state machine KelasPelatihan G2.
   r.get('/pengurus/kelas', halamanPeran('PENGURUS'), async (req, res, next) => {
@@ -260,7 +283,7 @@ function halamanRouter({ pool, cfg, jam }) {
     try {
       const daftar = await pemuda.daftarMilik(pool, req.peserta.id, { cfg, sekarang: jam() });
       res.set('Cache-Control', 'no-store');
-      return res.render('pages/status', { title: 'Status saya', saya: req.peserta, daftar, DESA: cfg.desa });
+      return res.render('pages/status', { title: 'Status saya', saya: req.peserta, daftar, DESA: cfg.desa, scripts: ['/js/pages/status.js'] });
     } catch (err) { return next(err); }
   });
 

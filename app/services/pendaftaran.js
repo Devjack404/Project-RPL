@@ -173,4 +173,52 @@ function galatDobel(namaKelas) {
     { field: 'nik' });
 }
 
-module.exports = { daftar, bersihkanMasukan };
+/**
+ * Pendaftaran.undurkanDiri() · REQ-F08 (UC-10, P-1.3, G2 Gambar 6.10) · Pemuda pemilik pendaftaran.
+ * Boleh dari DIAJUKAN atau DISETUJUI selama kelas belum SELESAI. Slot tidak diisi otomatis (tanpa daftar
+ * cadangan; kelas KUOTA_PENUH tetap KUOTA_PENUH). Alasan boleh kosong dan hanya dicatat di audit (E-05 tidak
+ * punya kolom alasan mundur). Pengaman: hasil yang sudah disahkan tidak bisa ditinggalkan (surat menempel padanya).
+ * Pendaftaran orang lain atau yang tidak ada → 403 (jawaban sama).
+ * @param {{ pesertaId: number, sekarang: Date }} konteks
+ */
+async function undurkanDiri(pool, pendaftaranId, body, { pesertaId, sekarang }) {
+  const bukanMilik = () => new AppError(403, 'ERR_FORBIDDEN_OWNER', 'Data ini bukan milik Anda.');
+  if (!Number.isSafeInteger(pendaftaranId) || pendaftaranId <= 0) throw bukanMilik();
+  const b = body && typeof body === 'object' ? body : {};
+  if (b.alasan !== undefined && b.alasan !== null && typeof b.alasan !== 'string') {
+    throw galatIsian('alasan', 'Alasan berupa teks.');
+  }
+  const alasan = typeof b.alasan === 'string' ? b.alasan.normalize('NFC').replace(/\s+/g, ' ').trim() : '';
+  if (alasan.length > 255) throw galatIsian('alasan', 'Alasan paling banyak 255 karakter.');
+  if (/\d{16}/.test(alasan.replace(/[\s.-]/g, ''))) throw galatIsian('alasan', 'Alasan tidak boleh memuat NIK.');
+
+  const [cari] = await pool.query('SELECT kelas_id, peserta_id FROM pendaftaran WHERE pendaftaran_id = ?', [pendaftaranId]);
+  if (!cari || cari.peserta_id !== pesertaId) throw bukanMilik();
+  const waktu = keSql(sekarang);
+
+  return transaksi(pool, async (conn) => {
+    // Urutan kunci sama dengan seleksi: baris kelas dulu, baru pendaftaran.
+    const [k] = await conn.query('SELECT status_kelas FROM kelas_pelatihan WHERE kelas_id = ? FOR UPDATE', [cari.kelas_id]);
+    const [d] = await conn.query(
+      `SELECT d.status_pendaftaran, e.disahkan_oleh FROM pendaftaran d
+         LEFT JOIN evaluasi_praktik e ON e.pendaftaran_id = d.pendaftaran_id
+        WHERE d.pendaftaran_id = ? FOR UPDATE`, [pendaftaranId]);
+    if (!['DIAJUKAN', 'DISETUJUI'].includes(d.status_pendaftaran)) {
+      throw new AppError(409, 'ERR_INVALID_TRANSITION', 'Pendaftaran ini sudah ditolak atau sudah mundur, jadi tidak bisa mengundurkan diri.');
+    }
+    if (k.status_kelas === 'SELESAI') {
+      throw new AppError(409, 'ERR_INVALID_TRANSITION', 'Kelas ini sudah selesai, jadi tidak bisa mengundurkan diri.');
+    }
+    if (d.disahkan_oleh !== null && d.disahkan_oleh !== undefined) {
+      throw new AppError(409, 'ERR_RESULT_APPROVED', 'Hasil pelatihanmu sudah disahkan, jadi tidak bisa mengundurkan diri.');
+    }
+    await conn.query("UPDATE pendaftaran SET status_pendaftaran = 'MENGUNDURKAN_DIRI' WHERE pendaftaran_id = ?", [pendaftaranId]);
+    await conn.query(
+      `INSERT INTO audit_log (aktor, pengguna_id, entitas, entitas_id, aksi, nilai_sebelum, nilai_sesudah, alasan, waktu_aksi)
+       VALUES ('PESERTA', NULL, 'PENDAFTARAN', ?, 'UNDURKAN_DIRI', ?, 'MENGUNDURKAN_DIRI', ?, ?)`,
+      [pendaftaranId, d.status_pendaftaran, alasan || null, waktu]);
+    return { pendaftaran_id: pendaftaranId, status_sebelum: d.status_pendaftaran, status_pendaftaran: 'MENGUNDURKAN_DIRI' };
+  });
+}
+
+module.exports = { daftar, bersihkanMasukan, undurkanDiri };
