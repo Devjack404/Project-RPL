@@ -31,7 +31,7 @@ test('nilai praktik dan kelulusan (integrasi MariaDB)', { skip: !adaDb && 'DB_PA
 
   const masuk = async (username) => (await api(srv.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { username, sandi: SANDI_UJI } })).cookie;
   const q = (sql, p = []) => db.poolMigrasi.query(sql, p);
-  const isiNilai = (id, nilai, cookie) => api(srv.url, `/api/v1/evaluasi/${id}`, { method: 'PUT', body: { nilai_praktik: nilai }, cookie });
+  const isiNilai = (id, nilai, cookie) => api(srv.url, `/api/v1/evaluasi/${id}/nilai`, { method: 'PUT', body: { nilai_praktik: nilai }, cookie });
   const sahkan = (id, cookie) => api(srv.url, `/api/v1/evaluasi/${id}/pengesahan`, { method: 'POST', body: {}, cookie });
   const auditEvaluasi = () => q("SELECT * FROM audit_log WHERE entitas = 'EVALUASI' ORDER BY audit_id");
 

@@ -217,15 +217,13 @@ function apiRouter({ pool, cfg, jam, log = console }) {
   });
 
   // ---- Nilai uji praktik (REQ-F04) · Instruktur kelas itu, setelah sesi ke-10 berlangsung ----
-  // G2 Gambar 6.3: PUT /api/v1/evaluasi/{pendaftaran_id}/nilai. PUT /evaluasi/{id} tetap diterima (nama lama).
-  const isiNilai = async (req, res, next) => {
+  // G2 Gambar 6.3: PUT /api/v1/evaluasi/{pendaftaran_id}/nilai.
+  r.put('/evaluasi/:id/nilai', wajibPeran('INSTRUKTUR'), async (req, res, next) => {
     try {
       const data = await evaluasi.simpanNilai(pool, Number(req.params.id), req.body, { pelaku: req.pengguna, sekarang: jam() });
       res.json({ status: 'success', data });
     } catch (err) { next(err); }
-  };
-  r.put('/evaluasi/:id/nilai', wajibPeran('INSTRUKTUR'), isiNilai);
-  r.put('/evaluasi/:id', wajibPeran('INSTRUKTUR'), isiNilai);
+  });
 
   // ---- Pengesahan kelulusan per pendaftaran (REQ-D02 P-3.4, REQ-D05, G2 Gambar 6.7) · Pengurus inti ----
   r.post('/evaluasi/:id/pengesahan', wajibPeran('PENGURUS'), async (req, res, next) => {

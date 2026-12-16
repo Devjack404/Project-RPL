@@ -80,6 +80,72 @@ test('REQ-D04 (f): kode kecamatan lain hanya peringatan', () => {
   assert.deepEqual(a.periksaNik('3302122810050012', '2005-10-28', 'L', DESA).peringatan, []);
 });
 
+// ---- REQ-D04: kasus batas tambahan (G1, aturan a–f) ----
+const terima = (nik, tgl, jk, desa = DESA) => {
+  const r = a.periksaNik(nik, tgl, jk, desa);
+  assert.equal(r.ok, true, `${nik} seharusnya diterima`);
+  return r;
+};
+
+test('REQ-D04 (a): bukan string, spasi, tanda hubung, dan tanda plus ditolak', () => {
+  tolak(3302122810050012, '2005-10-28', 'L', 'a'); // angka JS, bukan teks
+  tolak(null, '2005-10-28', 'L', 'a');
+  tolak(undefined, '2005-10-28', 'L', 'a');
+  tolak('3302 1228 1005 0012', '2005-10-28', 'L', 'a');
+  tolak('330212-281005-0012', '2005-10-28', 'L', 'a');
+  tolak(' 3302122810050012', '2005-10-28', 'L', 'a');
+  tolak('+302122810050012', '2005-10-28', 'L', 'a');
+});
+
+test('REQ-D04 (b): batas tanggal 01, 31, 41, 71 diterima; 32–40 dan 72+ ditolak', () => {
+  terima('3302120110050012', '2005-10-01', 'L');
+  terima('3302123110050012', '2005-10-31', 'L');
+  terima('3302124110050012', '2005-10-01', 'P');
+  terima('3302127110050012', '2005-10-31', 'P');
+  tolak('3302124010050012', '2005-10-28', 'P', 'b'); // 40: celah antara 31 dan 41
+  tolak('3302123510050012', '2005-10-28', 'L', 'b');
+  tolak('3302129910050012', '2005-10-28', 'P', 'b');
+});
+
+test('REQ-D04 (c): batas bulan 01 dan 12 diterima', () => {
+  terima('3302122801050012', '2005-01-28', 'L');
+  terima('3302122812050012', '2005-12-28', 'L');
+  tolak('3302122899050012', '2005-10-28', 'L', 'c');
+});
+
+test('REQ-D04 (d): kasus valid lain (tahun 2000, 29 Feb, perempuan tanggal 31)', () => {
+  terima('3302121506000012', '2000-06-15', 'L'); // YY = 00
+  terima('3302122902040012', '2004-02-29', 'L'); // kabisat
+  terima('3302126902040012', '2004-02-29', 'P');
+  terima('3302127112990012', '1999-12-31', 'P');
+});
+
+test('REQ-D04 (d): bulan, jenis kelamin, atau tanggal lahir tak sah → ditolak', () => {
+  tolak('3302122809050012', '2005-10-28', 'L', 'd'); // bulan beda
+  tolak('3302126810050012', '2005-10-29', 'P', 'd'); // perempuan, tanggal beda 1 hari
+  tolak('3302122810050012', '2005-10-28', 'X', 'd'); // jenis kelamin tidak dikenal
+  tolak('3302122810050012', '2005-10-28', '', 'd');
+  tolak('3302123102050012', '2005-02-31', 'L', 'd'); // 31 Feb tidak ada
+  tolak('3302122810050012', '28-10-2005', 'L', 'd'); // format tanggal salah
+});
+
+test('REQ-D04 (e): semua angka sama ditolak untuk tiap digit; 0001 di akhir diterima', () => {
+  for (const d of '0123456789') tolak(d.repeat(16), '2011-11-11', 'L', 'e');
+  tolak('3302126810050000', '2005-10-28', 'P', 'e');
+  terima('3302122810050001', '2005-10-28', 'L');
+  terima('3302122810051000', '2005-10-28', 'L'); // 0 di depan nomor urut tidak masalah
+});
+
+test('REQ-D04 (e) diperiksa sebelum (b)–(d): 0000 di akhir tetap ditolak sebagai pola', () => {
+  tolak('3302123210050000', '2005-10-28', 'L', 'e');
+});
+
+test('REQ-D04 (f): tanpa kode desa tidak ada peringatan; kecamatan sama tanpa peringatan', () => {
+  assert.deepEqual(terima('3374122810050012', '2005-10-28', 'L', null).peringatan, []);
+  assert.deepEqual(terima('3302122810050012', '2005-10-28', 'L', '330212').peringatan, []);
+  assert.deepEqual(terima('3302132810050012', '2005-10-28', 'L', '330212').peringatan, ['WILAYAH_BERBEDA']);
+});
+
 test('NIK samaran: 4 digit depan + 8 x + 4 digit belakang', () => {
   assert.equal(a.samarkanNik('3302122810050012'), '3302xxxxxxxx0012');
 });

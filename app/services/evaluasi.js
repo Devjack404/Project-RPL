@@ -131,7 +131,7 @@ async function rekap(db, kelasId, { cfg, sekarang }) {
 const tampil = (kode) => { const s = label(kode); return { label: s.label, icon: s.icon, chip: s.chip }; };
 
 /**
- * PUT /api/v1/evaluasi/{pendaftaran_id} · Instruktur kelas itu (REQ-F04).
+ * PUT /api/v1/evaluasi/{pendaftaran_id}/nilai · Instruktur kelas itu (REQ-F04).
  * Nilai diperiksa, disimpan, status dihitung ulang, dan setiap pengisian/perubahan dicatat di audit.
  * @param {{ pelaku: { id: number }, sekarang: Date }} konteks
  */
