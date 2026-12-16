@@ -3,7 +3,7 @@
      tidak pernah berubah isinya, jadi diambil dari cache bila ada, selain itu dari jaringan lalu disimpan.
      Tanpa sinyal dan versi itu belum tersimpan, dipakai salinan terakhir berkas yang sama (abaikan ?v).
    - Halaman /instruktur/presensi: network-first; salinan terakhir dipakai saat offline.
-     Salinan hanya berisi nama peserta dan status, tanpa NIK (REQ-N01). Dihapus saat membuka /masuk (keluar).
+     Salinan hanya berisi nama peserta dan status, tanpa NIK (REQ-N01). Dihapus saat membuka /staf/masuk (keluar).
    - Permintaan lain (API, halaman lain) tidak disentuh: presensi tertahan disimpan di IndexedDB, bukan di sini. */
 const VERSI = 'v3'; // v3: + font Google Sans Flex; v2: aset bersidik
 const ASET = `dm-aset-${VERSI}`;
@@ -31,7 +31,7 @@ self.addEventListener('fetch', (e) => {
     e.respondWith((async () => {
       try {
         const res = await fetch(req);
-        // Simpan hanya halaman presensi yang benar (bukan alihan ke /masuk atau 403).
+        // Simpan hanya halaman presensi yang benar (bukan alihan ke /staf/masuk atau 403).
         if (res.ok && !res.redirected) {
           const salin = res.clone();
           caches.open(HALAMAN).then((c) => c.put(url.pathname + url.search, salin));

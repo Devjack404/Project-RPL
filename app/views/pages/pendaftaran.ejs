@@ -4,7 +4,7 @@
 <%# Wadah lebar (form + kolom ringkasan) hanya untuk formulir; tanda terima tetap satu kolom sempit. %>
 <% var formLebar = contoh !== 'terkirim' && KELAS.some(function (k) { return k.status === 'DIBUKA'; }); %>
 <%- include('../partials/top-app-bar', { bar: { title: 'Daftar pelatihan', back: tamu ? '/kelas' : '/',
-      actions: tamu ? [{ icon: 'login', label: 'Masuk staf', href: '/masuk' }] : [] } }) %>
+      actions: tamu ? [{ icon: 'login', label: 'Masuk staf', href: '/staf/masuk' }] : [] } }) %>
 
 <main class="page-form <%= formLebar ? 'page-daftar' : '' %> pb-12 pt-4 medium:pt-8">
 <% if (contoh === 'terkirim') { %>
@@ -166,7 +166,7 @@
 <% if (tamu) { %>
   <nav class="mt-8 flex flex-wrap items-center justify-center gap-2 border-t border-outline-variant pt-4 medium:justify-end" aria-label="Tautan lain">
     <%- include('../partials/button', { btn: { label: 'Cek status pendaftaran', variant: 'text', icon: 'description', href: '/pemuda/masuk' } }) %>
-    <%- include('../partials/button', { btn: { label: 'Masuk staf', variant: 'text', icon: 'login', href: '/masuk' } }) %>
+    <%- include('../partials/button', { btn: { label: 'Masuk staf', variant: 'text', icon: 'login', href: '/staf/masuk' } }) %>
   </nav>
 <% } %>
 </main>

@@ -257,7 +257,7 @@ test('pendaftaran (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD/DB_MIGRAS
     assert.equal(tamu.status, 302);
     assert.equal(tamu.headers.get('location'), '/kelas');
     const hal = await api(srv.url, '/pendaftaran');
-    assert.match(hal.teks, /href="\/masuk"/);
+    assert.match(hal.teks, /href="\/staf\/masuk"/);
     assert.match(hal.teks, /href="\/pemuda\/masuk"/);
     assert.doesNotMatch(hal.teks, /Prototipe DayaMuda|href="\/komponen"/);
     assert.equal((await api(srv.url, '/komponen')).status, 404);

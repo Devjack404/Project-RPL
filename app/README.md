@@ -2,7 +2,7 @@
 
 Express 5 + EJS + Tailwind (token Material Design 3) + Alpine.js + MariaDB. API JSON dengan cookie sesi (tanpa Bearer).
 Slice yang sudah tersambung ke basis data: **pendaftaran** (`/pendaftaran`, `POST /api/v1/pendaftaran`),
-**login staf** (`/masuk`, `/keluar`) dan **antrean seleksi** (`/selektor/antrean`, `PATCH /api/v1/seleksi/{id}`).
+**login staf** (`/staf/masuk`, `/keluar`) dan **antrean seleksi** (`/selektor/antrean`, `PATCH /api/v1/seleksi/{id}`).
 **presensi Instruktur offline-first** (`/instruktur/presensi`, `POST /api/v1/presensi/batch-sync`), **nilai dan kelulusan**
 (`/instruktur/nilai`, `/pengurus/kelulusan`), **akses Pemuda** (`/pemuda/masuk`, `/pemuda/status`) dan
 **Surat Keterangan Hasil Pelatihan PDF** (`/pengurus/surat`, `POST /api/v1/surat`, `GET /api/v1/surat/{id}/pdf`), **mengundurkan diri**
@@ -11,7 +11,8 @@ Slice yang sudah tersambung ke basis data: **pendaftaran** (`/pendaftaran`, `POS
 Acuan utama: G1 (SRS) dan G2 (desain). Fitur G1 dipakai kecuali bertentangan dengan G2 (G2 menang); fitur yang tidak ada di
 keduanya tidak ditambahkan. Nama rute mengikuti legenda G2 Gambar 6.3. Masuk dipisah per jenis pengguna: staf hanya lewat
 `POST /api/v1/auth/masuk-staf`, Pemuda hanya lewat `POST /api/v1/auth/masuk-peserta` (alias lama `/auth/masuk` dan
-`/auth/pemuda/masuk` dihapus 16 Des 2026). Pendaftaran tetap satu rute `POST /api/v1/pendaftaran` untuk publik dan
+`/auth/pemuda/masuk` dihapus 16 Des 2026). Halamannya setara: staf di `/staf/masuk`, Pemuda di `/pemuda/masuk`
+(halaman lama `/masuk` dihapus 16 Des 2026, kini 404). Pendaftaran tetap satu rute `POST /api/v1/pendaftaran` untuk publik dan
 Selektor, sesuai G1 5.5 API 1 dan legenda G2 (peran "publik, Selektor"); bedanya (batas laju, `didaftarkan_oleh`, aktor audit)
 ditentukan dari cookie Selektor di `services/pendaftaran.js`, dan pemeriksaan NIK serta usia hanya ada di satu tempat.
 
@@ -95,8 +96,8 @@ Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`,
 
 | Halaman | Akses | Catatan |
 |---|---|---|
-| `/masuk` | publik | login staf; `?ke=` hanya menerima jalur di situs ini |
-| `POST /keluar` | staf | hapus sesi lalu kembali ke `/masuk` |
+| `/staf/masuk` | publik | login staf; `?ke=` hanya menerima jalur di situs ini |
+| `POST /keluar` | staf | hapus sesi lalu kembali ke `/staf/masuk` |
 | `/selektor/antrean?kelas=` | Selektor; Pengurus inti hanya lihat | kuota terisi, antrean, Setujui/Tolak (dialog), galat 409 dari server |
 | `/selektor/antrean/{id}` | Selektor; Pengurus inti hanya lihat | **NIK utuh hanya untuk Selektor** (REQ-N01), tiap pembukaan dicatat `LIHAT_NIK` di audit; Pengurus melihat NIK samaran |
 | `/selektor/peserta?q=` | Selektor | cari peserta (nama ≥ 3 huruf, kode peserta, atau NIK 16 angka). NIK dikirim lewat formulir POST dan dicocokkan via HMAC, tidak masuk URL atau log |
@@ -109,7 +110,7 @@ Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`,
 | `/pengurus/audit?jenis=&dari=&sampai=` | Pengurus inti | jejak audit, hanya baca (REQ-D05) |
 | `/instruktur/presensi?kelas=&sesi=` | Instruktur (kelas BERJALAN yang diampu) | peserta DISETUJUI (nama saja), 10 sesi; tersimpan di HP (IndexedDB) lalu dikirim saat ada sinyal |
 
-Belum login → dialihkan ke `/masuk?ke=…`; peran lain → 403.
+Belum login → dialihkan ke `/staf/masuk?ke=…`; peran lain → 403.
 
 ## Pemuda (REQ-F06) dan surat (REQ-D06)
 
@@ -265,7 +266,7 @@ Galat selalu `{ "status": "error", "error": { "code", "message", "field"? } }`. 
   dihapus. Galat NIK, usia, persetujuan, dan peringatan wilayah muncul dari pemeriksaan di browser; sudah terdaftar,
   batas pengajuan, dan tanda terima dari jawaban `POST /api/v1/pendaftaran`. Di layar ≥ 1000 px: formulir + kolom
   ringkasan kelas di kanan.
-- **Halaman masuk (penyimpangan terarah dari M3, 11 Des 2026):** `/masuk` dan `/pemuda/masuk` memakai tata letak
+- **Halaman masuk (penyimpangan terarah dari M3, 11 Des 2026):** `/staf/masuk` dan `/pemuda/masuk` memakai tata letak
   ala halaman login akun yang umum, atas permintaan Deveror: tanpa top app bar, kartu datar bergaris di tengah layar
   (tanpa kartu dan latar putih di < 600 px), merek DayaMuda dan judul di tengah, tautan teks ("Lupa sandi?",
   "Lupa PIN? Temui Selektor"), tombol teks pendaftaran di kiri dan tombol utama di kanan, footer kecil di bawah kartu.

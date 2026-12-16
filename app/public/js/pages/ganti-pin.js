@@ -84,7 +84,7 @@
               return;
             }
             if (r.res.status === 401) {
-              window.location.href = '/masuk?ke=' + encodeURIComponent(window.location.pathname);
+              window.location.href = '/staf/masuk?ke=' + encodeURIComponent(window.location.pathname);
               return;
             }
             if (err && (err.field === 'pin_baru' || err.field === 'ulangi_pin')) {

@@ -120,7 +120,7 @@ document.addEventListener('alpine:init', () => {
           if (res.status === 401) {
             window.M3.snackbar('Sesi login habis. Presensi tetap aman di HP; masuk lagi untuk mengirim.', {
               duration: 8000,
-              action: { label: 'Masuk', onClick: () => { location.href = '/masuk?ke=' + encodeURIComponent(location.pathname + location.search); } },
+              action: { label: 'Masuk', onClick: () => { location.href = '/staf/masuk?ke=' + encodeURIComponent(location.pathname + location.search); } },
             });
             return;
           }

@@ -76,7 +76,7 @@ test('kelola kelas dan jadwal (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWO
   await t.test('hanya Pengurus inti: halaman dan API', async () => {
     const tamu = await api(srv.url, '/pengurus/kelas');
     assert.equal(tamu.status, 302);
-    assert.match(tamu.headers.get('location'), /^\/masuk\?ke=/);
+    assert.match(tamu.headers.get('location'), /^\/staf\/masuk\?ke=/);
     for (const c of [selektor, instruktur]) {
       assert.equal((await api(srv.url, '/pengurus/kelas', { cookie: c })).status, 403);
       assert.equal((await api(srv.url, '/pengurus/kelas/baru', { cookie: c })).status, 403);

@@ -65,7 +65,7 @@
   }
 
   function keMasuk() {
-    window.location.href = '/masuk?ke=' + encodeURIComponent(window.location.pathname + window.location.search);
+    window.location.href = '/staf/masuk?ke=' + encodeURIComponent(window.location.pathname + window.location.search);
   }
 
   document.addEventListener('alpine:init', function () {

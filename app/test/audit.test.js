@@ -49,10 +49,10 @@ test('jejak audit Pengurus inti (integrasi MariaDB)', { skip: !adaDb && 'DB_PASS
   const ganti = await api(srv.url, `/api/v1/peserta/${sid}/pin`, { method: 'PUT', cookie: selektor, body: { pin_baru: '583920', ulangi_pin: '583920' } });
   assert.equal(ganti.status, 200, JSON.stringify(ganti.json));
 
-  await t.test('hanya Pengurus inti: tanpa login → /masuk, Selektor dan Instruktur → 403', async () => {
+  await t.test('hanya Pengurus inti: tanpa login → /staf/masuk, Selektor dan Instruktur → 403', async () => {
     const tamu = await api(srv.url, '/pengurus/audit');
     assert.equal(tamu.status, 302);
-    assert.match(tamu.headers.get('location'), /^\/masuk\?ke=/);
+    assert.match(tamu.headers.get('location'), /^\/staf\/masuk\?ke=/);
     assert.equal((await api(srv.url, '/pengurus/audit', { cookie: selektor })).status, 403);
     assert.equal((await api(srv.url, '/pengurus/audit', { cookie: instruktur })).status, 403);
     const ok = await api(srv.url, '/pengurus/audit', { cookie: pengurus });

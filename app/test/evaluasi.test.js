@@ -69,7 +69,7 @@ test('nilai praktik dan kelulusan (integrasi MariaDB)', { skip: !adaDb && 'DB_PA
     assert.equal((await api(srv.url, '/instruktur/nilai', { cookie: pengurus })).status, 403);
     const tamu = await fetch(srv.url + '/instruktur/nilai', { redirect: 'manual' });
     assert.equal(tamu.status, 302);
-    assert.match(tamu.headers.get('location'), /^\/masuk\?ke=/);
+    assert.match(tamu.headers.get('location'), /^\/staf\/masuk\?ke=/);
 
     for (const cookie of [selektor, pengurus]) {
       const r = await isiNilai(A, '80', cookie);

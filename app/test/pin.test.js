@@ -125,7 +125,7 @@ test('lupa PIN: Selektor membuka profil, Pemuda mengetik PIN baru (integrasi Mar
   await t.test('halaman cari dan profil: hanya Selektor, NIK hanya samaran, NIK tidak lewat URL', async () => {
     const tamu = await fetch(srv.url + '/selektor/peserta', { redirect: 'manual' });
     assert.equal(tamu.status, 302);
-    assert.match(tamu.headers.get('location'), /^\/masuk\?ke=/);
+    assert.match(tamu.headers.get('location'), /^\/staf\/masuk\?ke=/);
     assert.equal((await api(srv.url, '/selektor/peserta', { cookie: await masukStaf('instruktur') })).status, 403);
     assert.equal((await api(srv.url, `/selektor/peserta/${id}`, { cookie: await masukStaf('pengurus') })).status, 403);
 

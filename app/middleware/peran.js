@@ -51,12 +51,12 @@ function jalurAman(ke) {
 }
 
 /**
- * Penjaga halaman EJS: belum login → ke /masuk (lalu kembali ke halaman ini); peran lain → 403.
+ * Penjaga halaman EJS: belum login → ke /staf/masuk (lalu kembali ke halaman ini); peran lain → 403.
  * Untuk API pakai wajibPeran (jawaban JSON).
  */
 function halamanPeran(...peran) {
   return (req, res, next) => {
-    if (!req.pengguna) return res.redirect('/masuk?ke=' + encodeURIComponent(req.originalUrl));
+    if (!req.pengguna) return res.redirect('/staf/masuk?ke=' + encodeURIComponent(req.originalUrl));
     if (peran.includes(req.pengguna.peran)) return next();
     return tampilGalat(req, res, 403, { pesan: 'Halaman ini khusus untuk peran lain.' });
   };

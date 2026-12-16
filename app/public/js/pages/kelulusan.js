@@ -84,7 +84,7 @@
             }
             self.sibuk = false;
             if (r.res.status === 401) {
-              window.location.href = '/masuk?ke=' + encodeURIComponent(window.location.pathname + window.location.search);
+              window.location.href = '/staf/masuk?ke=' + encodeURIComponent(window.location.pathname + window.location.search);
               return;
             }
             if (r.res.status === 409 || r.res.status === 422) {

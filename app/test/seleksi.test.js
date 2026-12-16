@@ -37,23 +37,25 @@ test('seleksi dan login staf (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWOR
 
   // ---------------- Login, logout, penjaga halaman ----------------
 
-  await t.test('halaman staf tanpa login → dialihkan ke /masuk dengan alamat kembali', async () => {
+  await t.test('halaman staf tanpa login → dialihkan ke /staf/masuk dengan alamat kembali', async () => {
     const r = await api(srv.url, '/selektor/antrean?kelas=2');
     assert.equal(r.status, 302);
     const res = await fetch(srv.url + '/selektor/antrean?kelas=2', { redirect: 'manual' });
-    assert.equal(res.headers.get('location'), '/masuk?ke=%2Fselektor%2Fantrean%3Fkelas%3D2');
-    const m = await api(srv.url, '/masuk');
+    assert.equal(res.headers.get('location'), '/staf/masuk?ke=%2Fselektor%2Fantrean%3Fkelas%3D2');
+    const m = await api(srv.url, '/staf/masuk');
     assert.equal(m.status, 200);
     assert.match(m.teks, /Masuk staf/);
+    // Halaman lama /masuk dihapus tanpa alias: setara dengan /pemuda/masuk, staf masuk di /staf/masuk.
+    assert.equal((await api(srv.url, '/masuk')).status, 404);
   });
 
-  await t.test('sudah login: /masuk langsung ke halaman peran; ?ke= hanya jalur di situs ini', async () => {
+  await t.test('sudah login: /staf/masuk langsung ke halaman peran; ?ke= hanya jalur di situs ini', async () => {
     const lokasi = async (jalur, cookie) => (await fetch(srv.url + jalur, { headers: { Cookie: cookie }, redirect: 'manual' })).headers.get('location');
-    assert.equal(await lokasi('/masuk', selektor), '/selektor/antrean');
-    assert.equal(await lokasi('/masuk', instruktur), '/instruktur/presensi');
-    assert.equal(await lokasi('/masuk?ke=%2F%2Fjahat.example', selektor), '/selektor/antrean');
-    assert.equal(await lokasi('/masuk?ke=https%3A%2F%2Fjahat.example', selektor), '/selektor/antrean');
-    assert.equal(await lokasi('/masuk?ke=%2Fselektor%2Fantrean%3Fkelas%3D2', selektor), '/selektor/antrean?kelas=2');
+    assert.equal(await lokasi('/staf/masuk', selektor), '/selektor/antrean');
+    assert.equal(await lokasi('/staf/masuk', instruktur), '/instruktur/presensi');
+    assert.equal(await lokasi('/staf/masuk?ke=%2F%2Fjahat.example', selektor), '/selektor/antrean');
+    assert.equal(await lokasi('/staf/masuk?ke=https%3A%2F%2Fjahat.example', selektor), '/selektor/antrean');
+    assert.equal(await lokasi('/staf/masuk?ke=%2Fselektor%2Fantrean%3Fkelas%3D2', selektor), '/selektor/antrean?kelas=2');
   });
 
   await t.test('peran salah: Instruktur ke antrean → 403; Selektor ke presensi → 403', async () => {

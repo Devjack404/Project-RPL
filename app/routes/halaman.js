@@ -19,7 +19,7 @@ function halamanRouter({ pool, cfg, jam }) {
   const r = express.Router();
 
   // ---- Login staf (UC-01). Formulir mengirim JSON ke POST /api/v1/auth/masuk-staf. ----
-  r.get('/masuk', (req, res) => {
+  r.get('/staf/masuk', (req, res) => {
     const ke = jalurAman(req.query.ke);
     if (req.pengguna) return res.redirect(ke || berandaPeran(req.pengguna.peran));
     res.set('Cache-Control', 'no-store');
@@ -32,7 +32,7 @@ function halamanRouter({ pool, cfg, jam }) {
     req.session.destroy((err) => {
       if (err) return next(err);
       res.clearCookie(cfg.sesi.nama, { httpOnly: true, sameSite: 'strict', secure: cfg.sesi.cookieSecure });
-      return res.redirect(303, pemudaKeluar ? '/pemuda/masuk' : '/masuk');
+      return res.redirect(303, pemudaKeluar ? '/pemuda/masuk' : '/staf/masuk');
     });
   });
 
