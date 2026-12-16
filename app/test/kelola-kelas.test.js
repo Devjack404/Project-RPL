@@ -1,6 +1,6 @@
 // Uji kelola kelas dan jadwal (REQ-F11, UC-04, P-5) dan state machine KelasPelatihan G2 (Gambar 6.9):
 // DRAF → buka() [10 sesi] → DIBUKA → mulai() [tanggal_mulai tiba, tolak otomatis DIAJUKAN] → BERJALAN
-// → selesaikan() [sesi ke-10 lewat] → SELESAI. Semua perubahan tercatat di AUDIT_LOG.
+// → selesaikan() [sesi ke-10 lewat, presensi 10 sesi lengkap] → SELESAI. Semua perubahan tercatat di AUDIT_LOG.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -263,6 +263,32 @@ test('kelola kelas dan jadwal (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWO
     assert.equal(awal.status, 409);
     assert.equal(awal.json.error.code, 'ERR_TOO_EARLY');
     sekarang = new Date('2027-02-04T04:00:00.000Z');
+
+    // Presensi belum lengkap → 422 ERR_ATTENDANCE_INCOMPLETE dan tombol nonaktif dengan alasan. Tanpa syarat ini kelas
+    // bisa SELESAI, presensi ditolak 409 ERR_CLASS_NOT_RUNNING, dan hasilnya macet di BELUM_DAPAT_DIEVALUASI.
+    const ins2 = await masuk('instruktur2');
+    const sesiId = new Map((await q('SELECT nomor_sesi, sesi_id FROM sesi_pelatihan WHERE kelas_id = ?', [id])).map((x) => [x.nomor_sesi, x.sesi_id]));
+    const catat = async (nomor) => {
+      const x = await api(srv.url, '/api/v1/presensi/batch-sync', { method: 'POST', cookie: ins2, body: {
+        kelas_id: id, sesi_id: sesiId.get(nomor),
+        presensi_items: [{ pendaftaran_id: disetujui, status_hadir: nomor === 2 ? 'IZIN' : 'HADIR', sync_key: `uji-selesai-${nomor}`, dicatat_pada: sekarang.toISOString() }] } });
+      assert.equal(x.status, 200, JSON.stringify(x.json));
+      assert.equal(x.json.data.berhasil_disimpan, 1);
+    };
+    const kurang = await api(srv.url, `/api/v1/kelas/${id}/selesaikan`, { method: 'POST', cookie: pengurus, body: {} });
+    assert.equal(kurang.status, 422);
+    assert.equal(kurang.json.error.code, 'ERR_ATTENDANCE_INCOMPLETE');
+    assert.match(kurang.json.error.message, /10 catatan peserta belum diisi di sesi 1, 2, .*dan 10/);
+    for (let n = 1; n <= 9; n += 1) await catat(n);
+    const sisa = await api(srv.url, `/api/v1/kelas/${id}/selesaikan`, { method: 'POST', cookie: pengurus, body: {} });
+    assert.equal(sisa.status, 422);
+    assert.match(sisa.json.error.message, /1 catatan peserta belum diisi di sesi 10\./);
+    assert.equal(await statusKelas(id), 'BERJALAN');
+    const halKurang = await api(srv.url, `/pengurus/kelas/${id}`, { cookie: pengurus });
+    assert.match(halKurang.teks, /Presensi belum lengkap: 1 catatan peserta belum diisi di sesi 10/);
+    assert.match(halKurang.teks, /<button[^>]*disabled[^>]*data-operasi="selesaikan"|<button[^>]*data-operasi="selesaikan"[^>]*disabled/);
+    await catat(10);
+
     const r = await api(srv.url, `/api/v1/kelas/${id}/selesaikan`, { method: 'POST', cookie: pengurus, body: {} });
     assert.equal(r.status, 200, JSON.stringify(r.json));
     assert.equal(r.json.data.status_kelas, 'SELESAI');

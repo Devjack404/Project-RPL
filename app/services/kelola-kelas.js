@@ -2,7 +2,9 @@
 // Mengikuti state machine KelasPelatihan di G2 (Gambar 6.9):
 //   dibuat → DRAF; buka() [10 sesi lengkap, kuota 1–30] → DIBUKA;
 //   mulai() [tanggal_mulai tiba] dari DIBUKA/KUOTA_PENUH → BERJALAN, pendaftar DIAJUKAN ditolak otomatis oleh SISTEM
-//   (G2 6.7 no. 9); selesaikan() [sesi ke-10 sudah lewat] → SELESAI. Kelas tidak bisa dibatalkan (batasan model G2).
+//   (G2 6.7 no. 9); selesaikan() [sesi ke-10 sudah lewat dan presensi 10 sesi lengkap untuk semua peserta diterima] → SELESAI.
+//   Syarat presensi lengkap mencegah kelas macet: presensi hanya diterima saat BERJALAN (P-2), sedangkan
+//   pengesahan menolak data belum lengkap (G1 P-3.3/P-3.4, BELUM_DAPAT_DIEVALUASI). Kelas tidak bisa dibatalkan (batasan model G2).
 // DIBUKA → KUOTA_PENUH tetap dikerjakan seleksi (P-1.2), tidak di sini.
 // Semua perubahan ditulis ke AUDIT_LOG (entitas KELAS) dalam transaksi yang sama dengan perubahannya.
 const { AppError } = require('../lib/galat');
@@ -287,7 +289,7 @@ async function ubah(pool, kelasId, body, { pelaku, sekarang, cfg }) {
 }
 
 /** Syarat tiap operasi status, dihitung dari data kelas (dipakai API dan halaman). */
-function syaratOperasi(k, { jumlahSesi, akhirSesi10, sekarang, zona }) {
+function syaratOperasi(k, { jumlahSesi, akhirSesi10, presensi, sekarang, zona }) {
   const hariIni = tanggalDiZona(sekarang, zona);
   return {
     buka: k.status_kelas !== 'DRAF' ? { boleh: false }
@@ -306,8 +308,34 @@ function syaratOperasi(k, { jumlahSesi, akhirSesi10, sekarang, zona }) {
           alasan: akhirSesi10
             ? `Kelas baru bisa diselesaikan setelah sesi ke-10 berakhir, ${formatWaktu(akhirSesi10, zona)}.`
             : 'Sesi ke-10 belum terjadwal.' }
-        : { boleh: true, siap: true },
+        : presensi && presensi.kurang > 0
+          ? { boleh: true, siap: false, kode: 'ERR_ATTENDANCE_INCOMPLETE', http: 422, alasan: alasanPresensi(presensi) }
+          : { boleh: true, siap: true },
   };
+}
+
+/** "sesi 3, 7, dan 10" */
+const daftarSesi = (nomor) => (nomor.length < 2 ? `sesi ${nomor[0]}`
+  : `sesi ${nomor.slice(0, -1).join(', ')}${nomor.length > 2 ? ',' : ''} dan ${nomor.at(-1)}`);
+
+function alasanPresensi({ kurang, sesiKurang }) {
+  return `Presensi belum lengkap: ${kurang} catatan peserta belum diisi di ${daftarSesi(sesiKurang)}. `
+    + 'Minta Instruktur melengkapi presensi semua sesi dulu, karena setelah kelas selesai presensi tidak bisa dicatat lagi.';
+}
+
+/**
+ * Kekurangan presensi kelas: tiap peserta DISETUJUI wajib punya satu catatan (HADIR/IZIN/ALFA) di setiap
+ * sesi 1–10. Dipakai syarat selesaikan(). @param db pool atau koneksi transaksi
+ */
+async function kekuranganPresensi(db, kelasId) {
+  const rows = await db.query(
+    `SELECT x.nomor_sesi,
+            (SELECT COUNT(*) FROM pendaftaran d WHERE d.kelas_id = x.kelas_id AND d.status_pendaftaran = 'DISETUJUI')
+            - (SELECT COUNT(*) FROM presensi p JOIN pendaftaran d ON d.pendaftaran_id = p.pendaftaran_id
+                WHERE p.sesi_id = x.sesi_id AND d.status_pendaftaran = 'DISETUJUI') AS kurang
+       FROM sesi_pelatihan x WHERE x.kelas_id = ? AND x.nomor_sesi <= ? ORDER BY x.nomor_sesi`, [kelasId, JUMLAH_SESI]);
+  const sesiKurang = rows.filter((r) => Number(r.kurang) > 0);
+  return { kurang: sesiKurang.reduce((n, r) => n + Number(r.kurang), 0), sesiKurang: sesiKurang.map((r) => r.nomor_sesi) };
 }
 
 const OPERASI = {
@@ -333,7 +361,9 @@ async function ubahStatus(pool, kelasId, operasi, { pelaku, sekarang, cfg }) {
     if (!k) throw galat.tidakAda();
     const sesi = await sesiTersimpan(conn, kelasId);
     const s10 = sesi.find((s) => s.nomor === JUMLAH_SESI);
-    const syarat = syaratOperasi(k, { jumlahSesi: sesi.length, akhirSesi10: s10 ? s10.selesai : null, sekarang, zona })[operasi];
+    // Kunci FOR UPDATE di atas juga menahan batch-sync presensi kelas ini, jadi hitungan presensi tidak bergeser.
+    const presensi = operasi === 'selesaikan' && k.status_kelas === 'BERJALAN' ? await kekuranganPresensi(conn, kelasId) : null;
+    const syarat = syaratOperasi(k, { jumlahSesi: sesi.length, akhirSesi10: s10 ? s10.selesai : null, presensi, sekarang, zona })[operasi];
     if (!syarat.boleh) throw galat.transisi(k.status_kelas, op.kata);
     if (!syarat.siap) throw new AppError(syarat.http, syarat.kode, syarat.alasan);
     if (operasi === 'buka') await pastikanInstruktur(conn, k.instruktur_id);
@@ -430,7 +460,8 @@ async function detail(pool, kelasId, { cfg, sekarang }) {
       }),
     },
     totalJp: sesi.reduce((n, s) => n + s.durasi_jp, 0),
-    syarat: syaratOperasi(k, { jumlahSesi: sesi.length, akhirSesi10: s10 ? s10.selesai : null, sekarang, zona }),
+    syarat: syaratOperasi(k, { jumlahSesi: sesi.length, akhirSesi10: s10 ? s10.selesai : null,
+      presensi: k.status_kelas === 'BERJALAN' ? await kekuranganPresensi(pool, kelasId) : null, sekarang, zona }),
   };
 }
 

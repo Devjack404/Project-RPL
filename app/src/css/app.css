@@ -485,6 +485,12 @@
     }
     .data-row:last-child { border-bottom: 0; }
     .data-cells { display: contents; }
+  }
+  /* Tabel boleh punya susunan kolom lain mulai 1200 px (--cols-lg), mis. menampilkan kolom yang disembunyikan di 840–1199 px. */
+  @media (min-width: 1200px) {
+    .data-head, .data-row { grid-template-columns: var(--cols-lg, var(--cols)); }
+  }
+  @media (min-width: 840px) {
     .data-cells > dt { @apply sr-only; }
     .data-cells > dd { margin: 0; }
   }

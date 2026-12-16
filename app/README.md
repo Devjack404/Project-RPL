@@ -67,7 +67,7 @@ Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`,
 | `POST /api/v1/kelas/{id}/pengesahan` | Pengurus inti | REQ-D02; `{ "versi_rekap": "…" }`; jawaban memuat `surat_terbit` (REQ-D06) |
 | `POST /api/v1/kelas` | Pengurus inti | REQ-F11: kelas baru berstatus DRAF + sesi yang sudah diisi (boleh < 10). `{ nama_kelas, jenis_keterampilan, deskripsi?, tanggal_mulai, tanggal_selesai, kuota_maks, instruktur_id, sesi: [{ nomor_sesi, tanggal, jam_mulai, jam_selesai, durasi_jp, topik? }] }` (jam dinding zona desa); 201 / 400 `ERR_VALIDATION` (`fields` per kolom, termasuk `sesi.{n}.{kolom}`) / 403 `ERR_FORBIDDEN_ROLE` |
 | `PUT /api/v1/kelas/{id}` | Pengurus inti | ganti seluruh isian kelas + jadwal; jawaban memuat `perubahan` (jumlah baris audit). 200 / 400 `ERR_VALIDATION` / 404 / 409 `ERR_CLASS_LOCKED` (BERJALAN/SELESAI, atau kuota diubah setelah DIBUKA) / 422 `ERR_SESSIONS_INCOMPLETE` (kelas sudah dibuka tapi < 10 sesi) |
-| `POST /api/v1/kelas/{id}/buka`, `/mulai`, `/selesaikan` | Pengurus inti | operasi state machine KelasPelatihan G2; isi `{}`. 200 `{ status_sebelum, status_kelas, ditolak_otomatis }` / 404 / 409 `ERR_INVALID_TRANSITION` / 409 `ERR_TOO_EARLY` (mulai sebelum `tanggal_mulai`, selesaikan sebelum sesi ke-10 berakhir) / 422 `ERR_SESSIONS_INCOMPLETE` (buka sebelum 10 sesi) |
+| `POST /api/v1/kelas/{id}/buka`, `/mulai`, `/selesaikan` | Pengurus inti | operasi state machine KelasPelatihan G2; isi `{}`. 200 `{ status_sebelum, status_kelas, ditolak_otomatis }` / 404 / 409 `ERR_INVALID_TRANSITION` / 409 `ERR_TOO_EARLY` (mulai sebelum `tanggal_mulai`, selesaikan sebelum sesi ke-10 berakhir) / 422 `ERR_SESSIONS_INCOMPLETE` (buka sebelum 10 sesi) / 422 `ERR_ATTENDANCE_INCOMPLETE` (selesaikan saat presensi 10 sesi belum lengkap untuk semua peserta diterima) |
 | `PATCH /api/v1/seleksi/{id}` | Selektor | G1 5.5 API 2; `{ "keputusan": "SETUJUI" }` atau `{ "keputusan": "TOLAK", "alasan_penolakan": "…" }`; 200 / 403 `ERR_FORBIDDEN_ROLE` / 404 / 409 `ERR_QUOTA_FULL` / 409 `ERR_ALREADY_DECIDED` / 409 `ERR_CLASS_NOT_OPEN` / 422 `ERR_REASON_MANDATORY` |
 
 ## Halaman publik
@@ -174,11 +174,11 @@ Diuji di `test/pemuda.test.js` (integrasi) dan `test/pemuda-unit.test.js`.
     pada sesi). Setelah DIBUKA, **kuota terkunci** (kuota dijaga PenjagaKuota saat seleksi; menaikkan/menurunkan kuota di tengah jalan
     perlu aturan baru untuk KUOTA_PENUH) dan jadwal harus tetap 10 sesi. Sesi hanya bisa dihapus saat DRAF.
   - Sesi harus berada di antara tanggal mulai dan selesai kelas, dan berurutan (sesi berikutnya mulai setelah sesi sebelumnya selesai).
-  - `mulai()` syaratnya hari ini (zona desa) ≥ `tanggal_mulai`; `selesaikan()` syaratnya waktu selesai sesi ke-10 sudah lewat.
+  - `mulai()` syaratnya hari ini (zona desa) ≥ `tanggal_mulai`; `selesaikan()` syaratnya waktu selesai sesi ke-10 sudah lewat dan setiap peserta DISETUJUI punya presensi (HADIR/IZIN/ALFA) di sesi 1–10. Tanpa syarat presensi, kelas bisa SELESAI padahal presensi hanya diterima saat BERJALAN, sehingga hasil macet di BELUM_DAPAT_DIEVALUASI dan tidak bisa disahkan (G1 P-3.3/P-3.4).
   - Tolak otomatis saat kelas mulai memakai aksi audit yang sama dengan kuota penuh (`TOLAK_OTOMATIS`, aktor SISTEM, `diputuskan_oleh` NULL)
     dengan alasan "Pendaftaran ditutup karena kelas sudah dimulai". Label aksi di halaman audit diubah dari "Menolak otomatis (kuota penuh)"
     menjadi "Menolak otomatis"; penyebabnya tampil di baris Alasan.
-  - Kode galat baru (G1/G2 tidak menyebutkan): `ERR_CLASS_LOCKED`, `ERR_INVALID_TRANSITION`, `ERR_SESSIONS_INCOMPLETE`, `ERR_TOO_EARLY`.
+  - Kode galat baru (G1/G2 tidak menyebutkan): `ERR_CLASS_LOCKED`, `ERR_INVALID_TRANSITION`, `ERR_SESSIONS_INCOMPLETE`, `ERR_TOO_EARLY`, `ERR_ATTENDANCE_INCOMPLETE`.
     Rute dan kode galat lama tidak diubah.
   - Audit: `BUAT_KELAS`, satu baris `UBAH_KELAS` per kolom yang berubah ("Kuota: 25" → "Kuota: 20"), satu baris `ATUR_SESI`/`HAPUS_SESI`
     per sesi, dan `BUKA_KELAS`/`MULAI_KELAS`/`SELESAIKAN_KELAS`, semuanya entitas KELAS.
