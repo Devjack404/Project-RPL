@@ -7,6 +7,7 @@ const evaluasi = require('../services/evaluasi');
 const pemuda = require('../services/pemuda');
 const surat = require('../services/surat');
 const pin = require('../services/pin');
+const audit = require('../services/audit');
 const { formatWaktu } = require('../lib/waktu');
 const { halamanPeran, berandaPeran, jalurAman } = require('../middleware/peran');
 const { tampilGalat } = require('../lib/halaman-galat');
@@ -134,6 +135,15 @@ function halamanRouter({ pool, cfg, jam }) {
         title: 'Kelulusan', daftarKelas, rekap, bolehSahkan: req.pengguna.peran === 'PENGURUS',
         scripts: ['/js/pages/kelulusan.js'],
       });
+    } catch (err) { return next(err); }
+  });
+
+  // ---- Jejak audit (REQ-D05, T24): hanya Pengurus inti (matriks akses G1 5.3). Hanya baca. ----
+  r.get('/pengurus/audit', halamanPeran('PENGURUS'), async (req, res, next) => {
+    try {
+      const a = await audit.daftar(pool, req.query, { cfg });
+      res.set('Cache-Control', 'no-store');
+      return res.render('pages/audit', { title: 'Jejak audit', a });
     } catch (err) { return next(err); }
   });
 

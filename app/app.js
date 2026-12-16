@@ -60,7 +60,7 @@ function buatApp({ pool, cfg, jam = () => new Date(), log = console }) {
   app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
   app.get('/vendor/idb.js', (req, res) => {
     res.set('Cache-Control', 'public, max-age=86400');
-    res.type('text/javascript').sendFile(require.resolve('idb/build/index.js'));
+    res.type('text/javascript').sendFile(require.resolve('idb/build/index.js'), { dotfiles: 'allow' });
   });
   // Service Worker presensi offline (REQ-N02). Dilayani dari akar agar cakupannya seluruh situs.
   app.get('/sw.js', (req, res) => {
@@ -69,7 +69,8 @@ function buatApp({ pool, cfg, jam = () => new Date(), log = console }) {
   });
   app.get('/vendor/alpine.js', (req, res) => {
     res.set('Cache-Control', 'public, max-age=86400');
-    res.sendFile(require.resolve('alpinejs/dist/cdn.min.js'));
+    // dotfiles: 'allow' karena pnpm menaruh paket di node_modules/.pnpm/; jalurnya tetap, bukan dari pengguna.
+    res.sendFile(require.resolve('alpinejs/dist/cdn.min.js'), { dotfiles: 'allow' });
   });
 
   const sesi = buatSesi(pool, cfg);

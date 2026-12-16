@@ -8,7 +8,7 @@
       rinci: Object.fromEntries(antrean.map(function (a, i) { return [a.pendaftaran_id, { urut: i + 1, nama: a.nama,
         jk: a.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan', usia: a.usia, nik: a.nik_samaran, domisili: a.dusun_rw,
         daftar: a.daftar, wilayah: !!a.wilayah_berbeda }]; })) }) %>)">
-<%- include('../partials/top-app-bar', { bar: { title: 'Antrean seleksi', actions: (pengguna.peran === 'PENGURUS' ? [{ icon: 'verified', label: 'Kelulusan', href: '/pengurus/kelulusan', compact: true }] : []).concat([{ icon: 'logout', label: 'Keluar', post: '/keluar', compact: true }]) } }) %>
+<%- include('../partials/top-app-bar', { bar: { title: 'Antrean seleksi', actions: (pengguna.peran === 'PENGURUS' ? [{ icon: 'verified', label: 'Kelulusan', href: '/pengurus/kelulusan', compact: true }, { icon: 'history', label: 'Jejak audit', href: '/pengurus/audit', compact: true }] : []).concat([{ icon: 'logout', label: 'Keluar', post: '/keluar', compact: true }]) } }) %>
 
 <main class="page pb-28 pt-2 medium:pb-12 expanded:grid expanded:grid-cols-[minmax(0,1fr)_340px] expanded:grid-rows-[auto_1fr] expanded:items-start expanded:gap-x-6">
   <div class="expanded:col-start-1 expanded:row-start-1">

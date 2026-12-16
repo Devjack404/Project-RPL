@@ -1,0 +1,97 @@
+<%# Jejak audit (REQ-D05, T24). Hanya Pengurus inti; hanya baca. Formulir GET biasa, tanpa JavaScript.
+    Kartu di HP, baris tabel di layar lebar (pola data-table yang sama dengan Kelulusan). %>
+<% var f = a.filter;
+   var tautan = function (ubah) {
+     var p = Object.assign({ jenis: f.jenis, dari: f.dari, sampai: f.sampai }, ubah || {}), q = [];
+     Object.keys(p).forEach(function (k) { if (p[k]) q.push(k + '=' + encodeURIComponent(p[k])); });
+     return '/pengurus/audit' + (q.length ? '?' + q.join('&') : '');
+   };
+   var adaFilter = !!(f.jenis || f.dari || f.sampai); %>
+<%- include('../partials/head', { rail: Object.assign(navUtama(pengguna.peran, 'audit'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
+<%- include('../partials/top-app-bar', { bar: { title: 'Jejak audit', actions: [
+      { icon: 'verified', label: 'Kelulusan', href: '/pengurus/kelulusan', compact: true },
+      { icon: 'logout', label: 'Keluar', post: '/keluar', compact: true } ] } }) %>
+
+<main class="page pb-28 pt-2 medium:pb-12">
+  <p class="text-body-s text-on-surface-variant">Masuk sebagai <strong class="text-on-surface"><%= pengguna.nama %></strong> · <%= NAMA_PERAN[pengguna.peran] %></p>
+
+  <div class="mt-4 flex items-start gap-3">
+    <span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-primary-container text-on-primary-container"><%- icon('history') %></span>
+    <div class="min-w-0">
+      <h2 class="text-headline-s">Jejak audit</h2>
+      <p class="text-body-m text-on-surface-variant">Semua keputusan dan perubahan penting, terbaru di atas. Catatan hanya bisa ditambah, tidak bisa diubah atau dihapus.</p>
+    </div>
+  </div>
+
+  <nav class="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 medium:mx-0 medium:flex-wrap medium:px-0" aria-label="Jenis catatan">
+    <a class="chip-hit" href="<%= tautan({ jenis: '' }) %>" <%- !f.jenis ? 'aria-current="page"' : '' %>>
+      <span class="chip <%= !f.jenis ? 'chip-selected' : '' %>"><% if (!f.jenis) { %><%- icon('check') %><% } %>Semua</span></a>
+    <% Object.keys(a.JENIS).forEach(function (k) { var j = a.JENIS[k], aktif = f.jenis === k; %>
+      <a class="chip-hit" href="<%= tautan({ jenis: k }) %>" <%- aktif ? 'aria-current="page"' : '' %>>
+        <span class="chip <%= aktif ? 'chip-selected' : '' %>"><%- icon(aktif ? 'check' : j.icon) %><%= j.label %></span></a>
+    <% }) %>
+  </nav>
+
+  <form class="mt-4 flex flex-wrap items-start gap-3" method="get" action="/pengurus/audit" aria-label="Rentang tanggal">
+    <% if (f.jenis) { %><input type="hidden" name="jenis" value="<%= f.jenis %>"><% } %>
+    <div class="min-w-[160px] flex-1 medium:max-w-[220px]">
+      <%- include('../partials/text-field', { field: { id: 'dari', name: 'dari', label: 'Dari tanggal', type: 'date', value: f.dari } }) %>
+    </div>
+    <div class="min-w-[160px] flex-1 medium:max-w-[220px]">
+      <%- include('../partials/text-field', { field: { id: 'sampai', name: 'sampai', label: 'Sampai tanggal', type: 'date', value: f.sampai } }) %>
+    </div>
+    <div class="flex gap-2">
+      <%- include('../partials/button', { btn: { label: 'Terapkan', type: 'submit', variant: 'tonal', icon: 'filter_list', cls: 'mt-1 h-14' } }) %>
+      <% if (adaFilter) { %><%- include('../partials/button', { btn: { label: 'Hapus filter', href: '/pengurus/audit', variant: 'text', cls: 'mt-1 h-14' } }) %><% } %>
+    </div>
+  </form>
+
+  <p class="mt-4 text-title-s" role="status"><%= a.total %> catatan<%= adaFilter ? ' sesuai filter' : '' %><%= f.sebelum ? ' · menampilkan yang lebih lama' : '' %></p>
+
+  <% if (!a.baris.length) { %>
+    <section class="mt-8 text-center">
+      <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-surface-container-highest text-on-surface-variant"><%- icon('history', { cls: 'icon-36' }) %></span>
+      <h3 class="mt-4 text-title-l"><%= adaFilter ? 'Tidak ada catatan yang cocok' : 'Belum ada catatan audit' %></h3>
+      <p class="mt-1 text-body-m text-on-surface-variant"><%= adaFilter ? 'Ubah jenis catatan atau rentang tanggal.' : 'Catatan muncul setelah ada pendaftaran, keputusan seleksi, presensi, atau nilai.' %></p>
+    </section>
+  <% } else { %>
+  <div class="mt-3 data-table" style="--cols: 152px minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1.3fr)">
+  <div class="data-head" aria-hidden="true"><span>Waktu</span><span>Pelaku</span><span>Aksi</span><span>Data</span><span>Perubahan</span></div>
+  <ul class="flex flex-col gap-3 expanded:gap-0">
+    <% a.baris.forEach(function (b) { %>
+      <li class="card card-outlined data-row" data-audit="<%= b.id %>">
+        <div class="flex items-start justify-between gap-3 expanded:contents">
+          <p class="flex min-w-0 items-center gap-1.5 text-title-m expanded:col-start-3 expanded:row-start-1 expanded:text-body-l">
+            <%- icon(b.aksi.icon, { cls: 'icon-18 flex-none text-on-surface-variant' }) %><span class="min-w-0"><%= b.aksi.label %></span></p>
+          <p class="flex-none text-body-s text-on-surface-variant expanded:col-start-1 expanded:row-start-1 expanded:text-body-m"><%= b.waktu %></p>
+        </div>
+        <dl class="data-cells mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-m expanded:contents">
+          <dt class="text-on-surface-variant">Pelaku</dt>
+          <dd class="min-w-0 expanded:col-start-2 expanded:row-start-1"><%= b.pelaku.nama %> <span class="text-on-surface-variant">· <%= b.pelaku.peran %></span></dd>
+          <dt class="text-on-surface-variant">Data</dt>
+          <dd class="min-w-0 expanded:col-start-4 expanded:row-start-1"><%= b.sasaran %><% if (b.kodePeserta) { %> <span class="whitespace-nowrap font-mono text-body-s text-on-surface-variant"><%= b.kodePeserta %></span><% } %></dd>
+          <% if (b.sebelum || b.sesudah || b.alasan) { %>
+          <dt class="text-on-surface-variant">Perubahan</dt>
+          <dd class="min-w-0 expanded:col-start-5 expanded:row-start-1">
+            <% if (b.sebelum || b.sesudah) { %>
+              <span class="inline-flex flex-wrap items-center gap-1"><% if (b.sebelum) { %><span class="text-on-surface-variant"><%= b.sebelum %></span><%- icon('arrow_forward', { cls: 'icon-16 text-on-surface-variant', label: 'menjadi' }) %><% } %><strong class="font-medium"><%= b.sesudah || 'Kosong' %></strong></span>
+            <% } %>
+            <% if (b.alasan) { %><span class="mt-0.5 block text-body-s text-on-surface-variant">Alasan: <%= b.alasan %></span><% } %>
+          </dd>
+          <% } %>
+        </dl>
+      </li>
+    <% }) %>
+  </ul>
+  </div>
+
+  <div class="mt-4 flex flex-wrap gap-2">
+    <% if (f.sebelum) { %><%- include('../partials/button', { btn: { label: 'Kembali ke terbaru', href: tautan(), variant: 'text', icon: 'vertical_align_top' } }) %><% } %>
+    <% if (a.berikutnya) { %><%- include('../partials/button', { btn: { label: 'Lihat yang lebih lama', href: tautan({ sebelum: a.berikutnya }), variant: 'outlined', icon: 'history' } }) %><% } %>
+  </div>
+  <% } %>
+
+  <p class="mt-6 flex gap-2 text-body-s text-on-surface-variant"><%- icon('lock', { cls: 'icon-18 flex-none' }) %>
+    <span>NIK utuh tidak pernah disimpan di jejak audit. Waktu adalah waktu server.</span></p>
+</main>
+<%- include('../partials/foot') %>

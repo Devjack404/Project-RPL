@@ -9,8 +9,9 @@
 <%- include('../partials/top-app-bar', { bar: { title: 'Kelulusan', actions: [
       pengguna.peran === 'PENGURUS'
         ? { icon: 'fact_check', label: 'Antrean seleksi', href: '/selektor/antrean', compact: true }
-        : { icon: 'grading', label: 'Isi nilai', href: '/instruktur/nilai' + (k ? '?kelas=' + k.id : ''), compact: true },
-      { icon: 'logout', label: 'Keluar', post: '/keluar', compact: true } ] } }) %>
+        : { icon: 'grading', label: 'Isi nilai', href: '/instruktur/nilai' + (k ? '?kelas=' + k.id : ''), compact: true } ]
+      .concat(pengguna.peran === 'PENGURUS' ? [{ icon: 'history', label: 'Jejak audit', href: '/pengurus/audit', compact: true }] : [])
+      .concat([{ icon: 'logout', label: 'Keluar', post: '/keluar', compact: true }]) } }) %>
 
 <main class="page pb-40 pt-2 medium:pb-32">
   <p class="text-body-s text-on-surface-variant">Masuk sebagai <strong class="text-on-surface"><%= pengguna.nama %></strong> · <%= NAMA_PERAN[pengguna.peran] %></p>
