@@ -2,9 +2,7 @@
 // Mengikuti state machine KelasPelatihan di G2 (Gambar 6.9):
 //   dibuat → DRAF; buka() [10 sesi lengkap, kuota 1–30] → DIBUKA;
 //   mulai() [tanggal_mulai tiba] dari DIBUKA/KUOTA_PENUH → BERJALAN, pendaftar DIAJUKAN ditolak otomatis oleh SISTEM
-//   (G2 6.7 no. 9); selesaikan() [sesi ke-10 sudah lewat dan presensi 10 sesi lengkap untuk semua peserta diterima] → SELESAI.
-//   Syarat presensi lengkap mencegah kelas macet: presensi hanya diterima saat BERJALAN (P-2), sedangkan
-//   pengesahan menolak data belum lengkap (G1 P-3.3/P-3.4, BELUM_DAPAT_DIEVALUASI). Kelas tidak bisa dibatalkan (batasan model G2).
+//   (G2 6.7 no. 9); selesaikan() [sesi ke-10 sudah lewat] → SELESAI. Kelas tidak bisa dibatalkan (batasan model G2).
 // DIBUKA → KUOTA_PENUH tetap dikerjakan seleksi (P-1.2), tidak di sini.
 // Semua perubahan ditulis ke AUDIT_LOG (entitas KELAS) dalam transaksi yang sama dengan perubahannya.
 const { AppError } = require('../lib/galat');
@@ -25,7 +23,6 @@ const ALASAN_KELAS_MULAI = 'Pendaftaran ditutup karena kelas sudah dimulai';
 const LABEL = {
   nama_kelas: 'Nama kelas',
   jenis_keterampilan: 'Jenis keterampilan',
-  deskripsi: 'Deskripsi',
   tanggal_mulai: 'Tanggal mulai',
   tanggal_selesai: 'Tanggal selesai',
   kuota_maks: 'Kuota',
@@ -72,10 +69,6 @@ function bersihkan(body, { zona }) {
   if (kelas.jenis_keterampilan.length < 2) f.jenis_keterampilan = 'Isi jenis keterampilan, contoh Tata boga.';
   else if (kelas.jenis_keterampilan.length > 100) f.jenis_keterampilan = 'Jenis keterampilan paling banyak 100 karakter.';
   else if (adaNik(kelas.jenis_keterampilan)) f.jenis_keterampilan = 'Jenis keterampilan tidak boleh memuat 16 angka berurutan.';
-
-  kelas.deskripsi = teks(b.deskripsi) || null;
-  if (kelas.deskripsi && kelas.deskripsi.length > 500) f.deskripsi = 'Deskripsi paling banyak 500 karakter.';
-  else if (kelas.deskripsi && adaNik(kelas.deskripsi)) f.deskripsi = 'Deskripsi tidak boleh memuat 16 angka berurutan.';
 
   kelas.tanggal_mulai = typeof b.tanggal_mulai === 'string' ? b.tanggal_mulai : '';
   kelas.tanggal_selesai = typeof b.tanggal_selesai === 'string' ? b.tanggal_selesai : '';
@@ -201,9 +194,9 @@ async function buat(pool, body, { pelaku, sekarang, cfg }) {
   return transaksi(pool, async (conn) => {
     await pastikanInstruktur(conn, kelas.instruktur_id);
     const r = await conn.query(
-      `INSERT INTO kelas_pelatihan (nama_kelas, jenis_keterampilan, deskripsi, tanggal_mulai, tanggal_selesai, kuota_maks,
-         instruktur_id, status_kelas, dibuat_pada) VALUES (?, ?, ?, ?, ?, ?, ?, 'DRAF', ?)`,
-      [kelas.nama_kelas, kelas.jenis_keterampilan, kelas.deskripsi, kelas.tanggal_mulai, kelas.tanggal_selesai,
+      `INSERT INTO kelas_pelatihan (nama_kelas, jenis_keterampilan, tanggal_mulai, tanggal_selesai, kuota_maks,
+         instruktur_id, status_kelas, dibuat_pada) VALUES (?, ?, ?, ?, ?, ?, 'DRAF', ?)`,
+      [kelas.nama_kelas, kelas.jenis_keterampilan, kelas.tanggal_mulai, kelas.tanggal_selesai,
         kelas.kuota_maks, kelas.instruktur_id, waktu]);
     const id = r.insertId;
     await tulisAudit(conn, { penggunaId: pelaku.id, id, aksi: 'BUAT_KELAS', sesudah: 'DRAF', waktu });
@@ -248,9 +241,9 @@ async function ubah(pool, kelasId, body, { pelaku, sekarang, cfg }) {
     const berubah = Object.keys(LABEL).filter((kolom) => (lama[kolom] ?? null) !== (baru[kolom] ?? null));
     if (berubah.length) {
       await conn.query(
-        `UPDATE kelas_pelatihan SET nama_kelas = ?, jenis_keterampilan = ?, deskripsi = ?, tanggal_mulai = ?, tanggal_selesai = ?,
+        `UPDATE kelas_pelatihan SET nama_kelas = ?, jenis_keterampilan = ?, tanggal_mulai = ?, tanggal_selesai = ?,
            kuota_maks = ?, instruktur_id = ? WHERE kelas_id = ?`,
-        [baru.nama_kelas, baru.jenis_keterampilan, baru.deskripsi, baru.tanggal_mulai, baru.tanggal_selesai, baru.kuota_maks,
+        [baru.nama_kelas, baru.jenis_keterampilan, baru.tanggal_mulai, baru.tanggal_selesai, baru.kuota_maks,
           baru.instruktur_id, kelasId]);
       for (const kolom of berubah) {
         await tulisAudit(conn, { penggunaId: pelaku.id, id: kelasId, aksi: 'UBAH_KELAS', waktu,
@@ -289,7 +282,7 @@ async function ubah(pool, kelasId, body, { pelaku, sekarang, cfg }) {
 }
 
 /** Syarat tiap operasi status, dihitung dari data kelas (dipakai API dan halaman). */
-function syaratOperasi(k, { jumlahSesi, akhirSesi10, presensi, sekarang, zona }) {
+function syaratOperasi(k, { jumlahSesi, akhirSesi10, sekarang, zona }) {
   const hariIni = tanggalDiZona(sekarang, zona);
   return {
     buka: k.status_kelas !== 'DRAF' ? { boleh: false }
@@ -308,34 +301,8 @@ function syaratOperasi(k, { jumlahSesi, akhirSesi10, presensi, sekarang, zona })
           alasan: akhirSesi10
             ? `Kelas baru bisa diselesaikan setelah sesi ke-10 berakhir, ${formatWaktu(akhirSesi10, zona)}.`
             : 'Sesi ke-10 belum terjadwal.' }
-        : presensi && presensi.kurang > 0
-          ? { boleh: true, siap: false, kode: 'ERR_ATTENDANCE_INCOMPLETE', http: 422, alasan: alasanPresensi(presensi) }
-          : { boleh: true, siap: true },
+        : { boleh: true, siap: true },
   };
-}
-
-/** "sesi 3, 7, dan 10" */
-const daftarSesi = (nomor) => (nomor.length < 2 ? `sesi ${nomor[0]}`
-  : `sesi ${nomor.slice(0, -1).join(', ')}${nomor.length > 2 ? ',' : ''} dan ${nomor.at(-1)}`);
-
-function alasanPresensi({ kurang, sesiKurang }) {
-  return `Presensi belum lengkap: ${kurang} catatan peserta belum diisi di ${daftarSesi(sesiKurang)}. `
-    + 'Minta Instruktur melengkapi presensi semua sesi dulu, karena setelah kelas selesai presensi tidak bisa dicatat lagi.';
-}
-
-/**
- * Kekurangan presensi kelas: tiap peserta DISETUJUI wajib punya satu catatan (HADIR/IZIN/ALFA) di setiap
- * sesi 1–10. Dipakai syarat selesaikan(). @param db pool atau koneksi transaksi
- */
-async function kekuranganPresensi(db, kelasId) {
-  const rows = await db.query(
-    `SELECT x.nomor_sesi,
-            (SELECT COUNT(*) FROM pendaftaran d WHERE d.kelas_id = x.kelas_id AND d.status_pendaftaran = 'DISETUJUI')
-            - (SELECT COUNT(*) FROM presensi p JOIN pendaftaran d ON d.pendaftaran_id = p.pendaftaran_id
-                WHERE p.sesi_id = x.sesi_id AND d.status_pendaftaran = 'DISETUJUI') AS kurang
-       FROM sesi_pelatihan x WHERE x.kelas_id = ? AND x.nomor_sesi <= ? ORDER BY x.nomor_sesi`, [kelasId, JUMLAH_SESI]);
-  const sesiKurang = rows.filter((r) => Number(r.kurang) > 0);
-  return { kurang: sesiKurang.reduce((n, r) => n + Number(r.kurang), 0), sesiKurang: sesiKurang.map((r) => r.nomor_sesi) };
 }
 
 const OPERASI = {
@@ -361,9 +328,7 @@ async function ubahStatus(pool, kelasId, operasi, { pelaku, sekarang, cfg }) {
     if (!k) throw galat.tidakAda();
     const sesi = await sesiTersimpan(conn, kelasId);
     const s10 = sesi.find((s) => s.nomor === JUMLAH_SESI);
-    // Kunci FOR UPDATE di atas juga menahan batch-sync presensi kelas ini, jadi hitungan presensi tidak bergeser.
-    const presensi = operasi === 'selesaikan' && k.status_kelas === 'BERJALAN' ? await kekuranganPresensi(conn, kelasId) : null;
-    const syarat = syaratOperasi(k, { jumlahSesi: sesi.length, akhirSesi10: s10 ? s10.selesai : null, presensi, sekarang, zona })[operasi];
+    const syarat = syaratOperasi(k, { jumlahSesi: sesi.length, akhirSesi10: s10 ? s10.selesai : null, sekarang, zona })[operasi];
     if (!syarat.boleh) throw galat.transisi(k.status_kelas, op.kata);
     if (!syarat.siap) throw new AppError(syarat.http, syarat.kode, syarat.alasan);
     if (operasi === 'buka') await pastikanInstruktur(conn, k.instruktur_id);
@@ -449,7 +414,7 @@ async function detail(pool, kelasId, { cfg, sekarang }) {
     bolehUbah: STATUS_BOLEH_UBAH.includes(k.status_kelas),
     sudahDibuka: k.status_kelas !== 'DRAF',
     form: {
-      nama_kelas: k.nama_kelas, jenis_keterampilan: k.jenis_keterampilan, deskripsi: k.deskripsi || '',
+      nama_kelas: k.nama_kelas, jenis_keterampilan: k.jenis_keterampilan,
       tanggal_mulai: k.tanggal_mulai, tanggal_selesai: k.tanggal_selesai, kuota_maks: k.kuota_maks, instruktur_id: k.instruktur_id,
       sesi: Array.from({ length: JUMLAH_SESI }, (_, i) => {
         const s = perNomor.get(i + 1);
@@ -460,15 +425,14 @@ async function detail(pool, kelasId, { cfg, sekarang }) {
       }),
     },
     totalJp: sesi.reduce((n, s) => n + s.durasi_jp, 0),
-    syarat: syaratOperasi(k, { jumlahSesi: sesi.length, akhirSesi10: s10 ? s10.selesai : null,
-      presensi: k.status_kelas === 'BERJALAN' ? await kekuranganPresensi(pool, kelasId) : null, sekarang, zona }),
+    syarat: syaratOperasi(k, { jumlahSesi: sesi.length, akhirSesi10: s10 ? s10.selesai : null, sekarang, zona }),
   };
 }
 
 /** Isian kosong untuk kelas baru: kuota bawaan 30 (KD-03), 10 baris sesi. */
 function formKosong() {
   return {
-    nama_kelas: '', jenis_keterampilan: '', deskripsi: '', tanggal_mulai: '', tanggal_selesai: '', kuota_maks: KUOTA_MAKS, instruktur_id: '',
+    nama_kelas: '', jenis_keterampilan: '', tanggal_mulai: '', tanggal_selesai: '', kuota_maks: KUOTA_MAKS, instruktur_id: '',
     sesi: Array.from({ length: JUMLAH_SESI }, (_, i) => ({ nomor: i + 1, tanggal: '', jam_mulai: '', jam_selesai: '', durasi_jp: '', topik: '' })),
   };
 }

@@ -1,12 +1,12 @@
 <%# Nilai uji praktik (REQ-F04) · Instruktur kelas yang diampu. Hanya nama peserta (REQ-N01).
     Status yang tampil adalah hasil hitung sementara; berlaku setelah disahkan Pengurus inti (REQ-D02). %>
 <% var k = rekap && rekap.kelas;
-   var bisaIsi = !!(k && !rekap.pengesahan && k.sesiAkhirMulai && rekap.peserta.length);
+   var bisaIsi = !!(k && k.sesiAkhirMulai && rekap.peserta.some(function (p) { return !p.sah; }));
    var koma = function (n) { return n === null ? '' : String(n).replace('.', ','); }; %>
 <%- include('../partials/head', { bodyStyle: bisaIsi ? '--snackbar-offset: 96px' : '',
       rail: Object.assign(navUtama('INSTRUKTUR', 'nilai', { kelas: k && k.id }), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
 <div x-data="nilai(<%= JSON.stringify({ bisaIsi: bisaIsi, baris: rekap ? rekap.peserta.map(function (p) {
-      return { id: p.id, nama: p.nama, nilai: koma(p.nilai), asli: koma(p.nilai), tampil: tampil(p.kode) }; }) : [] }) %>)">
+      return { id: p.id, nama: p.nama, nilai: koma(p.nilai), asli: koma(p.nilai), tampil: tampil(p.kode), kunci: p.sah }; }) : [] }) %>)">
 <%- include('../partials/top-app-bar', { bar: { title: 'Nilai praktik', actions: [
       { icon: 'fact_check', label: 'Presensi', href: '/instruktur/presensi', compact: true },
       { icon: 'verified', label: 'Hasil kelulusan', href: '/pengurus/kelulusan' + (k ? '?kelas=' + k.id : ''), compact: true } ] } }) %>
@@ -43,6 +43,9 @@
   <% if (rekap.pengesahan) { %>
     <%- include('../partials/banner', { banner: { tone: 'success', icon: 'lock', title: 'Hasil sudah disahkan',
           text: 'Disahkan oleh ' + rekap.pengesahan.oleh + ', ' + rekap.pengesahan.pada + '. Nilai terkunci dan tidak bisa diubah.' } }) %>
+  <% } else if (rekap.jumlahSah) { %>
+    <%- include('../partials/banner', { banner: { tone: 'info', icon: 'lock',
+          text: rekap.jumlahSah + ' peserta sudah disahkan hasilnya, jadi nilainya terkunci. Nilai peserta lain masih bisa diisi.' } }) %>
   <% } else if (!k.sesiAkhirMulai) { %>
     <%- include('../partials/banner', { banner: { tone: 'info', icon: 'schedule', title: 'Belum waktunya menilai',
           text: 'Nilai uji praktik bisa diisi setelah sesi ke-10 berlangsung' + (k.sesiAkhirJadwal ? ' (' + k.sesiAkhirJadwal + ').' : '.') } }) %>
@@ -74,11 +77,11 @@
           </span>
         </div>
         <%# Sudah disahkan: nilai tampil sebagai teks biasa (input tetap disabled untuk pembaca layar & tes). %>
-        <div class="field <%= rekap.pengesahan ? 'field-locked mt-2 medium:mt-0' : 'field-surface-lowest-md mt-3 medium:mt-1' %>" :class="baris[<%= i %>].galat && 'field-error'">
+        <div class="field <%= p.sah ? 'field-locked mt-2 medium:mt-0' : 'field-surface-lowest-md mt-3 medium:mt-1' %>" :class="baris[<%= i %>].galat && 'field-error'">
           <input id="nilai-<%= p.id %>" type="text" class="field-control" placeholder=" " inputmode="decimal" maxlength="6" autocomplete="off"
             value="<%= koma(p.nilai) %>" aria-describedby="nilai-<%= p.id %>-support" x-model="baris[<%= i %>].nilai"
             :aria-invalid="baris[<%= i %>].galat ? 'true' : null" @input="baris[<%= i %>].galat = ''" @keydown.enter.prevent="simpan()"
-            <%= bisaIsi ? '' : 'disabled' %>>
+            <%= bisaIsi && !p.sah ? '' : 'disabled' %>>
           <label for="nilai-<%= p.id %>" class="field-label">Nilai praktik<span class="sr-only"> <%= p.nama %></span></label>
           <span class="field-trailing field-err-icon"><%- icon('error', { fill: true }) %></span>
           <p id="nilai-<%= p.id %>-support" class="field-support">

@@ -1,13 +1,14 @@
 // P-3.2 Input Nilai Praktik (REQ-F04), P-3.3 Tentukan Status Kelulusan dan P-3.4 Pengesahan (REQ-D02), audit (REQ-D05).
-// Semua penulisan (nilai, pengesahan, dan juga presensi di services/presensi.js) mengunci baris kelas dulu
-// (SELECT ... FOR UPDATE), jadi nilai tidak bisa berubah di tengah pengesahan. Data hanya nama peserta (REQ-N01).
-const crypto = require('node:crypto');
+// Pengesahan per pendaftaran mengikuti G2 Gambar 6.7: POST /api/v1/evaluasi/{pendaftaran_id}/pengesahan, status dihitung
+// ulang dari data terbaru, data belum lengkap → 422 ERR_EVALUATION_INCOMPLETE. Surat terbit lewat tombol terpisah
+// (services/surat.js terbitkan). Semua penulisan (nilai, pengesahan, dan juga presensi di services/presensi.js)
+// mengunci baris kelas dulu (SELECT ... FOR UPDATE), jadi nilai tidak bisa berubah di tengah pengesahan.
+// Data hanya nama peserta (REQ-N01).
 const { AppError } = require('../lib/galat');
 const aturan = require('../lib/kelulusan');
 const { status: label } = require('../lib/labels');
 const { formatWaktu, formatSesi } = require('../lib/waktu');
 const { transaksi, keSql, keDate } = require('../db/pool');
-const surat = require('./surat');
 
 // Kelas yang sudah mulai berjalan; nilai dan pengesahan hanya untuk kelas ini.
 const STATUS_KELAS_DINILAI = ['BERJALAN', 'SELESAI'];
@@ -20,12 +21,11 @@ const galat = {
   kelasBelumJalan: () => new AppError(409, 'ERR_CLASS_NOT_RUNNING', 'Nilai dan pengesahan hanya untuk kelas yang sudah berjalan.'),
   sesiAkhirBelum: (jadwal) => new AppError(409, 'ERR_FINAL_SESSION_NOT_STARTED',
     `Nilai uji praktik bisa diisi setelah sesi ke-10 berlangsung${jadwal ? ` (${jadwal})` : ''}.`),
-  sudahSah: () => new AppError(409, 'ERR_RESULT_APPROVED', 'Hasil kelas ini sudah disahkan. Nilai tidak bisa diubah lagi.'),
-  sudahSahKelas: () => new AppError(409, 'ERR_ALREADY_APPROVED', 'Hasil kelas ini sudah disahkan sebelumnya.'),
-  belumLengkap: () => new AppError(409, 'ERR_NOT_EVALUABLE', `${aturan.PESAN.belumLengkap}. Hasil belum bisa disahkan.`),
-  tanpaPeserta: () => new AppError(409, 'ERR_NOT_EVALUABLE', 'Belum ada peserta yang diterima di kelas ini.'),
-  berubah: () => new AppError(409, 'ERR_DATA_CHANGED',
-    'Data presensi atau nilai berubah sejak halaman dibuka. Muat ulang, periksa lagi, lalu sahkan.'),
+  sudahSah: () => new AppError(409, 'ERR_RESULT_APPROVED', 'Hasil peserta ini sudah disahkan. Nilai tidak bisa diubah lagi.'),
+  sudahSahPeserta: () => new AppError(409, 'ERR_ALREADY_APPROVED', 'Hasil peserta ini sudah disahkan sebelumnya.'),
+  // G2 6.7 no. 5 dan Gambar 6.7: 422 ERR_EVALUATION_INCOMPLETE "Presensi 10 sesi atau nilai belum lengkap".
+  belumLengkap: (rinci) => new AppError(422, 'ERR_EVALUATION_INCOMPLETE',
+    `${aturan.PESAN.belumLengkap}${rinci ? ` (${rinci})` : ''}. Hasil belum bisa disahkan.`),
 };
 
 const audit = (conn, { penggunaId, entitas, id, aksi, sebelum = null, sesudah = null, alasan = null, waktu }) => conn.query(
@@ -67,21 +67,24 @@ async function rekap(db, kelasId, { cfg, sekarang }) {
               WHERE p.pendaftaran_id = d.pendaftaran_id AND x.kelas_id = d.kelas_id AND p.status_hadir = 'HADIR') AS hadir,
             (SELECT COUNT(*) FROM presensi p JOIN sesi_pelatihan x ON x.sesi_id = p.sesi_id
               WHERE p.pendaftaran_id = d.pendaftaran_id AND x.kelas_id = d.kelas_id AND p.status_hadir = 'IZIN') AS izin,
-            e.evaluasi_id, e.nilai_praktik, e.status_kelulusan, e.disahkan_oleh, e.disahkan_pada, g.nama AS pengesah
+            e.evaluasi_id, e.nilai_praktik, e.status_kelulusan, e.disahkan_oleh, e.disahkan_pada, g.nama AS pengesah,
+            h.surat_id, h.nomor_registrasi, h.status_surat
        FROM pendaftaran d
        JOIN peserta s ON s.peserta_id = d.peserta_id
        LEFT JOIN evaluasi_praktik e ON e.pendaftaran_id = d.pendaftaran_id
        LEFT JOIN pengguna g ON g.pengguna_id = e.disahkan_oleh
+       LEFT JOIN surat_hasil h ON h.pendaftaran_id = d.pendaftaran_id
       WHERE d.kelas_id = ? AND d.status_pendaftaran = 'DISETUJUI'
       ORDER BY s.nama, d.pendaftaran_id`, [kelasId]);
 
-  let pengesahan = null;
+  const mulai10 = k.sesi10_mulai ? keDate(k.sesi10_mulai) : null;
+  const dinilai = STATUS_KELAS_DINILAI.includes(k.status_kelas);
+  let terakhir = null; // pengesahan paling akhir, untuk banner "sudah disahkan"
   const peserta = rows.map((r) => {
     const dasar = { sesiTercatat: Number(r.tercatat), hadir: Number(r.hadir), nilai: r.nilai_praktik };
     const sah = r.disahkan_oleh !== null;
-    if (sah && !pengesahan) {
-      pengesahan = { oleh: r.pengesah, pada: formatWaktu(keDate(r.disahkan_pada), cfg.zonaWaktu) };
-    }
+    const pengesahan = sah ? { oleh: r.pengesah, pada: formatWaktu(keDate(r.disahkan_pada), cfg.zonaWaktu), waktu: keDate(r.disahkan_pada) } : null;
+    if (pengesahan && (!terakhir || pengesahan.waktu > terakhir.waktu)) terakhir = pengesahan;
     const kode = sah ? r.status_kelulusan : aturan.tentukanStatus(dasar);
     return {
       id: r.pendaftaran_id,
@@ -92,13 +95,18 @@ async function rekap(db, kelasId, { cfg, sekarang }) {
       kode,
       alasan: kode === 'BELUM_DAPAT_DIEVALUASI' ? aturan.alasanBelum(dasar) : '',
       sah,
+      pengesahan: pengesahan && { oleh: pengesahan.oleh, pada: pengesahan.pada },
+      // Tombol Sahkan per peserta aktif hanya bila data peserta itu lengkap (wireframe G1 layar 3, G2 Gambar 6.7).
+      bisaSahkan: dinilai && !sah && kode !== 'BELUM_DAPAT_DIEVALUASI',
+      // bolehDiberiSurat(): sudah disahkan dan LULUS (G2 class diagram). Surat terbit lewat tombol Terbitkan surat.
+      bolehSurat: sah && r.status_kelulusan === 'LULUS',
+      surat: r.surat_id ? { id: r.surat_id, nomor: r.nomor_registrasi, status: r.status_surat } : null,
     };
   });
 
   const ringkasan = { LULUS: 0, TIDAK_LULUS: 0, BELUM_DAPAT_DIEVALUASI: 0 };
   peserta.forEach((p) => { ringkasan[p.kode] += 1; });
-  const mulai10 = k.sesi10_mulai ? keDate(k.sesi10_mulai) : null;
-  const dinilai = STATUS_KELAS_DINILAI.includes(k.status_kelas);
+  const jumlahSah = peserta.filter((p) => p.sah).length;
 
   return {
     kelas: {
@@ -112,17 +120,11 @@ async function rekap(db, kelasId, { cfg, sekarang }) {
     },
     peserta,
     ringkasan,
-    pengesahan,
-    // Tombol Sahkan aktif hanya bila semua peserta sudah dapat dievaluasi (REQ-D02 kriteria 3).
-    bisaSahkan: dinilai && !pengesahan && peserta.length > 0 && ringkasan.BELUM_DAPAT_DIEVALUASI === 0,
-    versi: versiRekap(peserta),
+    jumlahSah,
+    // Semua peserta sudah disahkan: banner "Hasil sudah disahkan" (pengesahan terakhir).
+    pengesahan: peserta.length && jumlahSah === peserta.length ? { oleh: terakhir.oleh, pada: terakhir.pada } : null,
+    dinilai,
   };
-}
-
-/** Sidik jari data yang dilihat Pengurus inti; berubah bila presensi atau nilai berubah. */
-function versiRekap(peserta) {
-  const isi = JSON.stringify(peserta.map((p) => [p.id, p.sesiTercatat, p.hadir, p.nilai]));
-  return crypto.createHash('sha256').update(isi).digest('hex').slice(0, 16);
 }
 
 /** Bentuk tampilan status untuk layar (label Bahasa Indonesia, bukan kode). */
@@ -192,45 +194,46 @@ async function simpanNilai(pool, pendaftaranId, body, { pelaku, sekarang }) {
 }
 
 /**
- * POST /api/v1/kelas/{kelas_id}/pengesahan · Pengurus inti (REQ-D02 P-3.4, REQ-D05).
- * Mengesahkan hasil semua peserta satu kelas sekaligus. Ditolak bila ada data belum lengkap, sudah sah,
- * atau data berubah sejak halaman dibuka (versi_rekap). Setiap peserta mendapat satu baris audit SAHKAN.
- * @param {{ pelaku: { id: number }, sekarang: Date, cfg: object }} konteks
+ * EvaluasiPraktik.sahkan(pengurus) · POST /api/v1/evaluasi/{pendaftaran_id}/pengesahan · Pengurus inti
+ * (REQ-D02 P-3.4, REQ-D05, G2 Gambar 6.7). Status dihitung ulang dari presensi dan nilai terbaru;
+ * BELUM_DAPAT_DIEVALUASI → 422 ERR_EVALUATION_INCOMPLETE. Sesudah sah, nilai dan presensi peserta ini terkunci.
+ * @param {{ pelaku: { id: number }, sekarang: Date }} konteks
  */
-async function sahkan(pool, kelasId, body, { pelaku, sekarang, cfg }) {
-  if (!Number.isSafeInteger(kelasId) || kelasId <= 0) throw galat.kelasTidakAda();
-  const b = body && typeof body === 'object' ? body : {};
-  if (typeof b.versi_rekap !== 'string' || !/^[0-9a-f]{16}$/.test(b.versi_rekap)) {
-    throw new AppError(400, 'ERR_VALIDATION', 'Versi rekap tidak valid. Muat ulang halaman.', { field: 'versi_rekap' });
-  }
+async function sahkan(pool, pendaftaranId, { pelaku, sekarang }) {
+  if (!Number.isSafeInteger(pendaftaranId) || pendaftaranId <= 0) throw galat.tidakAda();
+  const cari = await pool.query('SELECT kelas_id FROM pendaftaran WHERE pendaftaran_id = ?', [pendaftaranId]);
+  if (!cari.length) throw galat.tidakAda();
+  const kelasId = cari[0].kelas_id;
   const waktu = keSql(sekarang);
 
   return transaksi(pool, async (conn) => {
-    const [kunci] = await conn.query('SELECT kelas_id FROM kelas_pelatihan WHERE kelas_id = ? FOR UPDATE', [kelasId]);
-    if (!kunci) throw galat.kelasTidakAda();
-    const r = await rekap(conn, kelasId, { cfg, sekarang });
-    if (!STATUS_KELAS_DINILAI.includes(r.kelas.status)) throw galat.kelasBelumJalan();
-    if (r.pengesahan) throw galat.sudahSahKelas();
-    if (!r.peserta.length) throw galat.tanpaPeserta();
-    if (r.ringkasan.BELUM_DAPAT_DIEVALUASI > 0) throw galat.belumLengkap();
-    if (r.versi !== b.versi_rekap) throw galat.berubah();
+    const [kelas] = await conn.query('SELECT status_kelas FROM kelas_pelatihan WHERE kelas_id = ? FOR UPDATE', [kelasId]);
+    if (!STATUS_KELAS_DINILAI.includes(kelas.status_kelas)) throw galat.kelasBelumJalan();
+    const [d] = await conn.query('SELECT status_pendaftaran FROM pendaftaran WHERE pendaftaran_id = ?', [pendaftaranId]);
+    if (d.status_pendaftaran !== 'DISETUJUI') throw galat.bukanPeserta();
+    const [e] = await conn.query(
+      'SELECT evaluasi_id, nilai_praktik, disahkan_oleh FROM evaluasi_praktik WHERE pendaftaran_id = ? FOR UPDATE', [pendaftaranId]);
+    if (e && e.disahkan_oleh !== null) throw galat.sudahSahPeserta();
 
-    for (const p of r.peserta) {
-      await conn.query(
-        `UPDATE evaluasi_praktik SET status_kelulusan = ?, disahkan_oleh = ?, disahkan_pada = ?
-          WHERE evaluasi_id = ? AND disahkan_oleh IS NULL`, [p.kode, pelaku.id, waktu, p.evaluasiId]);
-      await audit(conn, { penggunaId: pelaku.id, entitas: 'EVALUASI', id: p.evaluasiId, aksi: 'SAHKAN',
-        sebelum: 'BELUM_SAH', sesudah: p.kode, alasan: `Dasar: HADIR ${p.hadir} dari ${aturan.JUMLAH_SESI} sesi, nilai ${p.nilai}`, waktu });
-    }
-    // REQ-D06: surat terbit untuk yang LULUS di transaksi yang sama (nomor urut + audit TERBITKAN_SURAT).
-    const suratIds = await surat.terbitkanKelas(conn, kelasId, { sekarang, cfg });
+    // tetapkanStatus(aturan): jumlahHadir(), presensiLengkap(), lalu AturanKelulusan.tentukan().
+    const [h] = await conn.query(
+      `SELECT COUNT(*) AS tercatat, COALESCE(SUM(p.status_hadir = 'HADIR'), 0) AS hadir
+         FROM presensi p JOIN sesi_pelatihan x ON x.sesi_id = p.sesi_id
+        WHERE p.pendaftaran_id = ? AND x.kelas_id = ?`, [pendaftaranId, kelasId]);
+    const dasar = { sesiTercatat: Number(h.tercatat), hadir: Number(h.hadir), nilai: e ? e.nilai_praktik : null };
+    const kode = aturan.tentukanStatus(dasar);
+    if (kode === 'BELUM_DAPAT_DIEVALUASI') throw galat.belumLengkap(aturan.alasanBelum(dasar));
+
+    await conn.query(
+      `UPDATE evaluasi_praktik SET status_kelulusan = ?, disahkan_oleh = ?, disahkan_pada = ?
+        WHERE evaluasi_id = ? AND disahkan_oleh IS NULL`, [kode, pelaku.id, waktu, e.evaluasi_id]);
+    await audit(conn, { penggunaId: pelaku.id, entitas: 'EVALUASI', id: e.evaluasi_id, aksi: 'SAHKAN',
+      sebelum: 'BELUM_SAH', sesudah: kode, alasan: `Dasar: HADIR ${dasar.hadir} dari ${aturan.JUMLAH_SESI} sesi, nilai ${dasar.nilai}`, waktu });
     return {
-      kelas_id: kelasId,
-      disahkan: r.peserta.length,
-      lulus: r.ringkasan.LULUS,
-      tidak_lulus: r.ringkasan.TIDAK_LULUS,
-      surat_terbit: suratIds.length,
-      surat_ids: suratIds,
+      pendaftaran_id: pendaftaranId,
+      status_kelulusan: kode,
+      tampil: tampil(kode),
+      boleh_diberi_surat: kode === 'LULUS',
       disahkan_pada: new Date(Math.floor(sekarang.getTime() / 1000) * 1000).toISOString(),
     };
   });

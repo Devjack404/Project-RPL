@@ -1,4 +1,4 @@
-/* Login staf (UC-01): kirim JSON ke POST /api/v1/auth/masuk. Sesi disimpan di cookie HttpOnly,
+/* Login staf (UC-01): kirim JSON ke POST /api/v1/auth/masuk-staf (G2). Sesi disimpan di cookie HttpOnly,
    jadi halaman ini tidak pernah memegang token. */
 (function () {
   'use strict';
@@ -25,7 +25,7 @@
           }
           self.mengirim = true;
           self.galat = '';
-          fetch('/api/v1/auth/masuk', {
+          fetch('/api/v1/auth/masuk-staf', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             credentials: 'same-origin',

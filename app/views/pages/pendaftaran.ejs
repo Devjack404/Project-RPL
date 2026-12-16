@@ -70,7 +70,6 @@
         <div class="min-w-0">
           <p class="text-title-m" x-text="kelas.nama"><%= kelasPilih.nama %></p>
           <p class="text-body-m text-on-surface-variant"><span x-text="kelas.mulai"><%= kelasPilih.mulai %></span> – <span x-text="kelas.selesai"><%= kelasPilih.selesai %></span> · 10 sesi</p>
-          <a class="auth-link -ml-0.5" href="/kelas/<%= kelasPilih.id %>" :href="'/kelas/' + kelas.id">Lihat silabus</a>
         </div>
         <p class="text-right">
           <span class="text-headline-m text-primary" x-text="kelas.kuota - kelas.disetujui"><%= kelasPilih.kuota - kelasPilih.disetujui %></span>
@@ -143,7 +142,6 @@
       <p class="mt-1 text-title-l text-on-surface" x-text="kelas.nama"><%= kelasPilih.nama %></p>
       <p class="mt-1 text-body-m text-on-surface-variant"><span x-text="kelas.mulai"><%= kelasPilih.mulai %></span> – <span x-text="kelas.selesai"><%= kelasPilih.selesai %></span></p>
       <p class="text-body-m text-on-surface-variant">10 sesi</p>
-      <a class="auth-link" href="/kelas/<%= kelasPilih.id %>" :href="'/kelas/' + kelas.id">Lihat silabus</a>
       <div class="divider my-4"></div>
       <p class="flex items-baseline gap-2">
         <span class="text-display-s text-primary" x-text="kelas.kuota - kelas.disetujui"><%= kelasPilih.kuota - kelasPilih.disetujui %></span>

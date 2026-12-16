@@ -13,7 +13,6 @@ const KEPUTUSAN = { SETUJUI: 'DISETUJUI', TOLAK: 'DITOLAK' };
 const ALASAN_SARAN = [
   'Domisili di luar wilayah desa yang dilayani',
   'Data tidak sesuai saat verifikasi langsung',
-  'Pendaftar membatalkan sendiri',
 ];
 
 /**

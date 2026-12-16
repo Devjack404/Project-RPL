@@ -1,4 +1,4 @@
-/* Nilai uji praktik (REQ-F04): nilai yang berubah dikirim satu per satu ke PUT /api/v1/evaluasi/{id}.
+/* Nilai uji praktik (REQ-F04): nilai yang berubah dikirim satu per satu ke PUT /api/v1/evaluasi/{id}/nilai (G2 Gambar 6.3).
    Pemeriksaan di sini hanya membantu; aturan sebenarnya di server (lib/kelulusan.js).
    Status yang tampil memakai label dari server, bukan kode. */
 (function () {
@@ -39,7 +39,7 @@
         },
 
         ubah: function (b) {
-          if (!cfg.bisaIsi) return false;
+          if (!cfg.bisaIsi || b.kunci) return false;
           return normal(b.nilai) !== normal(b.asli) && !(String(b.nilai).trim() === '' && b.asli === '');
         },
 
@@ -69,7 +69,7 @@
             var b = antre[i];
             var r;
             try {
-              var res = await fetch('/api/v1/evaluasi/' + encodeURIComponent(b.id), {
+              var res = await fetch('/api/v1/evaluasi/' + encodeURIComponent(b.id) + '/nilai', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
                 credentials: 'same-origin',

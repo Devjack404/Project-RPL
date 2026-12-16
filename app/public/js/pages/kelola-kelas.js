@@ -6,7 +6,7 @@
 
   var PESAN_SIMPAN = 'dm.pesan';
   var KOLOM_SESI = ['tanggal', 'jam_mulai', 'jam_selesai', 'durasi_jp', 'topik'];
-  var KOLOM_KELAS = ['nama_kelas', 'jenis_keterampilan', 'deskripsi', 'tanggal_mulai', 'tanggal_selesai', 'kuota_maks', 'instruktur_id'];
+  var KOLOM_KELAS = ['nama_kelas', 'jenis_keterampilan', 'tanggal_mulai', 'tanggal_selesai', 'kuota_maks', 'instruktur_id'];
   var PESAN_OPERASI = {
     buka: 'Pendaftaran kelas dibuka.',
     mulai: 'Kelas dimulai.',

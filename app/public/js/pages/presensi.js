@@ -206,8 +206,10 @@ document.addEventListener('alpine:init', () => {
         if (lanjut) lanjut.focus();
       },
 
+      // Peserta yang hasilnya sudah disahkan tidak bisa diisi (cfg.terkunci = statusnya saja), tetapi tetap dihitung.
       hitung(code) {
-        return Object.keys(this.isian).filter((id) => this.isian[id] === code).length;
+        return Object.keys(this.isian).filter((id) => this.isian[id] === code).length
+          + (cfg.terkunci || []).filter((s) => (s || null) === code).length;
       },
 
       semuaHadir() {

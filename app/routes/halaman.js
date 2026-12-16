@@ -1,6 +1,6 @@
 // Halaman EJS. Semua halaman tersambung ke basis data.
 const express = require('express');
-const { kelasPublik, detailKelas } = require('../services/kelas');
+const { kelasPublik } = require('../services/kelas');
 const seleksi = require('../services/seleksi');
 const presensi = require('../services/presensi');
 const evaluasi = require('../services/evaluasi');
@@ -43,22 +43,13 @@ function halamanRouter({ pool, cfg, jam }) {
     return res.redirect('/kelas');
   });
 
-  // ---- Dashboard pilih kelas + silabus (keputusan sementara di luar G1, 12 Des 2026) ----
-  // Publik: kartu kelas DIBUKA dan KUOTA_PENUH; detail berisi deskripsi dan topik 10 sesi.
-  // "Daftar sekarang" membuka formulir pendaftaran yang sama dengan kelas sudah terpilih (?kelas=).
+  // ---- Daftar kelas dibuka (matriks G1 5.3: Pemuda "Lihat (kelas dibuka)") ----
+  // Publik: kartu kelas DIBUKA dan KUOTA_PENUH. "Daftar sekarang" membuka formulir pendaftaran dengan kelas terpilih (?kelas=).
   r.get('/kelas', async (req, res, next) => {
     try {
       // Kelas yang masih menerima pendaftar di depan; kelas penuh tetap tampil di belakang.
       const KELAS = (await kelasPublik(pool)).sort((a, b) => (a.status === 'DIBUKA' ? 0 : 1) - (b.status === 'DIBUKA' ? 0 : 1));
       return res.render('pages/kelas', { title: 'Pilih kelas', KELAS, DESA: cfg.desa });
-    } catch (err) { return next(err); }
-  });
-
-  r.get('/kelas/:id', async (req, res, next) => {
-    try {
-      const k = await detailKelas(pool, Number(req.params.id), { cfg });
-      if (!k) return tampilGalat(req, res, 404, { judul: 'Kelas tidak ditemukan', pesan: 'Kelas ini tidak ada atau sedang tidak menerima pendaftar. Lihat kelas lain yang masih dibuka.' });
-      return res.render('pages/kelas-detail', { title: k.nama, k });
     } catch (err) { return next(err); }
   });
 
@@ -276,7 +267,7 @@ function halamanRouter({ pool, cfg, jam }) {
   // PDF hanya untuk pemiliknya (pendaftaran orang lain → 403) dan hanya bila LULUS sudah disahkan.
   r.get('/pemuda/surat/:id', halamanPemuda, async (req, res, next) => {
     try {
-      const { pdf, namaBerkas } = await surat.unduh(pool, Number(req.params.id), { pesertaId: req.peserta.id, cfg, sekarang: jam() });
+      const { pdf, namaBerkas } = await surat.suratPendaftaran(pool, Number(req.params.id), { pesertaId: req.peserta.id, cfg });
       res.set('Cache-Control', 'private, no-store');
       res.type('application/pdf');
       res.attachment(namaBerkas);

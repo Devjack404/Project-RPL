@@ -13,7 +13,7 @@
        isi: 'Pendaftaran ditutup dan Instruktur bisa mulai mencatat presensi. Data kelas dan jadwal terkunci.'
          + (!baru && k.diajukan ? ' ' + k.diajukan + ' pendaftar yang masih menunggu seleksi akan ditolak otomatis oleh sistem.' : '') },
      selesaikan: { label: 'Selesaikan kelas', icon: 'done_all', judul: 'Selesaikan kelas?',
-       isi: 'Kelas ditandai selesai. Nilai dan pengesahan kelulusan tetap bisa dikerjakan sesudahnya.' },
+       isi: 'Kelas ditandai selesai. Setelah itu presensi tidak bisa dicatat lagi; nilai dan pengesahan kelulusan tetap bisa dikerjakan.' },
    };
    var opAktif = baru ? null : ['buka', 'mulai', 'selesaikan'].filter(function (o) { return k.syarat[o].boleh; })[0] || null;
    var LANGKAH = [['DRAF', 'Draf'], ['DIBUKA', 'Pendaftaran'], ['BERJALAN', 'Berjalan'], ['SELESAI', 'Selesai']];
@@ -88,8 +88,6 @@
         <%- include('../partials/text-field', { field: { id: 'kuota_maks', name: 'kuota_maks', label: 'Kuota peserta', type: 'number', inputmode: 'numeric', value: form.kuota_maks, required: true,
               attrs: 'min="1" max="30"' + (!baru && k.sudahDibuka ? ' readonly' : ''),
               support: !baru && k.sudahDibuka ? 'Terkunci sejak pendaftaran dibuka' : '1–30 peserta (1 instruktur untuk 30 peserta)' } }) %>
-        <div class="medium:col-span-2"><%- include('../partials/text-field', { field: { id: 'deskripsi', name: 'deskripsi', label: 'Deskripsi singkat (opsional)', rows: 3, maxlength: 500, value: form.deskripsi,
-              support: 'Tampil di kartu kelas untuk calon peserta' } }) %></div>
       </div>
     </section>
 

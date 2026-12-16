@@ -1,9 +1,12 @@
 <%- include('../partials/head', { bodyStyle: '--snackbar-offset: 96px',
       rail: Object.assign(navUtama('INSTRUKTUR', 'presensi', { kelas: kelas && kelas.id }), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
 <% var terkunci = typeof terkunci !== 'undefined' ? terkunci : null;
-   var bisaIsi = !!(kelas && aktif && aktif.dimulai && peserta.length && !terkunci); %>
+   var jumlahTerkunci = typeof jumlahTerkunci !== 'undefined' ? jumlahTerkunci : 0;
+   var bebas = peserta.filter(function (p) { return !p.terkunci; });
+   var bisaIsi = !!(kelas && aktif && aktif.dimulai && bebas.length && !terkunci); %>
 <div <% if (bisaIsi) { %>@keydown.ctrl.s.prevent.window="simpan()" <% } %>x-data="presensi(<%= JSON.stringify({ kelasId: kelas ? kelas.id : null, sesiId: aktif ? aktif.id : null,
-      peserta: peserta.map(function (p) { return { id: p.id, status: p.status }; }) }) %>)">
+      peserta: bebas.map(function (p) { return { id: p.id, status: p.status }; }),
+      terkunci: peserta.filter(function (p) { return p.terkunci; }).map(function (p) { return p.status; }) }) %>)">
 <%- include('../partials/top-app-bar', { bar: { title: 'Presensi', actions: [{ icon: 'grading', label: 'Nilai praktik', href: '/instruktur/nilai' + (kelas ? '?kelas=' + kelas.id : ''), compact: true }] } }) %>
 
 <% if (ujiSinyal) { %>
@@ -71,10 +74,13 @@
   </nav>
 
   <% if (terkunci) { %>
-    <%# Keputusan sementara di luar G1: setelah hasil kelas disahkan, presensi tidak bisa diubah lagi. %>
+    <%# G2 6.7 no. 7: presensi ditolak bila evaluasi peserta sudah disahkan. Semua peserta sudah disahkan. %>
     <div class="mt-4 px-4 medium:px-0" data-presensi-terkunci><%- include('../partials/banner', { banner: { tone: 'info', icon: 'lock',
           title: 'Presensi terkunci',
-          text: 'Hasil kelas ini sudah disahkan ' + terkunci.oleh + ' (Pengurus inti) pada ' + terkunci.pada + '. Presensi hanya bisa dilihat dan tidak bisa diubah lagi.' } }) %></div>
+          text: 'Hasil semua peserta sudah disahkan ' + terkunci.oleh + ' (Pengurus inti) pada ' + terkunci.pada + '. Presensi hanya bisa dilihat dan tidak bisa diubah lagi.' } }) %></div>
+  <% } else if (jumlahTerkunci) { %>
+    <div class="mt-4 px-4 medium:px-0" data-presensi-terkunci><%- include('../partials/banner', { banner: { tone: 'info', icon: 'lock',
+          text: jumlahTerkunci + ' peserta sudah disahkan hasilnya, jadi presensinya terkunci. Peserta lain masih bisa diisi.' } }) %></div>
   <% } %>
 
   <% if (!aktif.dimulai) { %>
@@ -110,7 +116,7 @@
             <span>Hadir <%= p.hadirSebelumnya %>/<%= aktif.nomor - 1 %></span>
           </span>
         </div>
-        <% if (terkunci) { var st = status(p.status || 'BELUM_DIISI'); %>
+        <% if (terkunci || p.terkunci) { var st = status(p.status || 'BELUM_DIISI'); %>
           <%# Terkunci: bukan tombol mati, tapi teks status saja (ikon berwarna + label). %>
           <p class="flex items-center gap-2 text-body-l text-on-surface medium:justify-self-start">
             <%- icon(st.icon, { fill: true, cls: 'icon-20 ' + st.ink }) %><span><span class="sr-only">Presensi: </span><%= st.label %></span></p>

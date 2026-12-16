@@ -87,7 +87,8 @@ function apiRouter({ pool, cfg, jam, log = console }) {
   // ---- Login staf (UC-01): nama pengguna + sandi; dikunci 5× gagal / 15 menit ----
   const batasStaf = new BatasGagal(cfg.batasMasuk);
 
-  r.post('/auth/masuk', async (req, res, next) => {
+  // G2 Gambar 6.3: POST /api/v1/auth/masuk-staf. /auth/masuk tetap diterima (nama lama).
+  const masukStaf = async (req, res, next) => {
     try {
       const username = typeof req.body.username === 'string' ? req.body.username.trim().toLowerCase() : '';
       const sandi = typeof req.body.sandi === 'string' ? req.body.sandi : '';
@@ -110,13 +111,16 @@ function apiRouter({ pool, cfg, jam, log = console }) {
       req.session.penggunaId = akun.pengguna_id;
       res.json({ status: 'success', data: { nama: akun.nama, peran: akun.peran } });
     } catch (err) { next(err); }
-  });
+  };
+  r.post('/auth/masuk-staf', masukStaf);
+  r.post('/auth/masuk', masukStaf);
 
   // ---- Login Pemuda (REQ-F06, UC-01): kode peserta + PIN 6 digit; dikunci 5× PIN salah / 15 menit per kode ----
   // NIK dan tanggal lahir sengaja tidak dipakai untuk login (mudah diketahui orang lain, G1 REQ-F06).
   const batasPemuda = new BatasGagal(cfg.batasMasuk);
 
-  r.post('/auth/pemuda/masuk', async (req, res, next) => {
+  // G2 Gambar 6.3: POST /api/v1/auth/masuk-peserta. /auth/pemuda/masuk tetap diterima (nama lama).
+  const masukPeserta = async (req, res, next) => {
     try {
       const kode = pemuda.bacaKode(req.body.kode_peserta);
       const pin = typeof req.body.pin === 'string' ? req.body.pin.trim() : '';
@@ -135,7 +139,9 @@ function apiRouter({ pool, cfg, jam, log = console }) {
       req.session.pesertaId = p.id;
       res.json({ status: 'success', data: { nama: p.nama, kode_peserta: p.kode } });
     } catch (err) { next(err); }
-  });
+  };
+  r.post('/auth/masuk-peserta', masukPeserta);
+  r.post('/auth/pemuda/masuk', masukPeserta);
 
   // ---- Lupa PIN (REQ-F06, keputusan sementara di luar G1): Pemuda mengetik PIN baru sendiri di perangkat Selektor ----
   // PIN langsung menjadi PIN tetap; kunci login kode itu dibuka; audit GANTI_PIN tanpa PIN.
@@ -205,19 +211,45 @@ function apiRouter({ pool, cfg, jam, log = console }) {
   });
 
   // ---- Nilai uji praktik (REQ-F04) · Instruktur kelas itu, setelah sesi ke-10 berlangsung ----
-  r.put('/evaluasi/:id', wajibPeran('INSTRUKTUR'), async (req, res, next) => {
+  // G2 Gambar 6.3: PUT /api/v1/evaluasi/{pendaftaran_id}/nilai. PUT /evaluasi/{id} tetap diterima (nama lama).
+  const isiNilai = async (req, res, next) => {
     try {
       const data = await evaluasi.simpanNilai(pool, Number(req.params.id), req.body, { pelaku: req.pengguna, sekarang: jam() });
       res.json({ status: 'success', data });
     } catch (err) { next(err); }
+  };
+  r.put('/evaluasi/:id/nilai', wajibPeran('INSTRUKTUR'), isiNilai);
+  r.put('/evaluasi/:id', wajibPeran('INSTRUKTUR'), isiNilai);
+
+  // ---- Pengesahan kelulusan per pendaftaran (REQ-D02 P-3.4, REQ-D05, G2 Gambar 6.7) · Pengurus inti ----
+  r.post('/evaluasi/:id/pengesahan', wajibPeran('PENGURUS'), async (req, res, next) => {
+    try {
+      const data = await evaluasi.sahkan(pool, Number(req.params.id), { pelaku: req.pengguna, sekarang: jam() });
+      res.json({ status: 'success', data });
+    } catch (err) { next(err); }
   });
 
-  // ---- Pengesahan kelulusan satu kelas (REQ-D02, REQ-D05) · Pengurus inti ----
-  r.post('/kelas/:id/pengesahan', wajibPeran('PENGURUS'), async (req, res, next) => {
+  // ---- Terbitkan surat (REQ-D06 P-4, G2 Gambar 6.7 "opt LULUS", 6.7 no. 6) · Pengurus inti ----
+  r.post('/surat', wajibPeran('PENGURUS'), async (req, res, next) => {
     try {
-      const { surat_ids: suratIds, ...data } = await evaluasi.sahkan(pool, Number(req.params.id), req.body, { pelaku: req.pengguna, sekarang: jam(), cfg });
-      await surat.tulisBerkasBaru(pool, suratIds, { cfg, log });
-      res.json({ status: 'success', data });
+      const data = await surat.terbitkan(pool, req.body, { pelaku: req.pengguna, sekarang: jam(), cfg, log });
+      res.status(201).json({ status: 'success', data });
+    } catch (err) { next(err); }
+  });
+
+  // ---- PDF surat (G2 Gambar 6.3: GET /api/v1/surat/{surat_id}/pdf) · Pemuda pemilik; Pengurus inti boleh melihat
+  // (matriks G1 5.3, UC-08 "Lihat"). Staf lain → 403; tanpa login → 401.
+  r.get('/surat/:id/pdf', async (req, res, next) => {
+    try {
+      const staf = Boolean(req.pengguna);
+      if (staf && req.pengguna.peran !== 'PENGURUS') throw new AppError(403, 'ERR_FORBIDDEN_ROLE', 'Akun Anda tidak berhak melakukan tindakan ini.');
+      if (!staf && !req.peserta) throw new AppError(401, 'ERR_UNAUTHORIZED_SESSION', 'Sesi habis. Masuk lagi.');
+      const { pdf, namaBerkas } = await surat.bukaPdf(pool, Number(req.params.id), { pesertaId: staf ? null : req.peserta.id, staf, cfg });
+      res.set('Cache-Control', 'private, no-store');
+      res.type('application/pdf');
+      if (staf) res.set('Content-Disposition', `inline; filename="${namaBerkas}"`);
+      else res.attachment(namaBerkas);
+      res.send(pdf);
     } catch (err) { next(err); }
   });
 

@@ -412,27 +412,6 @@
   .kelas-nada-2 { @apply bg-tertiary-container text-on-tertiary-container; }
   .kelas-nada-3 { @apply bg-secondary-container text-on-secondary-container; }
 
-  /* Detail kelas: kepala + silabus di kiri, kartu kuota & tombol daftar menempel di kanan (wadah ≥ 880 px).
-     Di bawah itu satu kolom: kepala, kartu kuota, lalu silabus. Container query: ikut lebar sesudah rail staf. */
-  .kelas-detail { container-type: inline-size; }
-  .kd-grid { @apply mx-auto flex max-w-[720px] flex-col gap-6; }
-  .kd-fakta { @apply grid gap-3 rounded-md border border-outline-variant bg-surface-container-lowest p-4; }
-  .kd-fakta > div { @apply flex flex-col gap-0.5; }
-  .kd-fakta dt { @apply flex items-center gap-2 text-label-l text-on-surface-variant; }
-  .kd-fakta dt .icon { @apply text-primary; }
-  .kd-fakta dd { @apply pl-7 text-body-l text-on-surface; }
-  @media (min-width: 600px) { .kd-fakta { @apply grid-cols-2 gap-x-6 gap-y-4 p-5; } }
-  .kd-sesi { @apply flex flex-col overflow-hidden rounded-md border border-outline-variant bg-surface-container-lowest; }
-  .kd-sesi > li { @apply flex items-start gap-4 border-b border-outline-variant px-4 py-3; }
-  .kd-sesi > li:last-child { @apply border-b-0; }
-  .kd-nomor { @apply mt-0.5 flex h-8 w-8 flex-none items-center justify-center rounded-full bg-secondary-container text-label-l text-on-secondary-container; }
-  @container (min-width: 880px) {
-    .kd-grid { display: grid; max-width: none; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 32px; row-gap: 32px; align-items: start; }
-    .kd-head { grid-column: 1; grid-row: 1; }
-    .kd-silabus { grid-column: 1; grid-row: 2; }
-    .kd-aside { grid-column: 2; grid-row: 1 / span 2; @apply sticky top-6; }
-  }
-
   /* Panel (pane) di layar lebar: permukaan lowest + garis, bentuk xl. Bukan kartu: boleh berisi kartu. */
   @media (min-width: 600px) {
     .pane { @apply rounded-xl border border-outline-variant bg-surface-container-lowest p-8; }

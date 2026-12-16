@@ -19,13 +19,11 @@ const STAF = [
 ];
 
 // Jadwal dalam WIB; disimpan UTC (WIB = UTC+7). 4 JP × 45 menit = 08.00–11.00 WIB.
-// `deskripsi` dan `topik` (keterangan tiap sesi) untuk dashboard pilih kelas: keputusan sementara di luar G1
-// (README "Keputusan sementara", 12 Des 2026). Topik disimpan di sesi_pelatihan.keterangan yang sudah ada di G1.
+// `topik` = keterangan tiap sesi (sesi_pelatihan.keterangan, E-04 G1).
 const KELAS = [
   {
     nama: 'Menjahit Dasar', jenis: 'Tata busana', mulai: '2027-01-05', selesai: '2027-02-16', kuota: 30,
     instruktur: 'instruktur', status: 'DIBUKA',
-    deskripsi: 'Belajar menjahit dari nol dengan mesin jahit listrik: mengukur badan, membuat pola, sampai menyelesaikan rok dan kemeja sendiri. Cocok untuk yang ingin menerima jahitan atau membuka usaha permak.',
     sesi: ['2027-01-05', '2027-01-07', '2027-01-12', '2027-01-14', '2027-01-19',
       '2027-01-21', '2027-01-26', '2027-01-28', '2027-02-02', '2027-02-04'],
     topik: [
@@ -44,7 +42,6 @@ const KELAS = [
   {
     nama: 'Servis Ponsel', jenis: 'Elektronika', mulai: '2027-01-12', selesai: '2027-02-23', kuota: 20,
     instruktur: 'instruktur2', status: 'DIBUKA',
-    deskripsi: 'Memperbaiki kerusakan ponsel Android yang paling sering ditemui: ganti layar, baterai, konektor cas, dan instal ulang. Peserta belajar memakai solder, multimeter, dan alat bongkar dengan aman.',
     sesi: ['2027-01-12', '2027-01-14', '2027-01-19', '2027-01-21', '2027-01-26',
       '2027-01-28', '2027-02-02', '2027-02-04', '2027-02-09', '2027-02-11'],
     topik: [
@@ -68,7 +65,6 @@ const KELAS_DASHBOARD = [
   {
     nama: 'Budidaya Lele Bioflok', jenis: 'Perikanan', mulai: '2027-01-09', selesai: '2027-03-13', kuota: 25,
     instruktur: 'instruktur2', status: 'DIBUKA', jam: ['08:00:00', '11:00:00'], // 15.00–18.00 WIB
-    deskripsi: 'Beternak lele di kolam bulat bioflok yang hemat lahan dan air: menyiapkan kolam, menebar benih, memberi pakan, menjaga kualitas air, sampai panen dan menghitung untung.',
     sesi: ['2027-01-09', '2027-01-16', '2027-01-23', '2027-01-30', '2027-02-06',
       '2027-02-13', '2027-02-20', '2027-02-27', '2027-03-06', '2027-03-13'],
     topik: [
@@ -87,7 +83,6 @@ const KELAS_DASHBOARD = [
   {
     nama: 'Desain Grafis dengan HP', jenis: 'Desain dan multimedia', mulai: '2027-01-04', selesai: '2027-02-03', kuota: 15,
     instruktur: 'instruktur', status: 'KUOTA_PENUH', jam: ['06:00:00', '09:00:00'], // 13.00–16.00 WIB
-    deskripsi: 'Membuat poster, konten media sosial, dan logo sederhana untuk UMKM desa hanya dengan HP dan aplikasi gratis. Peserta pulang membawa portofolio lima karya.',
     sesi: ['2027-01-04', '2027-01-06', '2027-01-11', '2027-01-13', '2027-01-18',
       '2027-01-20', '2027-01-25', '2027-01-27', '2027-02-01', '2027-02-03'],
     topik: [
@@ -260,13 +255,12 @@ function petunjukPemuda() {
 
 /**
  * Kelas terjadwal (DIBUKA / KUOTA_PENUH) + 10 sesi berisi topik. Kelas yang sudah ada dilewati, tetapi
- * deskripsi dan topik sesi yang masih kosong diisi (basis data lama dari sebelum dashboard pilih kelas).
+ * topik sesi yang masih kosong diisi.
  */
 async function isiKelasTerjadwal(conn, idStaf, k, log) {
   const [jamMulai, jamSelesai] = k.jam || [JAM_MULAI_UTC, JAM_SELESAI_UTC];
   const [ada] = await conn.query('SELECT kelas_id FROM kelas_pelatihan WHERE nama_kelas = ?', [k.nama]);
   if (ada) {
-    await conn.query('UPDATE kelas_pelatihan SET deskripsi = ? WHERE kelas_id = ? AND deskripsi IS NULL', [k.deskripsi, ada.kelas_id]);
     for (let i = 0; i < k.topik.length; i += 1) {
       await conn.query('UPDATE sesi_pelatihan SET keterangan = ? WHERE kelas_id = ? AND nomor_sesi = ? AND keterangan IS NULL',
         [k.topik[i], ada.kelas_id, i + 1]);
@@ -274,9 +268,9 @@ async function isiKelasTerjadwal(conn, idStaf, k, log) {
     return;
   }
   const r = await conn.query(
-    `INSERT INTO kelas_pelatihan (nama_kelas, jenis_keterampilan, deskripsi, tanggal_mulai, tanggal_selesai, kuota_maks,
-       instruktur_id, status_kelas, dibuat_pada) VALUES (?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())`,
-    [k.nama, k.jenis, k.deskripsi, k.mulai, k.selesai, k.kuota, idStaf[k.instruktur], k.status],
+    `INSERT INTO kelas_pelatihan (nama_kelas, jenis_keterampilan, tanggal_mulai, tanggal_selesai, kuota_maks,
+       instruktur_id, status_kelas, dibuat_pada) VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())`,
+    [k.nama, k.jenis, k.mulai, k.selesai, k.kuota, idStaf[k.instruktur], k.status],
   );
   for (let i = 0; i < k.sesi.length; i += 1) {
     await conn.query(

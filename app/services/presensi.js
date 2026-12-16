@@ -18,23 +18,23 @@ const TOLAK = {
   BUKAN_PESERTA_KELAS: 'Peserta ini tidak terdaftar sebagai peserta diterima di kelas ini.',
   KUNCI_BENTROK: 'Kode sinkron sudah dipakai untuk peserta atau sesi lain.',
   ALASAN_KOREKSI_WAJIB: 'Presensi ini sudah tersimpan di server. Mengubahnya wajib disertai alasan koreksi.',
-  // Keputusan sementara di luar G1 (README "Keputusan sementara"): setelah hasil kelas disahkan, presensi terkunci.
-  PRESENSI_TERKUNCI: 'Hasil kelas ini sudah disahkan Pengurus inti. Presensi terkunci dan tidak bisa diubah lagi.',
+  // G2 6.7 no. 7: presensi ditolak bila evaluasi peserta sudah disahkan.
+  PRESENSI_TERKUNCI: 'Hasil peserta ini sudah disahkan Pengurus inti. Presensinya terkunci dan tidak bisa diubah lagi.',
 };
 
 /**
- * Pengesahan kelulusan kelas ini (REQ-D02 P-3.4), atau null bila belum disahkan.
- * Pengesahan berlaku untuk semua peserta satu kelas sekaligus (services/evaluasi.js sahkan).
+ * Peserta kelas ini yang hasilnya sudah disahkan (REQ-D02 P-3.4, per pendaftaran sesuai G2 Gambar 6.7):
+ * Map pendaftaran_id → { pada, oleh }. Presensi peserta ini terkunci (G2 6.7 no. 7).
  * @param db pool atau koneksi transaksi
  */
-async function pengesahanKelas(db, kelasId) {
-  const [r] = await db.query(
-    `SELECT e.disahkan_pada, u.nama FROM evaluasi_praktik e
+async function pesertaDisahkan(db, kelasId) {
+  const rows = await db.query(
+    `SELECT e.pendaftaran_id, e.disahkan_pada, u.nama FROM evaluasi_praktik e
        JOIN pendaftaran d ON d.pendaftaran_id = e.pendaftaran_id
        JOIN pengguna u ON u.pengguna_id = e.disahkan_oleh
       WHERE d.kelas_id = ? AND e.disahkan_oleh IS NOT NULL
-      ORDER BY e.disahkan_pada LIMIT 1`, [kelasId]);
-  return r ? { pada: keDate(r.disahkan_pada), oleh: r.nama } : null;
+      ORDER BY e.disahkan_pada`, [kelasId]);
+  return new Map(rows.map((r) => [r.pendaftaran_id, { pada: keDate(r.disahkan_pada), oleh: r.nama }]));
 }
 
 const angkaPositif = (v) => Number.isSafeInteger(v) && v > 0;
@@ -66,9 +66,8 @@ async function dataSesi(pool, { kelasId, nomorSesi, cfg, sekarang }) {
       jadwal: formatSesi(mulai, keDate(s.waktu_selesai), cfg.zonaWaktu),
     };
   });
-  const sah = await pengesahanKelas(pool, kelasId);
-  const terkunci = sah ? { oleh: sah.oleh, pada: formatWaktu(sah.pada, cfg.zonaWaktu) } : null;
-  if (!sesi.length) return { sesi, aktif: null, peserta: [], terkunci };
+  const sah = await pesertaDisahkan(pool, kelasId);
+  if (!sesi.length) return { sesi, aktif: null, peserta: [], terkunci: null };
   const sudah = sesi.filter((s) => s.dimulai);
   const aktif = sesi.find((s) => s.nomor === nomorSesi && s.dimulai) || sudah[sudah.length - 1] || sesi[0];
 
@@ -80,12 +79,18 @@ async function dataSesi(pool, { kelasId, nomorSesi, cfg, sekarang }) {
        FROM pendaftaran d JOIN peserta s ON s.peserta_id = d.peserta_id
       WHERE d.kelas_id = ? AND d.status_pendaftaran = 'DISETUJUI'
       ORDER BY s.nama, d.pendaftaran_id`, [aktif.id, aktif.nomor, kelasId]);
+  // Semua peserta sudah disahkan → seluruh halaman terkunci (banner berisi pengesahan terakhir).
+  const terakhir = [...sah.values()].at(-1);
+  const terkunci = peserta.length && peserta.every((p) => sah.has(p.pendaftaran_id))
+    ? { oleh: terakhir.oleh, pada: formatWaktu(terakhir.pada, cfg.zonaWaktu) } : null;
   return {
     sesi,
     aktif,
     terkunci,
+    jumlahTerkunci: peserta.filter((p) => sah.has(p.pendaftaran_id)).length,
     peserta: peserta.map((p) => ({
       id: p.pendaftaran_id, nama: p.nama, status: p.status_server || null, hadirSebelumnya: Number(p.hadir_sebelumnya),
+      terkunci: sah.has(p.pendaftaran_id),
     })),
   };
 }
@@ -148,10 +153,10 @@ async function sinkron(pool, body, { pelaku, sekarang }) {
       kode, pesan: TOLAK[kode],
     });
 
-    // Presensi terkunci setelah pengesahan. Ditolak per item (bukan 409 seluruh paket) agar HP Instruktur
-    // menerima jawaban sukses, membuang antrean yang tidak mungkin diterima, dan tidak mengirim ulang terus-menerus.
-    const terkunci = Boolean(await pengesahanKelas(conn, kelasId));
-    if (terkunci) hasil.presensi_terkunci = true;
+    // Presensi peserta yang hasilnya sudah disahkan terkunci (G2 6.7 no. 7). Ditolak per item (bukan 409 seluruh
+    // paket) agar HP Instruktur menerima jawaban sukses, membuang item yang tidak mungkin diterima, dan tidak mengirim ulang.
+    const sah = await pesertaDisahkan(conn, kelasId);
+    if (sah.size) hasil.presensi_terkunci = true;
 
     const pesertaSah = new Set((await conn.query(
       "SELECT pendaftaran_id FROM pendaftaran WHERE kelas_id = ? AND status_pendaftaran = 'DISETUJUI'", [kelasId],
@@ -173,7 +178,7 @@ async function sinkron(pool, body, { pelaku, sekarang }) {
       const [ada] = await conn.query(
         'SELECT presensi_id, status_hadir FROM presensi WHERE pendaftaran_id = ? AND sesi_id = ? FOR UPDATE', [it.pendaftaranId, sesiId]);
       if (ada && ada.status_hadir === it.status) { hasil.duplikat_dilewati += 1; continue; } // isi sama, kunci lain: tidak ada perubahan
-      if (terkunci) { tolak(mentah, 'PRESENSI_TERKUNCI'); continue; }
+      if (sah.has(it.pendaftaranId)) { tolak(mentah, 'PRESENSI_TERKUNCI'); continue; }
       if (!ada) {
         await conn.query(
           `INSERT INTO presensi (pendaftaran_id, sesi_id, status_hadir, dicatat_oleh, dicatat_pada, sync_key)
@@ -207,4 +212,4 @@ async function sinkron(pool, body, { pelaku, sekarang }) {
   }
 }
 
-module.exports = { kelasDiampu, dataSesi, sinkron, pengesahanKelas, STATUS, TOLAK };
+module.exports = { kelasDiampu, dataSesi, sinkron, pesertaDisahkan, STATUS, TOLAK };

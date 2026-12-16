@@ -1,7 +1,7 @@
 <%- include('../partials/head', { rail: locals.pengguna ? Object.assign(navUtama(pengguna.peran, 'daftarkan'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) : null }) %>
-<%# Dashboard pilih kelas (keputusan sementara di luar G1, 12 Des 2026). Beranda publik: "/" untuk tamu mengarah ke sini.
-    Satu kartu M3 (outlined) per kelas DIBUKA / KUOTA_PENUH. Tombol utama "Daftar sekarang" membuka formulir
-    pendaftaran dengan kelas terpilih; tombol teks "Lihat silabus" membuka detail kelas. %>
+<%# Daftar kelas yang dibuka (matriks G1 5.3: Pemuda "Lihat (kelas dibuka)"). Beranda publik: "/" untuk tamu mengarah ke sini.
+    Satu kartu M3 (outlined) per kelas DIBUKA / KUOTA_PENUH. Tombol "Daftar sekarang" membuka formulir
+    pendaftaran dengan kelas terpilih. %>
 <% var tamu = !locals.pengguna && !locals.peserta; %>
 <% var IKON_JENIS = { 'Tata busana': 'apparel', 'Elektronika': 'build', 'Perikanan': 'phishing', 'Desain dan multimedia': 'palette', 'Tata boga': 'restaurant' }; %>
 <% var NADA = ['kelas-nada-1', 'kelas-nada-2', 'kelas-nada-3']; %>
@@ -15,7 +15,7 @@
     <p class="text-label-l text-primary">Karang Taruna <%= DESA.nama %></p>
     <h2 id="hero-judul" class="mt-1 text-headline-s text-on-surface medium:text-headline-m">Pelatihan keterampilan gratis untuk pemuda</h2>
     <p class="mt-2 max-w-[640px] text-body-l text-on-surface-variant">
-      Untuk usia 18–29 tahun. Baca silabus tiap kelas supaya tahu apa yang akan dipelajari, lalu daftar di kelas yang paling cocok.
+      Untuk usia 18–29 tahun. Pilih kelas yang paling cocok, lalu daftar.
     </p>
   </section>
 
@@ -48,7 +48,6 @@
           <p class="text-label-l text-on-surface-variant"><%= k.jenis %></p>
           <h3 id="kelas-<%= k.id %>-nama" class="mt-0.5 text-title-l text-on-surface"><%= k.nama %></h3>
         </div>
-        <% if (k.deskripsi) { %><p class="line-clamp-3 text-body-m text-on-surface-variant"><%= k.deskripsi %></p><% } %>
         <ul class="flex flex-col gap-1.5 text-body-m text-on-surface-variant">
           <li class="flex items-center gap-2"><%- icon('calendar_month', { cls: 'icon-18 text-primary' }) %><span><%= k.mulai %> – <%= k.selesai %></span></li>
           <li class="flex items-center gap-2"><%- icon('schedule', { cls: 'icon-18 text-primary' }) %><span><%= k.jumlahSesi %> sesi · <%= k.totalJp %> JP</span></li>
@@ -67,8 +66,6 @@
         </div>
       </div>
       <div class="flex flex-wrap items-center justify-end gap-2 px-4 pb-4">
-        <%- include('../partials/button', { btn: { label: 'Lihat silabus', variant: 'text', href: '/kelas/' + k.id,
-              attrs: 'aria-describedby="kelas-' + k.id + '-nama"' } }) %>
         <% if (penuh) { %>
           <%- include('../partials/button', { btn: { label: 'Kuota penuh', disabled: true } }) %>
         <% } else { %>

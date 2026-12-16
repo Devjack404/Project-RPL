@@ -1,4 +1,4 @@
-/* Login Pemuda (REQ-F06): kirim JSON ke POST /api/v1/auth/pemuda/masuk. Sesi disimpan di cookie HttpOnly. */
+/* Login Pemuda (REQ-F06): kirim JSON ke POST /api/v1/auth/masuk-peserta (G2). Sesi disimpan di cookie HttpOnly. */
 (function () {
   'use strict';
 
@@ -16,7 +16,7 @@
           if (!/^\d{6}$/.test(self.pin)) { self.tampilkan('PIN berupa 6 angka.'); return; }
           self.mengirim = true;
           self.galat = '';
-          fetch('/api/v1/auth/pemuda/masuk', {
+          fetch('/api/v1/auth/masuk-peserta', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             credentials: 'same-origin',
