@@ -67,7 +67,7 @@ test('kelola kelas dan jadwal (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWO
   t.after(async () => { await srv.tutup(); await db.tutup(); fs.rmSync(cfg.suratDir, { recursive: true, force: true }); });
 
   const q = (sql, p = []) => db.poolMigrasi.query(sql, p);
-  const masuk = async (username) => (await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username, sandi: SANDI_UJI } })).cookie;
+  const masuk = async (username) => (await api(srv.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { username, sandi: SANDI_UJI } })).cookie;
   const [pengurus, selektor, instruktur] = await Promise.all(['pengurus', 'selektor', 'instruktur'].map(masuk));
   const audit = async (id) => q("SELECT aktor, pengguna_id, aksi, nilai_sebelum, nilai_sesudah, alasan FROM audit_log WHERE entitas = 'KELAS' AND entitas_id = ? ORDER BY audit_id", [id]);
   const statusKelas = async (id) => (await q('SELECT status_kelas FROM kelas_pelatihan WHERE kelas_id = ?', [id]))[0].status_kelas;

@@ -29,7 +29,7 @@ test('nilai praktik dan kelulusan (integrasi MariaDB)', { skip: !adaDb && 'DB_PA
   const srv = await jalankan(db.poolApp, cfg, () => sekarang);
   t.after(async () => { await srv.tutup(); await db.tutup(); });
 
-  const masuk = async (username) => (await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username, sandi: SANDI_UJI } })).cookie;
+  const masuk = async (username) => (await api(srv.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { username, sandi: SANDI_UJI } })).cookie;
   const q = (sql, p = []) => db.poolMigrasi.query(sql, p);
   const isiNilai = (id, nilai, cookie) => api(srv.url, `/api/v1/evaluasi/${id}`, { method: 'PUT', body: { nilai_praktik: nilai }, cookie });
   const sahkan = (id, cookie) => api(srv.url, `/api/v1/evaluasi/${id}/pengesahan`, { method: 'POST', body: {}, cookie });

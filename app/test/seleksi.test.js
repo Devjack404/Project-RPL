@@ -16,7 +16,7 @@ test('seleksi dan login staf (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWOR
   t.after(async () => { await srv.tutup(); await db.tutup(); });
 
   const masuk = async (username) => {
-    const r = await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username, sandi: SANDI_UJI } });
+    const r = await api(srv.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { username, sandi: SANDI_UJI } });
     assert.equal(r.status, 200, `login ${username}`);
     return r.cookie;
   };

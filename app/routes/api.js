@@ -87,7 +87,7 @@ function apiRouter({ pool, cfg, jam, log = console }) {
   // ---- Login staf (UC-01): nama pengguna + sandi; dikunci 5× gagal / 15 menit ----
   const batasStaf = new BatasGagal(cfg.batasMasuk);
 
-  // G2 Gambar 6.3: POST /api/v1/auth/masuk-staf. /auth/masuk tetap diterima (nama lama).
+  // G2 Gambar 6.3: POST /api/v1/auth/masuk-staf (satu-satunya jalur masuk staf).
   const masukStaf = async (req, res, next) => {
     try {
       const username = typeof req.body.username === 'string' ? req.body.username.trim().toLowerCase() : '';
@@ -113,13 +113,12 @@ function apiRouter({ pool, cfg, jam, log = console }) {
     } catch (err) { next(err); }
   };
   r.post('/auth/masuk-staf', masukStaf);
-  r.post('/auth/masuk', masukStaf);
 
   // ---- Login Pemuda (REQ-F06, UC-01): kode peserta + PIN 6 digit; dikunci 5× PIN salah / 15 menit per kode ----
   // NIK dan tanggal lahir sengaja tidak dipakai untuk login (mudah diketahui orang lain, G1 REQ-F06).
   const batasPemuda = new BatasGagal(cfg.batasMasuk);
 
-  // G2 Gambar 6.3: POST /api/v1/auth/masuk-peserta. /auth/pemuda/masuk tetap diterima (nama lama).
+  // G2 Gambar 6.3: POST /api/v1/auth/masuk-peserta (satu-satunya jalur masuk Pemuda).
   const masukPeserta = async (req, res, next) => {
     try {
       const kode = pemuda.bacaKode(req.body.kode_peserta);
@@ -141,7 +140,6 @@ function apiRouter({ pool, cfg, jam, log = console }) {
     } catch (err) { next(err); }
   };
   r.post('/auth/masuk-peserta', masukPeserta);
-  r.post('/auth/pemuda/masuk', masukPeserta);
 
   // ---- Lupa PIN (REQ-F06, keputusan sementara di luar G1): Pemuda mengetik PIN baru sendiri di perangkat Selektor ----
   // PIN langsung menjadi PIN tetap; kunci login kode itu dibuka; audit GANTI_PIN tanpa PIN.

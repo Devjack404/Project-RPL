@@ -9,7 +9,11 @@ Slice yang sudah tersambung ke basis data: **pendaftaran** (`/pendaftaran`, `POS
 (REQ-F08), **laporan ringkas** (REQ-F07, `/pengurus/laporan`), **peringatan peserta < 20** (REQ-F10), dan **lupa PIN** (`/selektor/peserta`, `PUT /api/v1/peserta/{id}/pin`).
 
 Acuan utama: G1 (SRS) dan G2 (desain). Fitur G1 dipakai kecuali bertentangan dengan G2 (G2 menang); fitur yang tidak ada di
-keduanya tidak ditambahkan. Nama rute mengikuti legenda G2 Gambar 6.3; nama lama tetap diterima sebagai alias.
+keduanya tidak ditambahkan. Nama rute mengikuti legenda G2 Gambar 6.3. Masuk dipisah per jenis pengguna: staf hanya lewat
+`POST /api/v1/auth/masuk-staf`, Pemuda hanya lewat `POST /api/v1/auth/masuk-peserta` (alias lama `/auth/masuk` dan
+`/auth/pemuda/masuk` dihapus 16 Des 2026). Pendaftaran tetap satu rute `POST /api/v1/pendaftaran` untuk publik dan
+Selektor, sesuai G1 5.5 API 1 dan legenda G2 (peran "publik, Selektor"); bedanya (batas laju, `didaftarkan_oleh`, aktor audit)
+ditentukan dari cookie Selektor di `services/pendaftaran.js`, dan pemeriksaan NIK serta usia hanya ada di satu tempat.
 
 ## Menjalankan pertama kali
 
@@ -62,8 +66,8 @@ Sandi semua akun staf contoh (`pengurus`, `selektor`, `selektor2`, `instruktur`,
 | `GET /api/v1/kesehatan` | publik | server + basis data |
 | `GET /api/v1/kelas` | publik | kelas DIBUKA / KUOTA_PENUH + jumlah disetujui |
 | `POST /api/v1/pendaftaran` | publik; cookie Selektor bila dibantu | G1 5.5 API 1; 201 / 400 `ERR_INVALID_NIK` / 400 `ERR_AGE_OUT_OF_RANGE` / 400 `ERR_VALIDATION` / 409 `ERR_DUPLICATE_REGISTRATION` / 409 `ERR_CLASS_NOT_OPEN` / 409 `ERR_PIN_MISMATCH` / 422 `ERR_DATA_CONSENT_REQUIRED` / 429 `ERR_TOO_MANY_REQUESTS` |
-| `POST /api/v1/auth/masuk-staf` (alias lama `/auth/masuk`), `POST /api/v1/auth/keluar`, `GET /api/v1/auth/saya` | staf | dikunci 5× gagal / 15 menit |
-| `POST /api/v1/auth/masuk-peserta` (alias lama `/auth/pemuda/masuk`) | publik | REQ-F06: `{ "kode_peserta": "DM-7K3Q9P", "pin": "604281" }`; 200 / 400 `ERR_VALIDATION` / 401 `ERR_INVALID_CREDENTIALS` / 429 `ERR_LOGIN_LOCKED` (5× PIN salah / 15 menit per kode) |
+| `POST /api/v1/auth/masuk-staf`, `POST /api/v1/auth/keluar`, `GET /api/v1/auth/saya` | staf | dikunci 5× gagal / 15 menit |
+| `POST /api/v1/auth/masuk-peserta` | publik | REQ-F06: `{ "kode_peserta": "DM-7K3Q9P", "pin": "604281" }`; 200 / 400 `ERR_VALIDATION` / 401 `ERR_INVALID_CREDENTIALS` / 429 `ERR_LOGIN_LOCKED` (5× PIN salah / 15 menit per kode) |
 | `GET /api/v1/pemuda/saya` | Pemuda | semua pendaftaran milik sendiri: status, alasan tolak, presensi 10 sesi, nilai, hasil, surat. Tanpa NIK / tanggal lahir |
 | `GET /api/v1/pemuda/pendaftaran/{id}` | Pemuda | satu pendaftaran; milik orang lain **atau tidak ada** → 403 `ERR_FORBIDDEN_OWNER` (jawaban sama, cegah IDOR) |
 | `PUT /api/v1/peserta/{id}/pin` | Selektor | lupa PIN (keputusan sementara di luar G1, lihat di bawah): `{ "pin_baru": "583920", "ulangi_pin": "583920" }`; 200 (kunci login dibuka) / 400 `ERR_VALIDATION` (`pin_baru`: bukan 6 angka / terlalu mudah) / 400 `ERR_PIN_CONFIRMATION_MISMATCH` (`ulangi_pin`) / 403 `ERR_FORBIDDEN_ROLE` / 404 `ERR_NOT_FOUND` |
@@ -134,7 +138,7 @@ kehadiran, nilai, tanggal pengesahan, nama pengesah. **Tanpa NIK, tanggal lahir,
 |---|---|---|
 | TC-006 | Kelas 10 sesi dengan JP 3,4,4,4,4,4,4,4,4,5; peserta 9 HADIR + nilai 88,50 dan peserta 8 HADIR + 74,90; Pengurus inti mengesahkan lalu menerbitkan surat; Pemuda mengunduh surat | Hanya peserta LULUS sah bisa diterbitkan (yang lain 409); sebelum diterbitkan 409 `ERR_LETTER_NOT_ISSUED`; nomor `SKHP/DM/2027/0001`, `…/0002` unik; total 40 JP; PDF memuat kalimat penafian dan kata "sertifikat" hanya di kalimat itu; Pemuda lain → 403; audit `TERBITKAN_SURAT` tanpa NIK |
 
-Diuji di `test/pemuda.test.js` (integrasi) dan `test/pemuda-unit.test.js`. Mengundurkan diri, peringatan < 20, laporan, dan alias rute masuk
+Diuji di `test/pemuda.test.js` (integrasi) dan `test/pemuda-unit.test.js`. Mengundurkan diri, peringatan < 20, laporan, dan rute masuk G2 (alias lama 404)
 diuji di `test/g2-fitur.test.js`.
 
 ## Keputusan sementara (di luar G1)

@@ -1,5 +1,5 @@
 // Uji fitur yang diselaraskan dengan G2 / dilengkapi dari G1 dengan MariaDB sungguhan:
-// - nama rute G2 Gambar 6.3 untuk masuk (masuk-staf, masuk-peserta) beserta nama lama;
+// - nama rute G2 Gambar 6.3 untuk masuk (masuk-staf, masuk-peserta); nama lama sudah dihapus;
 // - REQ-F08 mengundurkan diri (UC-10, status MENGUNDURKAN_DIRI, G2 Gambar 6.10);
 // - REQ-F10 peringatan peserta diterima < 20 (hanya peringatan, tidak memblokir);
 // - REQ-F07 laporan ringkas kegiatan (UC-09, P-4), tanpa NIK.
@@ -37,16 +37,25 @@ test('fitur G2: rute masuk, mengundurkan diri, peringatan < 20, laporan (integra
 
   let pengurus; let selektor;
 
-  await t.test('G2 6.3: POST /auth/masuk-staf dan /auth/masuk-peserta; nama lama tetap diterima', async () => {
+  await t.test('G2 6.3: hanya POST /auth/masuk-staf dan /auth/masuk-peserta; nama lama 404', async () => {
     const a = await masukStaf('pengurus');
     assert.equal(a.status, 200, JSON.stringify(a.json));
     pengurus = a.cookie;
-    const b = await masukStaf('selektor', '/api/v1/auth/masuk');
+    const b = await masukStaf('selektor');
     assert.equal(b.status, 200);
     selektor = b.cookie;
     const p = await daftar({ kelas_id: 1, nama: 'Dimas Saputra' });
     assert.equal((await masukPemuda(p.kode)).status, 200);
-    assert.equal((await masukPemuda(p.kode, '/api/v1/auth/pemuda/masuk')).status, 200);
+
+    // Alias lama tidak lagi diterima: satu jalan masuk untuk tiap jenis pengguna.
+    const lamaStaf = await masukStaf('selektor', '/api/v1/auth/masuk');
+    assert.equal(lamaStaf.status, 404);
+    assert.equal(lamaStaf.json.error.code, 'ERR_NOT_FOUND');
+    assert.equal((await masukPemuda(p.kode, '/api/v1/auth/pemuda/masuk')).status, 404);
+
+    // Jalur tidak saling menerima kredensial pihak lain.
+    assert.equal((await api(srv.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { kode_peserta: p.kode, pin: '604281' } })).status, 400);
+    assert.equal((await api(srv.url, '/api/v1/auth/masuk-peserta', { method: 'POST', body: { username: 'selektor', sandi: SANDI_UJI } })).status, 400);
   });
 
   await t.test('REQ-F08: Pemuda mengundurkan diri dari pendaftaran DIAJUKAN atau DISETUJUI; tercatat di audit', async () => {

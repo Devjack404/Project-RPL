@@ -208,9 +208,9 @@ test('pendaftaran (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD/DB_MIGRAS
 
   await t.test('login staf, peran, dan Selektor membantu pendaftaran (REQ-F05)', async () => {
     assert.equal((await api(srv.url, '/api/v1/auth/saya')).status, 401);
-    const salah = await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username: 'selektor', sandi: 'salah' } });
+    const salah = await api(srv.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { username: 'selektor', sandi: 'salah' } });
     assert.equal(salah.status, 401);
-    const masuk = await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username: 'selektor', sandi: SANDI_UJI } });
+    const masuk = await api(srv.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { username: 'selektor', sandi: SANDI_UJI } });
     assert.equal(masuk.status, 200);
     assert.ok(masuk.cookie, 'cookie sesi diberikan');
     const saya = await api(srv.url, '/api/v1/auth/saya', { cookie: masuk.cookie });
@@ -230,9 +230,9 @@ test('pendaftaran (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD/DB_MIGRAS
 
   await t.test('login dikunci setelah 5 kali gagal dalam 15 menit', async () => {
     for (let i = 0; i < 5; i += 1) {
-      assert.equal((await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username: 'pengurus', sandi: 'salah' } })).status, 401);
+      assert.equal((await api(srv.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { username: 'pengurus', sandi: 'salah' } })).status, 401);
     }
-    const r = await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username: 'pengurus', sandi: SANDI_UJI } });
+    const r = await api(srv.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { username: 'pengurus', sandi: SANDI_UJI } });
     assert.equal(r.status, 429);
     assert.equal(r.json.error.code, 'ERR_LOGIN_LOCKED');
   });
@@ -247,7 +247,7 @@ test('pendaftaran (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD/DB_MIGRAS
       assert.equal(r.status, 429);
       assert.equal(r.json.error.code, 'ERR_TOO_MANY_REQUESTS');
       assert.match(r.json.error.message, /dalam 1 menit terakhir/);
-      const masuk = await api(ketat.url, '/api/v1/auth/masuk', { method: 'POST', body: { username: 'selektor2', sandi: SANDI_UJI } });
+      const masuk = await api(ketat.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { username: 'selektor2', sandi: SANDI_UJI } });
       assert.equal((await kirim(isian(), masuk.cookie)).status, 201);
     } finally { await ketat.tutup(); }
   });
@@ -261,7 +261,7 @@ test('pendaftaran (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD/DB_MIGRAS
     assert.match(hal.teks, /href="\/pemuda\/masuk"/);
     assert.doesNotMatch(hal.teks, /Prototipe DayaMuda|href="\/komponen"/);
     assert.equal((await api(srv.url, '/komponen')).status, 404);
-    const instruktur = await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username: 'instruktur', sandi: SANDI_UJI } });
+    const instruktur = await api(srv.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { username: 'instruktur', sandi: SANDI_UJI } });
     const r = await api(srv.url, '/', { cookie: instruktur.cookie });
     assert.equal(r.status, 302);
     assert.equal(r.headers.get('location'), '/instruktur/presensi');

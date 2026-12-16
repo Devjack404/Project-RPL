@@ -13,7 +13,7 @@ test('presensi (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD/DB_MIGRASI_P
   const srv = await jalankan(db.poolApp, cfg, () => JAM);
   t.after(async () => { await srv.tutup(); await db.tutup(); });
 
-  const masuk = async (username) => (await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username, sandi: SANDI_UJI } })).cookie;
+  const masuk = async (username) => (await api(srv.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { username, sandi: SANDI_UJI } })).cookie;
   const satu = async (sql, p = []) => (await db.poolMigrasi.query(sql, p))[0];
   const hitung = async (sql, p = []) => Number((await satu(sql, p)).n);
   const kirim = (body, cookie) => api(srv.url, '/api/v1/presensi/batch-sync', { method: 'POST', body, cookie });

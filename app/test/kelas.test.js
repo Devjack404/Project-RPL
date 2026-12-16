@@ -73,7 +73,7 @@ test('dashboard pilih kelas (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD
   });
 
   await t.test('staf yang masuk tetap bisa membuka dashboard (dengan navigasi perannya)', async () => {
-    const m = await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username: 'selektor', sandi: SANDI_UJI } });
+    const m = await api(srv.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { username: 'selektor', sandi: SANDI_UJI } });
     const h = await api(srv.url, '/kelas', { cookie: m.cookie });
     assert.equal(h.status, 200);
     assert.match(h.teks, /nav-rail/);

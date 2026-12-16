@@ -32,7 +32,7 @@ test('jejak audit Pengurus inti (integrasi MariaDB)', { skip: !adaDb && 'DB_PASS
   t.after(async () => { await srv.tutup(); await db.tutup(); fs.rmSync(cfg.suratDir, { recursive: true, force: true }); });
 
   const q = (sql, p = []) => db.poolMigrasi.query(sql, p);
-  const masukStaf = async (username) => (await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username, sandi: SANDI_UJI } })).cookie;
+  const masukStaf = async (username) => (await api(srv.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { username, sandi: SANDI_UJI } })).cookie;
   const [pengurus, selektor, instruktur] = await Promise.all(['pengurus', 'selektor', 'instruktur'].map(masukStaf));
 
   // Kejadian nyata: pendaftaran publik, Selektor membuka NIK lalu menolak, lalu mengganti PIN.

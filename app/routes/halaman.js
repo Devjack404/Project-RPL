@@ -18,7 +18,7 @@ const { tampilGalat } = require('../lib/halaman-galat');
 function halamanRouter({ pool, cfg, jam }) {
   const r = express.Router();
 
-  // ---- Login staf (UC-01). Formulir mengirim JSON ke POST /api/v1/auth/masuk. ----
+  // ---- Login staf (UC-01). Formulir mengirim JSON ke POST /api/v1/auth/masuk-staf. ----
   r.get('/masuk', (req, res) => {
     const ke = jalurAman(req.query.ke);
     if (req.pengguna) return res.redirect(ke || berandaPeran(req.pengguna.peran));

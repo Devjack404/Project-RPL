@@ -33,8 +33,8 @@ test('lupa PIN: Selektor membuka profil, Pemuda mengetik PIN baru (integrasi Mar
   t.after(async () => { await srv.tutup(); await db.tutup(); fs.rmSync(cfg.suratDir, { recursive: true, force: true }); });
 
   const q = (sql, p = []) => db.poolMigrasi.query(sql, p);
-  const masukStaf = async (username) => (await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username, sandi: SANDI_UJI } })).cookie;
-  const masukPemuda = (kode_peserta, pin) => api(srv.url, '/api/v1/auth/pemuda/masuk', { method: 'POST', body: { kode_peserta, pin } });
+  const masukStaf = async (username) => (await api(srv.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { username, sandi: SANDI_UJI } })).cookie;
+  const masukPemuda = (kode_peserta, pin) => api(srv.url, '/api/v1/auth/masuk-peserta', { method: 'POST', body: { kode_peserta, pin } });
   const ganti = (id, body, cookie) => api(srv.url, `/api/v1/peserta/${id}/pin`, { method: 'PUT', body, cookie });
   const selektor = await masukStaf('selektor');
 

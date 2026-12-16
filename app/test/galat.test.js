@@ -44,7 +44,7 @@ test('halaman 404 dan 403 per peran (integrasi MariaDB)', { skip: !adaDb && 'DB_
   const srv = await jalankan(db.poolApp, cfg, () => new Date('2026-12-11T07:00:00.000Z'));
   t.after(async () => { await srv.tutup(); await db.tutup(); fs.rmSync(cfg.suratDir, { recursive: true, force: true }); });
 
-  const masukStaf = async (username) => (await api(srv.url, '/api/v1/auth/masuk', { method: 'POST', body: { username, sandi: SANDI_UJI } })).cookie;
+  const masukStaf = async (username) => (await api(srv.url, '/api/v1/auth/masuk-staf', { method: 'POST', body: { username, sandi: SANDI_UJI } })).cookie;
   const staf = { selektor: await masukStaf('selektor'), instruktur: await masukStaf('instruktur'), pengurus: await masukStaf('pengurus') };
 
   // Dua Pemuda: A masuk; pendaftaran B dipakai untuk uji "data orang lain".
@@ -52,7 +52,7 @@ test('halaman 404 dan 403 per peran (integrasi MariaDB)', { skip: !adaDb && 'DB_
   const daftarB = await api(srv.url, '/api/v1/pendaftaran', { method: 'POST', body: isian({ nama: 'Bayu Pratama' }) });
   assert.equal(daftarA.status, 201, JSON.stringify(daftarA.json));
   assert.equal(daftarB.status, 201, JSON.stringify(daftarB.json));
-  const pemuda = (await api(srv.url, '/api/v1/auth/pemuda/masuk', { method: 'POST', body: { kode_peserta: daftarA.json.data.kode_peserta, pin: '604281' } })).cookie;
+  const pemuda = (await api(srv.url, '/api/v1/auth/masuk-peserta', { method: 'POST', body: { kode_peserta: daftarA.json.data.kode_peserta, pin: '604281' } })).cookie;
   assert.ok(pemuda);
   const idB = daftarB.json.data.pendaftaran_id;
   assert.ok(idB, 'pendaftaran_id B ada di jawaban');
