@@ -210,7 +210,7 @@ async function undurkanDiri(pool, pendaftaranId, body, { pesertaId, sekarang }) 
       throw new AppError(409, 'ERR_INVALID_TRANSITION', 'Kelas ini sudah selesai, jadi tidak bisa mengundurkan diri.');
     }
     if (d.disahkan_oleh !== null && d.disahkan_oleh !== undefined) {
-      throw new AppError(409, 'ERR_RESULT_APPROVED', 'Hasil pelatihanmu sudah disahkan, jadi tidak bisa mengundurkan diri.');
+      throw new AppError(409, 'ERR_RESULT_APPROVED', 'Hasil pelatihan Anda sudah disahkan, jadi tidak bisa mengundurkan diri.');
     }
     await conn.query("UPDATE pendaftaran SET status_pendaftaran = 'MENGUNDURKAN_DIRI' WHERE pendaftaran_id = ?", [pendaftaranId]);
     await conn.query(

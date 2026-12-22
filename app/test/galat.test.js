@@ -1,5 +1,5 @@
 // Uji halaman galat M3 (12 Des 2026): 404 untuk semua alamat tidak dikenal (termasuk /komponen),
-// 403 "Kamu tidak punya akses", tombol kembali sesuai peran, kerangka rail untuk yang sudah masuk,
+// 403 "Anda tidak punya akses", tombol kembali sesuai peran, kerangka rail untuk yang sudah masuk,
 // dan tidak ada jejak galat atau path server di halaman.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -87,7 +87,7 @@ test('halaman 404 dan 403 per peran (integrasi MariaDB)', { skip: !adaDb && 'DB_
     assert.match(r.teks, /href="\/pemuda\/status#kehadiran"/);
   });
 
-  await t.test('403 peran salah: "Kamu tidak punya akses", rail peran sendiri, tombol ke halaman awal', async () => {
+  await t.test('403 peran salah: "Anda tidak punya akses", rail peran sendiri, tombol ke halaman awal', async () => {
     const kasus = [
       ['instruktur', '/selektor/antrean', '/instruktur/presensi'],
       ['instruktur', '/selektor/peserta', '/instruktur/presensi'],
@@ -97,14 +97,14 @@ test('halaman 404 dan 403 per peran (integrasi MariaDB)', { skip: !adaDb && 'DB_
     ];
     for (const [peran, jalur, beranda] of kasus) {
       const r = await api(srv.url, jalur, { cookie: staf[peran] });
-      cekHalaman(r, 403, { judul: /Kamu tidak punya akses/, kembali: beranda, rail: true });
+      cekHalaman(r, 403, { judul: /Anda tidak punya akses/, kembali: beranda, rail: true });
     }
   });
 
   await t.test('403 Pemuda: surat orang lain dan nomor yang tidak ada dijawab sama persis (tidak membocorkan data ada)', async () => {
     const lain = await api(srv.url, `/pemuda/surat/${idB}`, { cookie: pemuda });
     const kosong = await api(srv.url, '/pemuda/surat/999999', { cookie: pemuda });
-    cekHalaman(lain, 403, { judul: /Kamu tidak punya akses/, kembali: '/pemuda/status', rail: true });
+    cekHalaman(lain, 403, { judul: /Anda tidak punya akses/, kembali: '/pemuda/status', rail: true });
     assert.equal(kosong.status, 403);
     assert.equal(lain.teks, kosong.teks);
     assert.ok(!lain.teks.includes('Bayu'));

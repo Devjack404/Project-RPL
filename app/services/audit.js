@@ -34,6 +34,7 @@ const AKSI = {
   UBAH_NILAI: { label: 'Mengubah nilai praktik', icon: 'edit' },
   SAHKAN: { label: 'Mengesahkan hasil', icon: 'verified' },
   TERBITKAN_SURAT: { label: 'Menerbitkan surat', icon: 'description' },
+  BATALKAN_SURAT: { label: 'Membatalkan surat', icon: 'block' },
   GANTI_PIN: { label: 'Mengganti PIN peserta', icon: 'lock_reset' },
   // Kelola kelas dan jadwal (REQ-F11)
   BUAT_KELAS: { label: 'Membuat kelas', icon: 'add_circle' },

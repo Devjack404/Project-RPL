@@ -1,10 +1,13 @@
 <%# Surat Keterangan Hasil Pelatihan untuk Pengurus inti (REQ-D06, UC-08; matriks G1 5.3 "Lihat", G2 6.7 no. 6 "terbitkan").
     Daftar peserta yang hasilnya sudah disahkan LULUS. Yang belum punya surat mendapat tombol Terbitkan surat
-    (POST /api/v1/surat); yang sudah terbit bisa dilihat PDF-nya (GET /api/v1/surat/{id}/pdf). Tanpa NIK. %>
+    (POST /api/v1/surat); yang sudah terbit bisa dilihat PDF-nya (GET /api/v1/surat/{id}/pdf) atau dibatalkan dengan alasan
+    (POST /api/v1/surat/{id}/pembatalan, G2 Gambar 6.1). Tanpa NIK. %>
 <% var belum = d.surat.filter(function (s) { return !s.terbit; }).length;
+   var batal = d.surat.filter(function (s) { return s.terbit && s.terbit.status === 'DIBATALKAN'; }).length;
+   var SURAT = Object.fromEntries(d.surat.filter(function (s) { return s.terbit; }).map(function (s) { return [s.pendaftaranId, { id: s.terbit.id, nomor: s.terbit.nomor }]; }));
    var NAMA = Object.fromEntries(d.surat.map(function (s) { return [s.pendaftaranId, s.nama]; })); %>
 <%- include('../partials/head', { rail: Object.assign(navUtama(pengguna.peran, 'suratPengurus'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) }) %>
-<div x-data="kelulusan(<%= JSON.stringify({ nama: NAMA }) %>)">
+<div x-data="kelulusan(<%= JSON.stringify({ nama: NAMA, surat: SURAT }) %>)">
 <%- include('../partials/top-app-bar', { bar: { title: 'Surat', actions: [
       { icon: 'verified', label: 'Kelulusan', href: '/pengurus/kelulusan', compact: true },
       { icon: 'history', label: 'Jejak audit', href: '/pengurus/audit?jenis=surat', compact: true } ] } }) %>
@@ -38,7 +41,7 @@
       <p class="mt-1 text-body-m text-on-surface-variant">Surat bisa diterbitkan setelah hasil peserta disahkan di halaman Kelulusan.</p>
     </section>
   <% } else { %>
-    <p class="mt-4 text-body-m text-on-surface-variant"><%= d.surat.length - belum %> surat terbit<%= belum ? ' · ' + belum + ' menunggu diterbitkan' : '' %></p>
+    <p class="mt-4 text-body-m text-on-surface-variant"><%= d.surat.length - belum - batal %> surat terbit<%= belum ? ' · ' + belum + ' menunggu diterbitkan' : '' %><%= batal ? ' · ' + batal + ' dibatalkan' : '' %></p>
     <div class="mt-3 data-table" style="--cols: minmax(0,1.3fr) minmax(0,1.2fr) 196px minmax(0,1.3fr)">
       <div class="data-head" aria-hidden="true"><span>Peserta</span><span>Kelas</span><span>Nomor registrasi</span><span>Surat</span></div>
       <ul class="flex flex-col gap-3 expanded:gap-0">
@@ -56,9 +59,13 @@
               <% if (s.terbit) { %>
                 <p class="text-body-s text-on-surface-variant">Terbit <%= s.terbit.tanggal %> · <%= s.terbit.totalJp %> JP</p>
                 <% if (s.terbit.status === 'TERBIT') { %>
-                  <a class="auth-link self-start" href="/api/v1/surat/<%= s.terbit.id %>/pdf" target="_blank" rel="noopener">Lihat PDF</a>
+                  <div class="flex flex-wrap items-center gap-x-2">
+                    <a class="auth-link" href="/api/v1/surat/<%= s.terbit.id %>/pdf" target="_blank" rel="noopener">Lihat PDF</a>
+                    <%- include('../partials/button', { btn: { label: 'Batalkan surat', variant: 'text-danger',
+                          attrs: 'aria-label="Batalkan surat ' + s.terbit.nomor + '" :disabled="sibuk" @click="tanya(\'batalkan\', ' + s.pendaftaranId + ')" data-batalkan="' + s.terbit.id + '"' } }) %>
+                  </div>
                 <% } else { %>
-                  <%- include('../partials/status-chip', { chip: { code: s.terbit.status, small: true } }) %>
+                  <div><%- include('../partials/status-chip', { chip: { code: s.terbit.status, small: true } }) %></div>
                 <% } %>
               <% } else { %>
                 <p class="text-body-s text-on-surface-variant">Disahkan <%= s.disahkan %></p>
@@ -77,6 +84,10 @@
       content: '../pages/_parts/kelulusan-tanya', formAttrs: '@submit="kirim($event)"',
       actions: [ { label: 'Batal', variant: 'text', type: 'submit', attrs: 'value="batal"' },
                  { label: 'Terbitkan', variant: 'text', type: 'submit', attrs: 'value="ok"' } ] } }) %>
+<%- include('../partials/dialog', { dlg: { id: 'dlg-batalkan', icon: 'block', iconCls: 'text-error', headline: 'Batalkan surat?',
+      content: '../pages/_parts/batal-surat-isi', formAttrs: '@submit="kirim($event)" novalidate',
+      actions: [ { label: 'Kembali', variant: 'text', type: 'submit', attrs: 'value="batal" formnovalidate' },
+                 { label: 'Batalkan surat', variant: 'text-danger', type: 'submit', attrs: 'value="ok"' } ] } }) %>
 <%- include('../partials/dialog', { dlg: { id: 'dlg-galat', icon: 'error', iconCls: 'text-error', headline: 'Belum bisa diproses',
       content: '../pages/_parts/galat-isi', attrs: '@close="muatUlang()"',
       actions: [ { label: 'Muat ulang', variant: 'text', type: 'submit', attrs: 'value="ok"' } ] } }) %>

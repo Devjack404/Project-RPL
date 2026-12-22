@@ -2,6 +2,7 @@
    - Sahkan hasil satu peserta: POST /api/v1/evaluasi/{pendaftaran_id}/pengesahan. Server menghitung ulang status
      dari data terbaru; data belum lengkap → 422 ERR_EVALUATION_INCOMPLETE.
    - Terbitkan surat peserta LULUS yang sudah sah: POST /api/v1/surat { pendaftaran_id }.
+   - Batalkan surat yang sudah terbit (halaman Surat): POST /api/v1/surat/{surat_id}/pembatalan { alasan }, alasan wajib.
    Setelah berhasil, halaman dimuat ulang agar status, kunci, dan tombol sesuai data server. */
 (function () {
   'use strict';
@@ -31,6 +32,18 @@
       sukses: function (data, nama) { return 'Surat ' + nama + ' terbit: ' + data.nomor_registrasi + '.'; },
       gagal: 'Surat belum terbit. Coba lagi.',
     },
+    batalkan: {
+      dialog: 'dlg-batalkan',
+      perluAlasan: true,
+      url: function (id, surat) { return '/api/v1/surat/' + encodeURIComponent(surat.id) + '/pembatalan'; },
+      body: function (id, alasan) { return { alasan: alasan }; },
+      tanya: function (nama, surat) {
+        return 'Surat ' + surat.nomor + ' milik ' + nama + ' tidak berlaku lagi dan tidak bisa diunduh. '
+          + 'Hasil Lulus peserta tetap berlaku.';
+      },
+      sukses: function (data, nama) { return 'Surat ' + nama + ' dibatalkan: ' + data.nomor_registrasi + '.'; },
+      gagal: 'Surat belum dibatalkan. Coba lagi.',
+    },
   };
 
   document.addEventListener('alpine:init', function () {
@@ -40,6 +53,7 @@
         aksi: null,
         id: null,
         tanyaIsi: '',
+        alasan: '',
         galat: { isi: '' },
 
         init: function () {
@@ -54,8 +68,18 @@
           if (this.sibuk) return;
           this.aksi = aksi;
           this.id = id;
-          this.tanyaIsi = AKSI[aksi].tanya(cfg.nama[id] || 'peserta ini');
+          this.tanyaIsi = AKSI[aksi].tanya(cfg.nama[id] || 'peserta ini', (cfg.surat || {})[id]);
+          this.alasan = '';
+          if (AKSI[aksi].perluAlasan) this.tandaiAlasan(null);
           window.M3.openDialog(AKSI[aksi].dialog);
+        },
+
+        tandaiAlasan: function (pesan) {
+          var field = document.querySelector('#' + AKSI[this.aksi].dialog + ' [data-field="alasan"]');
+          field.classList.toggle('field-error', !!pesan);
+          field.querySelector('[data-support]').textContent = pesan || field.querySelector('[data-default]').dataset.default;
+          if (pesan) this.$refs.alasan.setAttribute('aria-invalid', 'true');
+          else this.$refs.alasan.removeAttribute('aria-invalid');
         },
 
         muatUlang: function () { window.location.reload(); },
@@ -66,12 +90,19 @@
           var a = AKSI[self.aksi];
           var id = self.id;
           var nama = cfg.nama[id] || 'peserta';
+          var alasan = self.alasan.trim();
+          if (a.perluAlasan && !alasan) {
+            e.preventDefault(); // dialog tetap terbuka
+            self.tandaiAlasan('Alasan pembatalan wajib diisi.');
+            self.$refs.alasan.focus();
+            return;
+          }
           self.sibuk = true;
-          fetch(a.url(id), {
+          fetch(a.url(id, (cfg.surat || {})[id]), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             credentials: 'same-origin',
-            body: JSON.stringify(a.body(id)),
+            body: JSON.stringify(a.body(id, alasan)),
           }).then(function (res) {
             return res.json().catch(function () { return null; }).then(function (body) { return { res: res, body: body }; });
           }).then(function (r) {

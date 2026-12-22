@@ -241,6 +241,14 @@ function apiRouter({ pool, cfg, jam, log = console }) {
     } catch (err) { next(err); }
   });
 
+  // ---- Batalkan surat (G2 Gambar 6.1 SuratHasil.batalkan(pengurus, alasan)) · Pengurus inti ----
+  r.post('/surat/:id/pembatalan', wajibPeran('PENGURUS'), async (req, res, next) => {
+    try {
+      const data = await surat.batalkan(pool, Number(req.params.id), req.body, { pelaku: req.pengguna, sekarang: jam() });
+      res.json({ status: 'success', data });
+    } catch (err) { next(err); }
+  });
+
   // ---- PDF surat (G2 Gambar 6.3: GET /api/v1/surat/{surat_id}/pdf) · Pemuda pemilik; Pengurus inti boleh melihat
   // (matriks G1 5.3, UC-08 "Lihat"). Staf lain → 403; tanpa login → 401.
   r.get('/surat/:id/pdf', async (req, res, next) => {

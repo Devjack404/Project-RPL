@@ -42,7 +42,7 @@
             return res.json().catch(function () { return null; }).then(function (body) { return { res: res, body: body }; });
           }).then(function (r) {
             if (r.res.ok) {
-              sessionStorage.setItem(PESAN_SIMPAN, 'Kamu sudah mengundurkan diri dari ' + self.kelas + '.');
+              sessionStorage.setItem(PESAN_SIMPAN, 'Anda sudah mengundurkan diri dari ' + self.kelas + '.');
               window.location.reload();
               return;
             }

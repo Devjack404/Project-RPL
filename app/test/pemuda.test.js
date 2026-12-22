@@ -330,6 +330,70 @@ test('akses Pemuda, kunci presensi, dan surat hasil (integrasi MariaDB)', { skip
     assert.doesNotMatch(h.teks, /Semua hadir/, 'tanpa tombol Simpan / Semua hadir');
   });
 
+  await t.test('G2 Gambar 6.1 SuratHasil.batalkan(): Pengurus inti, alasan wajib, final, tercatat di audit', async () => {
+    const [s] = await q('SELECT surat_id, nomor_registrasi, lokasi_file_pdf FROM surat_hasil WHERE pendaftaran_id = ?', [P.lulus.id]);
+    const batal = (id, body, c = pengurus) => api(srv.url, `/api/v1/surat/${id}/pembatalan`, { method: 'POST', body, cookie: c });
+    const alasan = 'Nama peserta salah ketik';
+
+    assert.equal((await batal(s.surat_id, { alasan }, null)).status, 401);
+    for (const c of [selektor, instruktur]) assert.equal((await batal(s.surat_id, { alasan }, c)).status, 403);
+    assert.equal((await batal(s.surat_id, { alasan }, cookie.lulus)).status, 401, 'Pemuda tidak bisa membatalkan');
+    for (const body of [{}, { alasan: '   ' }, { alasan: 5 }]) {
+      const r = await batal(s.surat_id, body);
+      assert.equal(r.status, 422);
+      assert.equal(r.json.error.code, 'ERR_REASON_MANDATORY');
+    }
+    for (const x of ['a'.repeat(256), 'NIK 3302 1228 1005 0012']) {
+      const r = await batal(s.surat_id, { alasan: x });
+      assert.equal(r.status, 400);
+      assert.equal(r.json.error.field, 'alasan');
+    }
+    for (const id of [999999, 'abc']) assert.equal((await batal(id, { alasan })).status, 404);
+    assert.equal((await q("SELECT COUNT(*) n FROM surat_hasil WHERE status_surat = 'DIBATALKAN'"))[0].n, 0);
+
+    // Dua pembatalan bersamaan: hanya satu yang berhasil dan tercatat.
+    const dua = await Promise.all([batal(s.surat_id, { alasan: `  ${alasan} ` }), batal(s.surat_id, { alasan })]);
+    assert.deepEqual(dua.map((r) => r.status).sort(), [200, 409]);
+    assert.deepEqual(dua.find((r) => r.status === 200).json.data,
+      { surat_id: s.surat_id, pendaftaran_id: P.lulus.id, nomor_registrasi: s.nomor_registrasi, status_surat: 'DIBATALKAN' });
+    assert.equal(dua.find((r) => r.status === 409).json.error.code, 'ERR_LETTER_REVOKED');
+    const log = await q("SELECT * FROM audit_log WHERE aksi = 'BATALKAN_SURAT'");
+    assert.equal(log.length, 1);
+    assert.deepEqual([log[0].aktor, log[0].pengguna_id, log[0].entitas, log[0].entitas_id, log[0].nilai_sebelum, log[0].nilai_sesudah, log[0].alasan],
+      ['STAF', db.staf.pengurus, 'SURAT', s.surat_id, 'TERBIT', 'DIBATALKAN', alasan]);
+
+    // PDF tidak bisa dibuka siapa pun, walau berkas arsip masih ada; surat tidak bisa diterbitkan ulang.
+    assert.ok(fs.existsSync(path.join(cfg.suratDir, s.lokasi_file_pdf)));
+    for (const c of [cookie.lulus, pengurus]) {
+      const r = await api(srv.url, `/api/v1/surat/${s.surat_id}/pdf`, { cookie: c });
+      assert.equal(r.status, 409);
+      assert.equal(r.json.error.code, 'ERR_LETTER_REVOKED');
+    }
+    const unduh = await api(srv.url, `/pemuda/surat/${P.lulus.id}`, { cookie: cookie.lulus });
+    assert.equal(unduh.status, 409);
+    assert.match(unduh.teks, /Surat dibatalkan/);
+    const ulang = await api(srv.url, '/api/v1/surat', { method: 'POST', body: { pendaftaran_id: P.lulus.id }, cookie: pengurus });
+    assert.equal(ulang.status, 409);
+    assert.match(ulang.json.error.message, /tidak bisa diterbitkan ulang/);
+
+    // Tampilan: status Pemuda, halaman Surat, Kelulusan, dan Jejak audit.
+    const st = await api(srv.url, '/pemuda/status', { cookie: cookie.lulus });
+    assert.match(st.teks, /Surat ini sudah dibatalkan/);
+    assert.doesNotMatch(st.teks, /Unduh PDF/);
+    const h = await api(srv.url, '/pengurus/surat', { cookie: pengurus });
+    assert.match(h.teks, /1 surat terbit · 1 dibatalkan/);
+    assert.equal((h.teks.match(/data-batalkan="/g) || []).length, 1, 'tombol hanya untuk surat yang masih terbit');
+    const kel = await api(srv.url, '/pengurus/kelulusan?kelas=1', { cookie: pengurus });
+    assert.match(kel.teks, /Dibatalkan/);
+    assert.ok(!kel.teks.includes(`/api/v1/surat/${s.surat_id}/pdf`));
+    const a = await api(srv.url, '/pengurus/audit?jenis=surat', { cookie: pengurus });
+    assert.match(a.teks, /Membatalkan surat/);
+    assert.ok(a.teks.includes(alasan));
+
+    // Surat peserta lain tidak ikut berubah.
+    assert.equal((await api(srv.url, `/pemuda/surat/${P.lulus2.id}`, { cookie: cookie.lulus2 })).status, 200);
+  });
+
   await t.test('keluar: sesi Pemuda berakhir dan kembali ke halaman masuk Pemuda', async () => {
     const res = await fetch(srv.url + '/keluar', { method: 'POST', headers: { Cookie: cookie.menunggu }, redirect: 'manual' });
     assert.equal(res.status, 303);

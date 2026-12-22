@@ -100,7 +100,7 @@
           <% } %>
           <% if (p.surat) { %>
             <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-s text-on-surface-variant"><span class="flex items-center gap-1.5"><%- icon('description', { cls: 'icon-18 flex-none' }) %>Surat <%= p.surat.nomor %></span>
-              <% if (bolehSahkan) { %><a class="auth-link" href="/api/v1/surat/<%= p.surat.id %>/pdf" target="_blank" rel="noopener">Lihat PDF</a><% } %></p>
+              <% if (p.surat.status === 'DIBATALKAN') { %><%- include('../partials/status-chip', { chip: { code: p.surat.status, small: true } }) %><% } else if (bolehSahkan) { %><a class="auth-link" href="/api/v1/surat/<%= p.surat.id %>/pdf" target="_blank" rel="noopener">Lihat PDF</a><% } %></p>
           <% } %>
           <% if (bolehSahkan && !p.sah) { %>
             <%- include('../partials/button', { btn: { label: 'Sahkan', icon: 'verified', variant: 'tonal', cls: 'self-start',

@@ -10,7 +10,7 @@
 <% var LANGKAH = [
   { ikon: 'edit_note', judul: 'Daftar', teks: 'Pilih kelas, isi formulir dengan NIK, dan buat PIN 6 digit. Simpan kode peserta dari tanda terima.' },
   { ikon: 'how_to_reg', judul: 'Tunggu seleksi', teks: 'Selektor memeriksa pendaftar sesuai urutan waktu daftar. Cek hasilnya dengan kode peserta dan PIN.' },
-  { ikon: 'event_available', judul: 'Ikut ' + JUMLAH_SESI + ' sesi', teks: 'Instruktur mencatat kehadiranmu di setiap sesi. Hadir minimal ' + MIN_HADIR + ' dari ' + JUMLAH_SESI + ' sesi.' },
+  { ikon: 'event_available', judul: 'Ikut ' + JUMLAH_SESI + ' sesi', teks: 'Instruktur mencatat kehadiran Anda di setiap sesi. Hadir minimal ' + MIN_HADIR + ' dari ' + JUMLAH_SESI + ' sesi.' },
   { ikon: 'workspace_premium', judul: 'Uji praktik', teks: 'Nilai minimal 75. Peserta yang lulus mendapat Surat Keterangan Hasil Pelatihan dari Karang Taruna.' },
 ]; %>
 <%- include('../partials/top-app-bar', { bar: { title: 'DayaMuda',
@@ -21,7 +21,7 @@
     <p class="text-label-l text-on-primary-container"><%= DESA.karangTaruna %></p>
     <h2 id="hero-judul" class="mt-2 max-w-[720px] text-headline-m text-on-primary-container expanded:text-display-s">Pelatihan keterampilan gratis untuk pemuda <%= DESA.nama %></h2>
     <p class="mt-3 max-w-[600px] text-body-l text-on-primary-container">
-      Untuk warga usia 18–29 tahun. Pilih kelas, daftar dari HP, lalu pantau hasil seleksi dan kehadiranmu di sini.
+      Untuk warga usia 18–29 tahun. Pilih kelas, daftar dari HP, lalu pantau hasil seleksi dan kehadiran Anda di sini.
     </p>
     <div class="mt-6 flex flex-wrap gap-3">
       <%- include('../partials/button', { btn: { label: 'Lihat kelas yang dibuka', icon: 'arrow_downward', href: '#kelas-dibuka', size: 'lg' } }) %>

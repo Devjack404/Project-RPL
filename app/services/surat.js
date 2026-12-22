@@ -2,6 +2,7 @@
 // Surat terbit saat Pengurus inti menekan "Terbitkan surat" (G2 Gambar 6.7, 6.7 no. 6), hanya untuk peserta
 // yang hasilnya sudah disahkan LULUS. Nomor registrasi urut per tahun: SKHP/DM/2026/0001. Total JP = jumlah
 // durasi_jp 10 sesi kelas. Setiap penerbitan dicatat di audit_log atas nama Pengurus inti (tanpa NIK).
+// Pembatalan (SuratHasil.batalkan(pengurus, alasan) di G2 Gambar 6.1): TERBIT → DIBATALKAN, alasan masuk audit_log.
 // Berkas PDF ditulis ke cfg.suratDir sesudah transaksi; bila hilang, dibuat ulang dari basis data saat dibuka.
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -21,6 +22,12 @@ const galat = {
     'Hasil sudah disahkan Lulus, tetapi surat belum diterbitkan Pengurus inti. Coba lagi nanti.'),
   sudahTerbit: () => new AppError(409, 'ERR_LETTER_ALREADY_ISSUED', 'Surat untuk peserta ini sudah diterbitkan.'),
   dibatalkan: () => new AppError(409, 'ERR_LETTER_REVOKED', 'Surat ini sudah dibatalkan. Hubungi Pengurus inti.'),
+  sudahBatal: () => new AppError(409, 'ERR_LETTER_REVOKED', 'Surat ini sudah dibatalkan sebelumnya.'),
+  // E-08: satu pendaftaran paling banyak satu surat (UNIQUE), jadi surat yang dibatalkan tidak diganti surat baru.
+  tidakTerbitUlang: () => new AppError(409, 'ERR_LETTER_REVOKED',
+    'Surat peserta ini sudah dibatalkan dan tidak bisa diterbitkan ulang.'),
+  suratTidakAda: () => new AppError(404, 'ERR_NOT_FOUND', 'Surat tidak ditemukan.'),
+  alasanWajib: () => new AppError(422, 'ERR_REASON_MANDATORY', 'Alasan pembatalan wajib diisi.', { field: 'alasan' }),
   sesiTidakLengkap: () => new AppError(409, 'ERR_SESSIONS_INCOMPLETE',
     `Kelas ini belum punya ${JUMLAH_SESI} sesi, jadi total JP surat belum bisa dihitung.`),
 };
@@ -55,12 +62,12 @@ async function terbitkan(pool, body, { pelaku, sekarang, cfg, log = console }) {
     // Urutan kunci sama dengan pengesahan: baris kelas dulu.
     await conn.query('SELECT kelas_id FROM kelas_pelatihan WHERE kelas_id = ? FOR UPDATE', [kelasId]);
     const [d] = await conn.query(
-      `SELECT d.status_pendaftaran, e.status_kelulusan, e.disahkan_oleh, h.surat_id
+      `SELECT d.status_pendaftaran, e.status_kelulusan, e.disahkan_oleh, h.surat_id, h.status_surat
          FROM pendaftaran d
          LEFT JOIN evaluasi_praktik e ON e.pendaftaran_id = d.pendaftaran_id
          LEFT JOIN surat_hasil h ON h.pendaftaran_id = d.pendaftaran_id
         WHERE d.pendaftaran_id = ?`, [pendaftaranId]);
-    if (d.surat_id) throw galat.sudahTerbit();
+    if (d.surat_id) throw d.status_surat === 'DIBATALKAN' ? galat.tidakTerbitUlang() : galat.sudahTerbit();
     if (d.status_pendaftaran !== 'DISETUJUI' || d.status_kelulusan !== 'LULUS' || d.disahkan_oleh === null) throw galat.belumAda();
 
     const [jp] = await conn.query(
@@ -88,6 +95,40 @@ async function terbitkan(pool, body, { pelaku, sekarang, cfg, log = console }) {
     log.error(`[surat] berkas surat ${hasil.surat_id} belum tertulis (dibuat saat dibuka): ${err.message}`);
   }
   return hasil;
+}
+
+/** Alasan pembatalan: wajib, ≤ 255 karakter, tanpa NIK (REQ-D05 kriteria 3). */
+function bacaAlasan(body) {
+  const mentah = body && typeof body === 'object' ? body.alasan : undefined;
+  const alasan = typeof mentah === 'string' ? mentah.normalize('NFC').replace(/\s+/g, ' ').trim() : '';
+  if (!alasan) throw galat.alasanWajib();
+  if (alasan.length > 255) throw new AppError(400, 'ERR_VALIDATION', 'Alasan paling banyak 255 karakter.', { field: 'alasan' });
+  if (/\d{16}/.test(alasan.replace(/[\s.-]/g, ''))) throw new AppError(400, 'ERR_VALIDATION', 'Alasan tidak boleh memuat NIK.', { field: 'alasan' });
+  return alasan;
+}
+
+/**
+ * SuratHasil.batalkan(pengurus, alasan) · POST /api/v1/surat/{surat_id}/pembatalan · Pengurus inti (G2 Gambar 6.1).
+ * TERBIT → DIBATALKAN, final. Baris surat, nomor registrasi, dan berkas PDF tetap disimpan sebagai arsip, tetapi PDF
+ * tidak bisa dibuka lagi (bukaPdf). Alasan hanya dicatat di audit BATALKAN_SURAT karena E-08 tidak punya kolom alasan.
+ * @returns {Promise<{ surat_id: number, pendaftaran_id: number, nomor_registrasi: string, status_surat: 'DIBATALKAN' }>}
+ */
+async function batalkan(pool, suratId, body, { pelaku, sekarang }) {
+  if (!Number.isSafeInteger(suratId) || suratId <= 0) throw galat.suratTidakAda();
+  const alasan = bacaAlasan(body);
+  return transaksi(pool, async (conn) => {
+    // Kunci baris surat: dua pembatalan bersamaan hanya satu yang berhasil dan tercatat.
+    const [h] = await conn.query(
+      'SELECT pendaftaran_id, nomor_registrasi, status_surat FROM surat_hasil WHERE surat_id = ? FOR UPDATE', [suratId]);
+    if (!h) throw galat.suratTidakAda();
+    if (h.status_surat !== 'TERBIT') throw galat.sudahBatal();
+    await conn.query("UPDATE surat_hasil SET status_surat = 'DIBATALKAN' WHERE surat_id = ?", [suratId]);
+    await conn.query(
+      `INSERT INTO audit_log (aktor, pengguna_id, entitas, entitas_id, aksi, nilai_sebelum, nilai_sesudah, alasan, waktu_aksi)
+       VALUES ('STAF', ?, 'SURAT', ?, 'BATALKAN_SURAT', 'TERBIT', 'DIBATALKAN', ?, ?)`,
+      [pelaku.id, suratId, alasan, keSql(sekarang)]);
+    return { surat_id: suratId, pendaftaran_id: h.pendaftaran_id, nomor_registrasi: h.nomor_registrasi, status_surat: 'DIBATALKAN' };
+  });
 }
 
 /** Semua data isi PDF satu surat (tanpa NIK). */
@@ -163,7 +204,7 @@ async function bukaPdf(pool, suratId, { pesertaId = null, staf = false, cfg }) {
   const [r] = valid ? await pool.query(
     `SELECT d.peserta_id FROM surat_hasil h JOIN pendaftaran d ON d.pendaftaran_id = h.pendaftaran_id WHERE h.surat_id = ?`, [suratId]) : [];
   if (!staf && (!r || r.peserta_id !== pesertaId)) throw galat.bukanMilik();
-  if (!r) throw new AppError(404, 'ERR_NOT_FOUND', 'Surat tidak ditemukan.');
+  if (!r) throw galat.suratTidakAda();
   const data = await dataSurat(pool, suratId, cfg);
   if (data.status !== 'TERBIT') throw galat.dibatalkan();
   return { pdf: await bacaPdf(cfg, data), namaBerkas: data.lokasi, nomor: data.nomor };
@@ -225,4 +266,4 @@ async function daftar(pool, { kelasId = null, cfg }) {
   };
 }
 
-module.exports = { terbitkan, bukaPdf, suratPendaftaran, daftar, dataSurat, AWALAN };
+module.exports = { terbitkan, batalkan, bukaPdf, suratPendaftaran, daftar, dataSurat, AWALAN };

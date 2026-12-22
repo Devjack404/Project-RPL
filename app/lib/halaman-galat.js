@@ -14,9 +14,9 @@ function tujuanKembali(req) {
 
 const ISI = {
   404: { ikon: 'search_off', judul: 'Halaman tidak ditemukan',
-    pesan: 'Alamat yang kamu buka tidak ada atau sudah tidak dipakai. Periksa lagi alamatnya, atau kembali lewat tombol di bawah.' },
-  403: { ikon: 'lock', judul: 'Kamu tidak punya akses',
-    pesan: 'Halaman ini tidak bisa dibuka dengan akun yang sedang kamu pakai.' },
+    pesan: 'Alamat yang Anda buka tidak ada atau sudah tidak dipakai. Periksa lagi alamatnya, atau kembali lewat tombol di bawah.' },
+  403: { ikon: 'lock', judul: 'Anda tidak punya akses',
+    pesan: 'Halaman ini tidak bisa dibuka dengan akun yang sedang Anda pakai.' },
   500: { ikon: 'error', judul: 'Terjadi kesalahan',
     pesan: 'Server sedang bermasalah. Coba lagi beberapa saat.' },
 };

@@ -311,7 +311,9 @@ function halamanRouter({ pool, cfg, jam }) {
     } catch (err) {
       if (err.status === 403 || err.status === 409) {
         // 403 dipakai juga untuk nomor yang tidak ada, jadi halaman ini tidak membocorkan apakah data ada.
-        return tampilGalat(req, res, err.status, err.status === 403 ? {} : { ikon: 'schedule', judul: 'Surat belum tersedia', pesan: err.message });
+        return tampilGalat(req, res, err.status, err.status === 403 ? {}
+          : err.kode === 'ERR_LETTER_REVOKED' ? { ikon: 'block', judul: 'Surat dibatalkan', pesan: err.message }
+            : { ikon: 'schedule', judul: 'Surat belum tersedia', pesan: err.message });
       }
       return next(err);
     }
