@@ -187,7 +187,7 @@ async function simpanNilai(pool, pendaftaranId, body, { pelaku, sekarang }) {
       evaluasiId = r.insertId;
     }
     const sebelum = e ? e.nilai_praktik : null;
-    await audit(conn, { penggunaId: pelaku.id, entitas: 'EVALUASI', id: evaluasiId,
+    await audit(conn, { penggunaId: pelaku.id, entitas: 'EVALUASI_PRAKTIK', id: evaluasiId,
       aksi: sebelum === null ? 'ISI_NILAI' : 'UBAH_NILAI', sebelum, sesudah: baca.nilai, waktu });
     return hasil(true);
   });
@@ -227,7 +227,7 @@ async function sahkan(pool, pendaftaranId, { pelaku, sekarang }) {
     await conn.query(
       `UPDATE evaluasi_praktik SET status_kelulusan = ?, disahkan_oleh = ?, disahkan_pada = ?
         WHERE evaluasi_id = ? AND disahkan_oleh IS NULL`, [kode, pelaku.id, waktu, e.evaluasi_id]);
-    await audit(conn, { penggunaId: pelaku.id, entitas: 'EVALUASI', id: e.evaluasi_id, aksi: 'SAHKAN',
+    await audit(conn, { penggunaId: pelaku.id, entitas: 'EVALUASI_PRAKTIK', id: e.evaluasi_id, aksi: 'SAHKAN',
       sebelum: 'BELUM_SAH', sesudah: kode, alasan: `Dasar: HADIR ${dasar.hadir} dari ${aturan.JUMLAH_SESI} sesi, nilai ${dasar.nilai}`, waktu });
     return {
       pendaftaran_id: pendaftaranId,

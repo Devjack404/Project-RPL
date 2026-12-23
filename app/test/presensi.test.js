@@ -99,7 +99,7 @@ test('presensi (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD/DB_MIGRASI_P
     assert.equal(row.status_hadir, 'ALFA');
     assert.equal(row.sync_key, k.sync_key);
     assert.equal(await hitung('SELECT COUNT(*) n FROM presensi WHERE pendaftaran_id = ? AND sesi_id = ?', [pid, sesiId(5)]), 1, 'satu catatan per sesi');
-    const audit = await satu("SELECT aktor, pengguna_id, nilai_sebelum, nilai_sesudah, alasan FROM audit_log WHERE entitas = 'PRESENSI' AND entitas_id = ? AND aksi = 'KOREKSI_PRESENSI'", [row.presensi_id]);
+    const audit = await satu("SELECT aktor, pengguna_id, nilai_sebelum, nilai_sesudah, alasan FROM audit_log WHERE entitas = 'PRESENSI' AND entitas_id = ? AND aksi = 'KOREKSI'", [row.presensi_id]);
     assert.deepEqual({ ...audit }, { aktor: 'STAF', pengguna_id: db.staf.instruktur, nilai_sebelum: 'HADIR', nilai_sesudah: 'ALFA', alasan: 'Salah pilih saat mengisi' });
     // Paket koreksi terkirim ulang: dilewati, tidak diaudit dua kali.
     const ulang = await kirim({ kelas_id: 1, sesi_id: sesiId(5), presensi_items: [k] }, instruktur);

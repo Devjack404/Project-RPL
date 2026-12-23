@@ -33,7 +33,7 @@ test('nilai praktik dan kelulusan (integrasi MariaDB)', { skip: !adaDb && 'DB_PA
   const q = (sql, p = []) => db.poolMigrasi.query(sql, p);
   const isiNilai = (id, nilai, cookie) => api(srv.url, `/api/v1/evaluasi/${id}/nilai`, { method: 'PUT', body: { nilai_praktik: nilai }, cookie });
   const sahkan = (id, cookie) => api(srv.url, `/api/v1/evaluasi/${id}/pengesahan`, { method: 'POST', body: {}, cookie });
-  const auditEvaluasi = () => q("SELECT * FROM audit_log WHERE entitas = 'EVALUASI' ORDER BY audit_id");
+  const auditEvaluasi = () => q("SELECT * FROM audit_log WHERE entitas = 'EVALUASI_PRAKTIK' ORDER BY audit_id");
 
   const selektor = await masuk('selektor');
   const instruktur = await masuk('instruktur'); // mengampu kelas 1
@@ -226,7 +226,7 @@ test('nilai praktik dan kelulusan (integrasi MariaDB)', { skip: !adaDb && 'DB_PA
 
     const sah = await q("SELECT * FROM audit_log WHERE aksi = 'SAHKAN' ORDER BY audit_id");
     assert.equal(sah.length, 10);
-    assert.ok(sah.every((x) => x.aktor === 'STAF' && x.pengguna_id === db.staf.pengurus && x.entitas === 'EVALUASI'));
+    assert.ok(sah.every((x) => x.aktor === 'STAF' && x.pengguna_id === db.staf.pengurus && x.entitas === 'EVALUASI_PRAKTIK'));
     const sahA = sah.find((x) => x.entitas_id === a.evaluasi_id);
     assert.equal(sahA.nilai_sebelum, 'BELUM_SAH');
     assert.equal(sahA.nilai_sesudah, 'TIDAK_LULUS');

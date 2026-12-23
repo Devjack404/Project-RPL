@@ -83,7 +83,7 @@ async function terbitkan(pool, body, { pelaku, sekarang, cfg, log = console }) {
        VALUES (?, ?, ?, ?, ?, 'TERBIT')`, [pendaftaranId, nomor, tanggal, totalJp, namaBerkas(nomor)]);
     await conn.query(
       `INSERT INTO audit_log (aktor, pengguna_id, entitas, entitas_id, aksi, nilai_sebelum, nilai_sesudah, alasan, waktu_aksi)
-       VALUES ('STAF', ?, 'SURAT', ?, 'TERBITKAN_SURAT', NULL, 'TERBIT', ?, ?)`,
+       VALUES ('STAF', ?, 'SURAT_HASIL', ?, 'TERBITKAN_SURAT', NULL, 'TERBIT', ?, ?)`,
       [pelaku.id, r.insertId, `${nomor}; total ${totalJp} JP dari ${JUMLAH_SESI} sesi`, keSql(sekarang)]);
     return { surat_id: Number(r.insertId), pendaftaran_id: pendaftaranId, nomor_registrasi: nomor, tanggal_terbit: tanggal, total_jp: totalJp };
   });
@@ -125,7 +125,7 @@ async function batalkan(pool, suratId, body, { pelaku, sekarang }) {
     await conn.query("UPDATE surat_hasil SET status_surat = 'DIBATALKAN' WHERE surat_id = ?", [suratId]);
     await conn.query(
       `INSERT INTO audit_log (aktor, pengguna_id, entitas, entitas_id, aksi, nilai_sebelum, nilai_sesudah, alasan, waktu_aksi)
-       VALUES ('STAF', ?, 'SURAT', ?, 'BATALKAN_SURAT', 'TERBIT', 'DIBATALKAN', ?, ?)`,
+       VALUES ('STAF', ?, 'SURAT_HASIL', ?, 'BATALKAN_SURAT', 'TERBIT', 'DIBATALKAN', ?, ?)`,
       [pelaku.id, suratId, alasan, keSql(sekarang)]);
     return { surat_id: suratId, pendaftaran_id: h.pendaftaran_id, nomor_registrasi: h.nomor_registrasi, status_surat: 'DIBATALKAN' };
   });

@@ -88,7 +88,7 @@ test('jejak audit Pengurus inti (integrasi MariaDB)', { skip: !adaDb && 'DB_PASS
   await t.test('filter jenis dan tanggal (zona desa); isian ngawur diabaikan', async () => {
     // Baris nilai yang datanya tidak ditemukan tetap tampil dengan rujukan nomor (tidak hilang dari jejak).
     await q(`INSERT INTO audit_log (aktor, pengguna_id, entitas, entitas_id, aksi, nilai_sebelum, nilai_sesudah, alasan, waktu_aksi)
-             VALUES ('STAF', ?, 'EVALUASI', 999, 'UBAH_NILAI', '74.90', '80.00', 'Salah ketik', '2026-12-11 06:30:00')`, [db.staf.instruktur]);
+             VALUES ('STAF', ?, 'EVALUASI_PRAKTIK', 999, 'UBAH_NILAI', '74.90', '80.00', 'Salah ketik', '2026-12-11 06:30:00')`, [db.staf.instruktur]);
     const nilai = await api(srv.url, '/pengurus/audit?jenis=nilai', { cookie: pengurus });
     assert.match(nilai.teks, /1 catatan sesuai filter/);
     assert.match(nilai.teks, /Mengubah nilai praktik/);

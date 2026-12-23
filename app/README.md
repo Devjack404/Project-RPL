@@ -127,7 +127,7 @@ Sesi Pemuda (`pesertaId`) terpisah dari sesi staf (`penggunaId`) di cookie yang 
 **Surat** (`services/surat.js`, `lib/surat-pdf.js`, pustaka `pdfkit`, font standar PDF, tanpa peramban headless; ±3 kB per PDF):
 terbit saat Pengurus inti menekan **Terbitkan surat** (G2 Gambar 6.7) untuk peserta yang hasilnya sudah disahkan LULUS (tanggal terbit = tanggal penerbitan).
 Nomor `SKHP/DM/<tahun>/<urut 4 digit>` urut per tahun (baris surat tahun itu dikunci, UNIQUE sebagai pengaman terakhir).
-`total_jp` = jumlah `durasi_jp` 10 sesi. Audit: aktor `STAF` (Pengurus inti), entitas `SURAT`, aksi `TERBITKAN_SURAT`, nilai sesudah `TERBIT`, alasan = nomor + total JP.
+`total_jp` = jumlah `durasi_jp` 10 sesi. Audit: aktor `STAF` (Pengurus inti), entitas `SURAT_HASIL`, aksi `TERBITKAN_SURAT`, nilai sesudah `TERBIT`, alasan = nomor + total JP.
 Berkas ditulis ke `SURAT_DIR` (bawaan `storage/surat/`, di luar `public/`, tidak masuk git) sesudah commit; bila berkas hilang,
 dibuat ulang dari basis data saat diunduh (nomor sama; membuka tidak pernah menerbitkan surat baru).
 **Pembatalan** (G2 Gambar 6.1 `SuratHasil.batalkan(pengurus, alasan)`): tombol **Batalkan surat** di `/pengurus/surat`, alasan wajib.
@@ -202,6 +202,12 @@ diuji di `test/g2-fitur.test.js`.
     per sesi, dan `BUKA_KELAS`/`MULAI_KELAS`/`SELESAIKAN_KELAS`, semuanya entitas KELAS.
     Berkas: `services/kelola-kelas.js`, `views/pages/kelola-kelas*.ejs`, `public/js/pages/kelola-kelas.js`. Uji: `test/kelola-kelas.test.js`.
 
+## Nama di jejak audit
+
+Entitas dan aksi mengikuti panggilan `catat()` di G2 Gambar 6.5–6.7: `EVALUASI_PRAKTIK`, `SURAT_HASIL`, dan aksi `KOREKSI`. Sampai 22 Des 2026
+aplikasi menulis `EVALUASI`, `SURAT`, dan `KOREKSI_PRESENSI`. Baris lama tidak diubah karena audit hanya boleh ditambah (REQ-D05);
+halaman Jejak audit membaca kedua nama. Query langsung ke `audit_log` perlu menyebut keduanya, misalnya `entitas IN ('SURAT_HASIL', 'SURAT')`.
+
 ## Celah yang diketahui
 
 - Penghitung login gagal (staf dan Pemuda) disimpan di memori proses (`lib/batas-masuk.js`): hilang saat server dimulai ulang.
@@ -224,7 +230,7 @@ Presensi disimpan dulu di IndexedDB (`antrean`, berisi `sync_key` unik per peser
 ke `POST /api/v1/presensi/batch-sync` saat event `online`, tombol Sinkronkan, atau cek tiap 10 detik. Data di HP dihapus hanya setelah server menjawab sukses.
 Server (`services/presensi.js`) mengunci baris kelas per paket, melewati `sync_key` yang sudah ada, menolak per item
 (`BUKAN_PESERTA_KELAS`, `STATUS_TIDAK_VALID`, …), dan memperlakukan perubahan status pada pasangan pendaftaran–sesi yang sudah ada sebagai
-koreksi: wajib `alasan_koreksi`, tercatat di audit (`KOREKSI_PRESENSI`). Galat: 400 `ERR_INVALID_BATCH_PAYLOAD`, 403 `ERR_NOT_CLASS_INSTRUCTOR`,
+koreksi: wajib `alasan_koreksi`, tercatat di audit (entitas `PRESENSI`, aksi `KOREKSI`). Galat: 400 `ERR_INVALID_BATCH_PAYLOAD`, 403 `ERR_NOT_CLASS_INSTRUCTOR`,
 409 `ERR_CLASS_NOT_RUNNING`, 409 `ERR_SESSION_NOT_STARTED`. Di mode pengembangan ada tombol "Sinyal" di halaman untuk meniru offline.
 `npm run db:isi` membuat kelas _Barista Kopi Lokal_ (BERJALAN, 24 peserta, sesi 1–5 terisi) agar presensi bisa dicoba. Uji: `test/presensi.test.js` (TC-003).
 Service Worker butuh HTTPS di server produksi (di `localhost` boleh HTTP).

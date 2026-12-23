@@ -194,7 +194,7 @@ async function sinkron(pool, body, { pelaku, sekarang }) {
         [it.status, pelaku.id, keSql(it.dicatat), it.syncKey, ada.presensi_id]);
       await conn.query(
         `INSERT INTO audit_log (aktor, pengguna_id, entitas, entitas_id, aksi, nilai_sebelum, nilai_sesudah, alasan, waktu_aksi)
-         VALUES ('STAF', ?, 'PRESENSI', ?, 'KOREKSI_PRESENSI', ?, ?, ?, ?)`,
+         VALUES ('STAF', ?, 'PRESENSI', ?, 'KOREKSI', ?, ?, ?, ?)`,
         [pelaku.id, ada.presensi_id, ada.status_hadir, it.status, it.alasan, waktuServer]);
       hasil.berhasil_disimpan += 1;
       hasil.koreksi += 1;

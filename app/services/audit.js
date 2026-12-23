@@ -9,13 +9,15 @@ const { NAMA_PERAN } = require('../middleware/peran');
 
 const PER_HALAMAN = 50;
 
-// Kelompok filter di layar → entitas di AUDIT_LOG.
+// Kelompok filter di layar → entitas di AUDIT_LOG. Nama entitas dan aksi mengikuti catat() di G2 Gambar 6.5–6.7.
+// Baris sebelum 22 Des 2026 memakai nama lama (EVALUASI, SURAT, KOREKSI_PRESENSI). Audit tidak boleh diubah
+// (REQ-D05), jadi nama lama tetap dikenali di sini, hanya untuk dibaca.
 const JENIS = {
   pendaftaran: { label: 'Pendaftaran & seleksi', icon: 'fact_check', entitas: ['PENDAFTARAN'] },
   kelas: { label: 'Kelas', icon: 'school', entitas: ['KELAS'] },
   presensi: { label: 'Presensi', icon: 'how_to_reg', entitas: ['PRESENSI'] },
-  nilai: { label: 'Nilai & pengesahan', icon: 'grading', entitas: ['EVALUASI'] },
-  surat: { label: 'Surat', icon: 'description', entitas: ['SURAT'] },
+  nilai: { label: 'Nilai & pengesahan', icon: 'grading', entitas: ['EVALUASI_PRAKTIK', 'EVALUASI'] },
+  surat: { label: 'Surat', icon: 'description', entitas: ['SURAT_HASIL', 'SURAT'] },
   pin: { label: 'PIN peserta', icon: 'lock_reset', entitas: ['PESERTA'] },
 };
 
@@ -29,7 +31,8 @@ const AKSI = {
   LIHAT_NIK: { label: 'Membuka NIK utuh', icon: 'visibility' },
   UNDURKAN_DIRI: { label: 'Mengundurkan diri', icon: 'logout' },
   KUOTA_PENUH: { label: 'Menutup kelas karena kuota penuh', icon: 'groups' },
-  KOREKSI_PRESENSI: { label: 'Mengoreksi presensi', icon: 'edit' },
+  KOREKSI: { label: 'Mengoreksi presensi', icon: 'edit' },
+  KOREKSI_PRESENSI: { label: 'Mengoreksi presensi', icon: 'edit' }, // nama lama
   ISI_NILAI: { label: 'Mengisi nilai praktik', icon: 'edit_note' },
   UBAH_NILAI: { label: 'Mengubah nilai praktik', icon: 'edit' },
   SAHKAN: { label: 'Mengesahkan hasil', icon: 'verified' },
@@ -95,11 +98,11 @@ const RINCIAN = {
                JOIN peserta p ON p.peserta_id = d.peserta_id JOIN kelas_pelatihan k ON k.kelas_id = d.kelas_id
                JOIN sesi_pelatihan s ON s.sesi_id = r.sesi_id
               WHERE r.presensi_id IN (?)`,
-  EVALUASI: `SELECT e.evaluasi_id AS id, p.nama, p.kode_peserta, k.nama_kelas, NULL AS tambahan
+  EVALUASI_PRAKTIK: `SELECT e.evaluasi_id AS id, p.nama, p.kode_peserta, k.nama_kelas, NULL AS tambahan
                FROM evaluasi_praktik e JOIN pendaftaran d ON d.pendaftaran_id = e.pendaftaran_id
                JOIN peserta p ON p.peserta_id = d.peserta_id JOIN kelas_pelatihan k ON k.kelas_id = d.kelas_id
               WHERE e.evaluasi_id IN (?)`,
-  SURAT: `SELECT h.surat_id AS id, p.nama, p.kode_peserta, k.nama_kelas, h.nomor_registrasi AS tambahan
+  SURAT_HASIL: `SELECT h.surat_id AS id, p.nama, p.kode_peserta, k.nama_kelas, h.nomor_registrasi AS tambahan
             FROM surat_hasil h JOIN pendaftaran d ON d.pendaftaran_id = h.pendaftaran_id
             JOIN peserta p ON p.peserta_id = d.peserta_id JOIN kelas_pelatihan k ON k.kelas_id = d.kelas_id
            WHERE h.surat_id IN (?)`,
@@ -108,6 +111,10 @@ const RINCIAN = {
   PESERTA: `SELECT peserta_id AS id, nama, kode_peserta, NULL AS nama_kelas, NULL AS tambahan
               FROM peserta WHERE peserta_id IN (?)`,
 };
+
+// Nama entitas lama menunjuk data yang sama.
+RINCIAN.EVALUASI = RINCIAN.EVALUASI_PRAKTIK;
+RINCIAN.SURAT = RINCIAN.SURAT_HASIL;
 
 async function muatRincian(pool, baris) {
   const perEntitas = new Map();

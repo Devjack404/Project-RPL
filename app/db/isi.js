@@ -242,7 +242,7 @@ async function isiKelasDinilai(conn, idStaf, { kunci, sekarang, log }) {
          VALUES (?, ?, ?, ?, ?)`, [d.insertId, idStaf.instruktur, nilai, waktuNilai, tentukanStatus({ sesiTercatat: tercatat, hadir, nilai })]);
       await conn.query(
         `INSERT INTO audit_log (aktor, pengguna_id, entitas, entitas_id, aksi, nilai_sebelum, nilai_sesudah, waktu_aksi)
-         VALUES ('STAF', ?, 'EVALUASI', ?, 'ISI_NILAI', NULL, ?, ?)`, [idStaf.instruktur, e.insertId, nilai, waktuNilai]);
+         VALUES ('STAF', ?, 'EVALUASI_PRAKTIK', ?, 'ISI_NILAI', NULL, ?, ?)`, [idStaf.instruktur, e.insertId, nilai, waktuNilai]);
     }
   }
   log(`kelas ${nama} (BERJALAN, sesi 10 sudah lewat) + ${PESERTA_DINILAI.length} peserta + presensi + nilai contoh`);

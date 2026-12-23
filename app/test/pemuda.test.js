@@ -214,7 +214,7 @@ test('akses Pemuda, kunci presensi, dan surat hasil (integrasi MariaDB)', { skip
       assert.equal(x.status_surat, 'TERBIT');
       assert.ok(fs.existsSync(path.join(cfg.suratDir, x.lokasi_file_pdf)), 'berkas PDF tertulis setelah terbit');
     }
-    const log = await q("SELECT * FROM audit_log WHERE entitas = 'SURAT' ORDER BY audit_id");
+    const log = await q("SELECT * FROM audit_log WHERE entitas = 'SURAT_HASIL' ORDER BY audit_id");
     assert.equal(log.length, 2);
     for (const x of log) {
       assert.equal(x.aksi, 'TERBITKAN_SURAT');
@@ -318,7 +318,7 @@ test('akses Pemuda, kunci presensi, dan surat hasil (integrasi MariaDB)', { skip
     assert.match(r.json.data.ditolak[0].pesan, /sudah disahkan/);
     const [p] = await q('SELECT status_hadir FROM presensi WHERE pendaftaran_id = ? AND sesi_id = ?', [P.lulus.id, sesi[9]]);
     assert.equal(p.status_hadir, 'IZIN');
-    assert.equal((await q("SELECT COUNT(*) n FROM audit_log WHERE aksi = 'KOREKSI_PRESENSI'"))[0].n, 0);
+    assert.equal((await q("SELECT COUNT(*) n FROM audit_log WHERE aksi = 'KOREKSI'"))[0].n, 0);
 
     const h = await api(srv.url, '/instruktur/presensi?kelas=1&sesi=10', { cookie: instruktur });
     assert.equal(h.status, 200);
@@ -360,7 +360,7 @@ test('akses Pemuda, kunci presensi, dan surat hasil (integrasi MariaDB)', { skip
     const log = await q("SELECT * FROM audit_log WHERE aksi = 'BATALKAN_SURAT'");
     assert.equal(log.length, 1);
     assert.deepEqual([log[0].aktor, log[0].pengguna_id, log[0].entitas, log[0].entitas_id, log[0].nilai_sebelum, log[0].nilai_sesudah, log[0].alasan],
-      ['STAF', db.staf.pengurus, 'SURAT', s.surat_id, 'TERBIT', 'DIBATALKAN', alasan]);
+      ['STAF', db.staf.pengurus, 'SURAT_HASIL', s.surat_id, 'TERBIT', 'DIBATALKAN', alasan]);
 
     // PDF tidak bisa dibuka siapa pun, walau berkas arsip masih ada; surat tidak bisa diterbitkan ulang.
     assert.ok(fs.existsSync(path.join(cfg.suratDir, s.lokasi_file_pdf)));
@@ -392,6 +392,26 @@ test('akses Pemuda, kunci presensi, dan surat hasil (integrasi MariaDB)', { skip
 
     // Surat peserta lain tidak ikut berubah.
     assert.equal((await api(srv.url, `/pemuda/surat/${P.lulus2.id}`, { cookie: cookie.lulus2 })).status, 200);
+  });
+
+  await t.test('Jejak audit: baris dengan nama lama (sebelum disamakan dengan G2) tetap tampil lengkap dan ikut tersaring', async () => {
+    const [s] = await q('SELECT surat_id FROM surat_hasil WHERE pendaftaran_id = ?', [P.lulus2.id]);
+    const [e] = await q('SELECT evaluasi_id FROM evaluasi_praktik WHERE pendaftaran_id = ?', [P.lulus2.id]);
+    const [p] = await q('SELECT presensi_id FROM presensi WHERE pendaftaran_id = ? LIMIT 1', [P.lulus2.id]);
+    const LAMA = [['surat', 'SURAT', s.surat_id, 'TERBITKAN_SURAT', 'Menerbitkan surat'],
+      ['nilai', 'EVALUASI', e.evaluasi_id, 'SAHKAN', 'Mengesahkan hasil'],
+      ['presensi', 'PRESENSI', p.presensi_id, 'KOREKSI_PRESENSI', 'Mengoreksi presensi']];
+    for (const [jenis, entitas, id, aksi, label] of LAMA) {
+      const r = await q(`INSERT INTO audit_log (aktor, pengguna_id, entitas, entitas_id, aksi, waktu_aksi)
+                         VALUES ('STAF', ?, ?, ?, ?, '2027-02-05 05:00:00')`, [db.staf.pengurus, entitas, id, aksi]);
+      const { teks } = await api(srv.url, `/pengurus/audit?jenis=${jenis}`, { cookie: pengurus });
+      const mulai = teks.indexOf(`data-audit="${r.insertId}"`);
+      assert.ok(mulai > 0, `${entitas} ikut filter ${jenis}`);
+      const lanjut = teks.indexOf('data-audit="', mulai + 12);
+      const baris = teks.slice(mulai, lanjut > 0 ? lanjut : undefined);
+      assert.ok(baris.includes(label), label);
+      assert.ok(baris.includes(P.lulus2.nama), `${entitas}: nama peserta tampil`);
+    }
   });
 
   await t.test('keluar: sesi Pemuda berakhir dan kembali ke halaman masuk Pemuda', async () => {
