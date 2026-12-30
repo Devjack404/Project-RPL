@@ -25,6 +25,7 @@
   "dependencies": {
     "@material-symbols/svg-400": "^0.50.0",
     "alpinejs": "^3.17.6",
+    "compression": "^1.8.2",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",

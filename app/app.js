@@ -2,6 +2,7 @@
 const path = require('node:path');
 const express = require('express');
 const helmet = require('helmet');
+const compression = require('compression');
 const { icon, iconSprite, iconUse } = require('./lib/icons');
 const { status } = require('./lib/labels');
 const { formatTanggal } = require('./lib/waktu');
@@ -58,6 +59,8 @@ function buatApp({ pool, cfg, jam = () => new Date(), log = console }) {
     strictTransportSecurity: cfg.produksi,
   }));
 
+  // Kompresi teks (HTML, CSS, JS) untuk jaringan lambat (REQ-N04).
+  app.use(compression());
   app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
   app.get('/vendor/idb.js', (req, res) => {
     res.set('Cache-Control', 'public, max-age=86400');

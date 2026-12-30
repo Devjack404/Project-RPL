@@ -1,6 +1,5 @@
 <%# Kartu kelas M3 (outlined) untuk tamu dan Pemuda: dipakai /kelas dan beranda "/".
     kartu: { k (kelas dari kelasPublik), nada ('kelas-nada-1|2|3'), xShow (opsional, ekspresi Alpine) } %>
-<% var IKON_JENIS = { 'Tata busana': 'apparel', 'Elektronika': 'build', 'Perikanan': 'phishing', 'Desain dan multimedia': 'palette', 'Tata boga': 'restaurant' }; %>
 <% var k = kartu.k, penuh = k.status !== 'DIBUKA', terisi = Math.round(100 * (k.kuota - k.sisa) / k.kuota); %>
 <li class="kelas-card" <% if (kartu.xShow) { %>x-show="<%= kartu.xShow %>"<% } %> aria-labelledby="kelas-<%= k.id %>-nama">
   <div class="kelas-media <%= kartu.nada %>">

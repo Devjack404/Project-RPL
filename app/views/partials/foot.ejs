@@ -2,6 +2,6 @@
   <script src="<%= aset('/js/m3.js') %>" defer></script>
   <% (locals.scripts || []).forEach(function (src) { %><script src="<%= aset(src) %>" defer></script>
   <% }) %><% (locals.modules || []).forEach(function (src) { %><script type="module" src="<%= aset(src) %>"></script>
-  <% }) %><script src="/vendor/alpine.js" defer></script>
+  <% }) %><% if (!locals.tanpaAlpine) { %><script src="/vendor/alpine.js" defer></script><% } %>
 </body>
 </html>

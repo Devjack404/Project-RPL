@@ -51,7 +51,7 @@ function halamanRouter({ pool, cfg, jam }) {
       const semua = await kelasPublik(pool);
       const dibuka = semua.filter((k) => k.status === 'DIBUKA');
       return res.render('pages/beranda', {
-        title: 'Beranda', DESA: cfg.desa, KELAS: dibuka.slice(0, BERANDA_MAKS_KELAS), jumlahDibuka: dibuka.length,
+        title: 'Beranda', scripts: ['/js/pages/beranda.js'], tanpaAlpine: true, DESA: cfg.desa, KELAS: dibuka.slice(0, BERANDA_MAKS_KELAS), jumlahDibuka: dibuka.length,
         jumlahPenuh: semua.length - dibuka.length, JUMLAH_SESI, MIN_HADIR,
       });
     } catch (err) { return next(err); }

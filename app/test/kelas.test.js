@@ -62,9 +62,9 @@ test('dashboard pilih kelas (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD
     const desain = await idKelas('Desain Grafis dengan HP');
     assert.ok(!h.teks.includes('Desain Grafis dengan HP'), 'kelas KUOTA_PENUH tidak tampil di beranda');
     assert.ok(!h.teks.includes(`href="/pendaftaran?kelas=${desain}"`));
-    const kartu = h.teks.match(/class="kelas-card"/g) || [];
+    const kartu = h.teks.match(/class="beranda-kartu muncul"/g) || [];
     assert.ok(kartu.length >= 1 && kartu.length <= 3, `jumlah kartu ${kartu.length}`);
-    assert.match(h.teks, /kelas masih menerima pendaftar · 1 kelas sudah penuh/);
+    assert.match(h.teks, />1 kelas sudah penuh</);
     assert.ok(h.teks.includes('href="/kelas"'), 'tautan ke semua kelas');
     for (const jalur of ['/pemuda/masuk', '/staf/masuk']) assert.ok(h.teks.includes(`href="${jalur}"`), jalur);
     assert.ok(h.teks.includes(cfg.desa.karangTaruna));
