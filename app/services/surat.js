@@ -83,8 +83,8 @@ async function terbitkan(pool, body, { pelaku, sekarang, cfg, log = console }) {
        VALUES (?, ?, ?, ?, ?, 'TERBIT')`, [pendaftaranId, nomor, tanggal, totalJp, namaBerkas(nomor)]);
     await conn.query(
       `INSERT INTO audit_log (aktor, pengguna_id, entitas, entitas_id, aksi, nilai_sebelum, nilai_sesudah, alasan, waktu_aksi)
-       VALUES ('STAF', ?, 'SURAT_HASIL', ?, 'TERBITKAN_SURAT', NULL, 'TERBIT', ?, ?)`,
-      [pelaku.id, r.insertId, `${nomor}; total ${totalJp} JP dari ${JUMLAH_SESI} sesi`, keSql(sekarang)]);
+       VALUES ('STAF', ?, 'SURAT_HASIL', ?, 'TERBITKAN_SURAT', '-', 'TERBIT', NULL, ?)`, // G2 Gambar 6.7 langkah 25
+      [pelaku.id, r.insertId, keSql(sekarang)]);
     return { surat_id: Number(r.insertId), pendaftaran_id: pendaftaranId, nomor_registrasi: nomor, tanggal_terbit: tanggal, total_jp: totalJp };
   });
 

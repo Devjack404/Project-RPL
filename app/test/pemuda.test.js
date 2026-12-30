@@ -221,7 +221,8 @@ test('akses Pemuda, kunci presensi, dan surat hasil (integrasi MariaDB)', { skip
       assert.equal(x.aktor, 'STAF');
       assert.equal(x.pengguna_id, db.staf.pengurus);
       assert.equal(x.nilai_sesudah, 'TERBIT');
-      assert.match(x.alasan, /^SKHP\/DM\/2027\/\d{4}; total 40 JP dari 10 sesi$/);
+      assert.equal(x.nilai_sebelum, '-'); // G2 Gambar 6.7
+      assert.equal(x.alasan, null);
       assert.doesNotMatch(`${x.nilai_sebelum} ${x.nilai_sesudah} ${x.alasan}`, /\d{16}/);
     }
     const h = await api(srv.url, '/pengurus/surat', { cookie: pengurus });

@@ -228,7 +228,7 @@ async function sahkan(pool, pendaftaranId, { pelaku, sekarang }) {
       `UPDATE evaluasi_praktik SET status_kelulusan = ?, disahkan_oleh = ?, disahkan_pada = ?
         WHERE evaluasi_id = ? AND disahkan_oleh IS NULL`, [kode, pelaku.id, waktu, e.evaluasi_id]);
     await audit(conn, { penggunaId: pelaku.id, entitas: 'EVALUASI_PRAKTIK', id: e.evaluasi_id, aksi: 'SAHKAN',
-      sebelum: 'BELUM_SAH', sesudah: kode, alasan: `Dasar: HADIR ${dasar.hadir} dari ${aturan.JUMLAH_SESI} sesi, nilai ${dasar.nilai}`, waktu });
+      sebelum: '-', sesudah: kode, waktu }); // isi catatan sesuai G2 Gambar 6.7 langkah 15
     return {
       pendaftaran_id: pendaftaranId,
       status_kelulusan: kode,

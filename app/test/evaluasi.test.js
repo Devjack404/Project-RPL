@@ -228,9 +228,9 @@ test('nilai praktik dan kelulusan (integrasi MariaDB)', { skip: !adaDb && 'DB_PA
     assert.equal(sah.length, 10);
     assert.ok(sah.every((x) => x.aktor === 'STAF' && x.pengguna_id === db.staf.pengurus && x.entitas === 'EVALUASI_PRAKTIK'));
     const sahA = sah.find((x) => x.entitas_id === a.evaluasi_id);
-    assert.equal(sahA.nilai_sebelum, 'BELUM_SAH');
+    assert.equal(sahA.nilai_sebelum, '-'); // G2 Gambar 6.7
     assert.equal(sahA.nilai_sesudah, 'TIDAK_LULUS');
-    assert.equal(sahA.alasan, 'Dasar: HADIR 8 dari 10 sesi, nilai 74.90');
+    assert.equal(sahA.alasan, null);
   });
 
   await t.test('REQ-F04 (2): setelah disahkan nilai terkunci dan pengesahan tidak bisa diulang', async () => {
