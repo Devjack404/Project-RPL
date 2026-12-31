@@ -6,5 +6,5 @@ Pass  = 604281
 
 Pengurus :
 Nama = Selektor, Instruktur, dan Pengurus
-PIN = 12345678
+PASS = 12345678
 
