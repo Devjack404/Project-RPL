@@ -30,7 +30,7 @@ test('dashboard pilih kelas (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD
     assert.equal(kolom.length, 0);
   });
 
-  await t.test('kartu: kelas DIBUKA dengan "Daftar sekarang" tanpa silabus; kelas penuh tampil dengan tombol nonaktif', async () => {
+  await t.test('kartu: kelas DIBUKA dengan tombol "Daftar" tanpa silabus; kelas penuh diringkas tanpa tombol', async () => {
     const h = await api(srv.url, '/kelas');
     assert.equal(h.status, 200);
     const lele = await idKelas('Budidaya Lele Bioflok');
@@ -39,9 +39,10 @@ test('dashboard pilih kelas (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD
     assert.doesNotMatch(h.teks, /href="\/kelas\/\d+"|Lihat silabus/);
     for (const id of [1, 2, lele]) assert.ok(h.teks.includes(`href="/pendaftaran?kelas=${id}"`), `daftar ${id}`);
     assert.ok(!h.teks.includes(`href="/pendaftaran?kelas=${desain}"`), 'kelas penuh tidak punya tautan daftar');
-    assert.match(h.teks, /<button class="btn btn-filled[^"]*"\s+type="button"\s+disabled\s*>\s*<span\s*>Kuota penuh<\/span>/);
-    assert.match(h.teks, /3 kelas masih menerima pendaftar · 1 kelas sudah penuh/);
-    assert.match(h.teks, /Instruktur Yuliani Kartika/);
+    assert.equal((h.teks.match(/class="beranda-kartu muncul"/g) || []).length, 3, 'kartu hanya untuk kelas DIBUKA');
+    assert.match(h.teks, />Sudah penuh<\/h2>[\s\S]*Desain Grafis dengan HP/);
+    assert.doesNotMatch(h.teks, /class="chip|Kuota penuh<\/span>/, 'tanpa penyaring jenis dan tombol nonaktif');
+    assert.match(h.teks, /Instruktur <\/span>Yuliani Kartika/);
     assert.match(h.teks, /10 sesi · 40 JP/);
   });
 
@@ -50,7 +51,20 @@ test('dashboard pilih kelas (integrasi MariaDB)', { skip: !adaDb && 'DB_PASSWORD
     assert.equal(r.status, 201);
     await db.poolMigrasi.query("UPDATE pendaftaran SET status_pendaftaran = 'DISETUJUI' WHERE pendaftaran_id = ?", [r.json.data.pendaftaran_id]);
     const h = await api(srv.url, '/kelas');
-    assert.match(h.teks, /Servis Ponsel[\s\S]*?<strong[^>]*>19<\/strong> <span[^>]*>tempat tersisa/);
+    assert.match(h.teks, /Servis Ponsel[\s\S]*?>19 tempat tersisa/);
+  });
+
+  await t.test('semua kelas penuh: pemberitahuan, tanpa kartu dan tombol daftar', async () => {
+    const dibuka = await db.poolMigrasi.query("SELECT kelas_id FROM kelas_pelatihan WHERE status_kelas = 'DIBUKA'");
+    const id = dibuka.map((b) => b.kelas_id);
+    await db.poolMigrasi.query("UPDATE kelas_pelatihan SET status_kelas = 'KUOTA_PENUH' WHERE kelas_id IN (?)", [id]);
+    try {
+      const h = await api(srv.url, '/kelas');
+      assert.match(h.teks, /Semua kelas sudah penuh/);
+      assert.doesNotMatch(h.teks, /class="beranda-kartu|href="\/pendaftaran\?kelas=/);
+    } finally {
+      await db.poolMigrasi.query("UPDATE kelas_pelatihan SET status_kelas = 'DIBUKA' WHERE kelas_id IN (?)", [id]);
+    }
   });
 
   await t.test('beranda tamu "/": perkenalan, hanya kelas DIBUKA (maks 3), profil penyelenggara dari pengaturan', async () => {

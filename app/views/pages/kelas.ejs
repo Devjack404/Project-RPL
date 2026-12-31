@@ -1,46 +1,58 @@
 <%- include('../partials/head', { rail: locals.pengguna ? Object.assign(navUtama(pengguna.peran, 'daftarkan'), { nama: pengguna.nama, peran: NAMA_PERAN[pengguna.peran] }) : null }) %>
 <%# Daftar kelas yang dibuka (matriks G1 5.3: Pemuda "Lihat (kelas dibuka)"). Tamu datang dari beranda "/".
-    Satu kartu M3 (outlined) per kelas DIBUKA / KUOTA_PENUH. Tombol "Daftar sekarang" membuka formulir
-    pendaftaran dengan kelas terpilih. %>
+    Kelas DIBUKA tampil sebagai kartu (partial yang sama dengan beranda); "Daftar" membuka formulir pendaftaran
+    dengan kelas terpilih. Kelas KUOTA_PENUH tidak bisa didaftar, jadi hanya diringkas satu baris di bawahnya.
+    Tanpa penyaring jenis: tidak diminta G1/G2 dan jumlah kelas satu desa sedikit. %>
 <% var tamu = !locals.pengguna && !locals.peserta; %>
-<% var NADA = ['kelas-nada-1', 'kelas-nada-2', 'kelas-nada-3']; %>
-<% var jenisList = KELAS.map(function (k) { return k.jenis; }).filter(function (j, i, a) { return a.indexOf(j) === i; }); %>
-<% var dibuka = KELAS.filter(function (k) { return k.status === 'DIBUKA'; }).length; %>
-<%- include('../partials/top-app-bar', { bar: { title: 'Pilih kelas', back: '/',
-      actions: tamu ? [{ icon: 'description', label: 'Cek status pendaftaran', href: '/pemuda/masuk' }, { icon: 'login', label: 'Masuk staf', href: '/staf/masuk' }] : [] } }) %>
+<% var DIBUKA = KELAS.filter(function (k) { return k.status === 'DIBUKA'; }); %>
+<% var PENUH = KELAS.filter(function (k) { return k.status !== 'DIBUKA'; }); %>
+<%- include('../partials/top-app-bar', { bar: { title: 'Pilih kelas', back: '/', cls: 'bar-bungkus',
+      actions: tamu ? [{ icon: 'description', label: 'Cek status', href: '/pemuda/masuk', text: true }] : [] } }) %>
 
-<main class="page pb-12 pt-2 medium:pt-6" x-data="{ jenis: '' }">
-  <section class="kelas-hero" aria-labelledby="hero-judul">
-    <p class="text-label-l text-primary"><%= DESA.karangTaruna %></p>
-    <h2 id="hero-judul" class="mt-1 text-headline-s text-on-surface medium:text-headline-m">Pelatihan keterampilan gratis untuk pemuda</h2>
-    <p class="mt-2 max-w-[640px] text-body-l text-on-surface-variant">
-      Untuk usia 18–29 tahun. Pilih kelas yang paling cocok, lalu daftar.
-    </p>
+<main class="page kelas-hal pb-12 pt-2 medium:pt-6">
+  <section class="beranda-hero muncul" style="--u:0" aria-labelledby="hero-judul">
+    <div class="beranda-hiasan" aria-hidden="true"><span class="h-bulat"></span><span class="h-daun"></span></div>
+    <div class="relative max-w-[640px]">
+      <h2 id="hero-judul" class="text-headline-s font-medium medium:text-headline-m">Pelatihan keterampilan gratis untuk pemuda</h2>
+      <p class="mt-2 text-body-l">Untuk usia 18–29 tahun. Pilih kelas yang paling cocok, lalu daftar.</p>
+      <p class="mt-1 text-body-m"><%= DESA.karangTaruna %></p>
+    </div>
   </section>
 
 <% if (!KELAS.length) { %>
   <div class="mt-6"><%- include('../partials/banner', { banner: { tone: 'info', icon: 'info', title: 'Belum ada kelas yang dibuka',
         text: 'Pendaftaran akan dibuka bila ada kelas baru. Tanyakan jadwalnya ke pengurus Karang Taruna.' } }) %></div>
 <% } else { %>
-  <%# Chip filter jenis keterampilan (tanpa JavaScript semua kartu tetap tampil). %>
-  <% if (jenisList.length > 1) { %>
-  <div class="kelas-filter mt-4" role="group" aria-label="Saring jenis keterampilan" x-cloak>
-    <span class="chip-hit"><button type="button" class="chip" :class="jenis === '' && 'chip-selected'" :aria-pressed="jenis === ''" @click="jenis = ''">
-      <span x-show="jenis === ''"><%- icon('check') %></span>Semua</button></span>
-    <% jenisList.forEach(function (j) { %>
-    <span class="chip-hit"><button type="button" class="chip" :class="jenis === <%= JSON.stringify(j) %> && 'chip-selected'" :aria-pressed="jenis === <%= JSON.stringify(j) %>" @click="jenis = <%= JSON.stringify(j) %>">
-      <span x-show="jenis === <%= JSON.stringify(j) %>"><%- icon('check') %></span><%= j %></button></span>
+  <section class="mt-6" aria-labelledby="dibuka-judul">
+    <h2 id="dibuka-judul" class="mb-3 text-title-l text-on-surface">Bisa didaftar</h2>
+  <% if (DIBUKA.length) { %>
+    <ul class="kelas-grid" aria-label="Kelas yang menerima pendaftar">
+    <% DIBUKA.forEach(function (k, i) { %>
+      <%- include('../partials/kelas-card', { kartu: { k: k, u: i + 1, rinci: true } }) %>
     <% }) %>
-  </div>
+    </ul>
+  <% } else { %>
+    <%- include('../partials/banner', { banner: { tone: 'info', icon: 'info', title: 'Semua kelas sudah penuh',
+          text: 'Pendaftaran akan dibuka bila ada kelas baru. Tanyakan jadwalnya ke pengurus ' + DESA.karangTaruna + '.' } }) %>
   <% } %>
-  <p class="mt-2 text-body-m text-on-surface-variant"><%= dibuka %> kelas masih menerima pendaftar<%= KELAS.length > dibuka ? ' · ' + (KELAS.length - dibuka) + ' kelas sudah penuh' : '' %></p>
+  </section>
 
-  <ul class="kelas-grid mt-4" aria-label="Daftar kelas">
-  <% KELAS.forEach(function (k) { %>
-    <%- include('../partials/kelas-card', { kartu: { k: k, nada: NADA[jenisList.indexOf(k.jenis) % NADA.length],
-          xShow: '!jenis || jenis === ' + JSON.stringify(k.jenis) } }) %>
-  <% }) %>
-  </ul>
+  <% if (PENUH.length) { %>
+  <section class="mt-6" aria-labelledby="penuh-judul">
+    <h2 id="penuh-judul" class="mb-3 text-title-m text-on-surface-variant">Sudah penuh</h2>
+    <ul class="kelas-penuh">
+    <% PENUH.forEach(function (k) { %>
+      <li>
+        <%- icon(IKON_JENIS[k.jenis] || 'school', { cls: 'text-on-surface-variant' }) %>
+        <div class="min-w-0">
+          <h3 class="text-title-s text-on-surface"><%= k.nama %></h3>
+          <p class="text-body-s text-on-surface-variant"><%= k.jenis %>, mulai <%= k.mulai %></p>
+        </div>
+      </li>
+    <% }) %>
+    </ul>
+  </section>
+  <% } %>
 <% } %>
 
 <% if (tamu) { %>
@@ -50,4 +62,4 @@
   </nav>
 <% } %>
 </main>
-<%- include('../partials/foot') %>
+<%- include('../partials/foot', { tanpaAlpine: tamu }) %>

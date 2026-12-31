@@ -63,7 +63,7 @@ function halamanRouter({ pool, cfg, jam }) {
     try {
       // Kelas yang masih menerima pendaftar di depan; kelas penuh tetap tampil di belakang.
       const KELAS = (await kelasPublik(pool)).sort((a, b) => (a.status === 'DIBUKA' ? 0 : 1) - (b.status === 'DIBUKA' ? 0 : 1));
-      return res.render('pages/kelas', { title: 'Pilih kelas', KELAS, DESA: cfg.desa });
+      return res.render('pages/kelas', { title: 'Pilih kelas', scripts: ['/js/pages/beranda.js'], KELAS, DESA: cfg.desa });
     } catch (err) { return next(err); }
   });
 

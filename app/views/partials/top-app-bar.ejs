@@ -1,4 +1,4 @@
-<%# Top app bar kecil M3 (64px). bar: { title, back (href), cls, actions: [{icon, label, href | post, compact, text}] }
+<%# Top app bar kecil M3 (64px). bar: { title, logo (path gambar pengganti teks judul; title jadi teks alternatifnya), back (href), cls, actions: [{icon, label, href | post, compact, text}] }
     Aksi `text: true` tampil sebagai tombol teks berikon (label terlihat), bukan tombol ikon.
     Aksi dengan `post` menjadi tombol di dalam formulir POST (contoh: Keluar).
     Aksi `compact: true` hanya tampil di layar < 600 px; di layar lebih lebar tujuannya ada di navigation rail.
@@ -8,7 +8,7 @@
   <% if (bar.back) { %>
     <a class="icon-btn text-on-surface" href="<%= bar.back %>" aria-label="Kembali"><%- icon('arrow_back') %></a>
   <% } else { %><span class="w-3" aria-hidden="true"></span><% } %>
-  <h1 class="top-app-bar-title"><%= bar.title %></h1>
+  <h1 class="top-app-bar-title"><% if (bar.logo) { %><img src="<%= aset(bar.logo) %>" alt="<%= bar.title %>" width="141" height="28" class="h-7 w-auto max-w-full"><% } else { %><%= bar.title %><% } %></h1>
   <% (bar.actions || []).forEach(function (a) { %>
     <% if (a.post) { %>
       <form method="post" action="<%= a.post %>" class="contents">

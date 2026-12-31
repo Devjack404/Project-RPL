@@ -16,6 +16,6 @@ const pesanPeringatanPeserta = (disetujui) =>
   `Peserta diterima baru ${disetujui}, kurang dari ${AMBANG_PESERTA} per angkatan. Ini hanya peringatan; seleksi dan kelas tetap bisa berjalan.`;
 
 /** Ikon tampilan per jenis keterampilan (kartu kelas di beranda dan /kelas). Jenis lain memakai 'school'. */
-const IKON_JENIS = { 'Tata busana': 'apparel', Elektronika: 'build', Perikanan: 'phishing', 'Desain dan multimedia': 'palette', 'Tata boga': 'restaurant' };
+const IKON_JENIS = { 'Tata busana': 'apparel', Elektronika: 'mobile_3', Perikanan: 'ikan', 'Desain dan multimedia': 'palette', 'Tata boga': 'restaurant' };
 
 module.exports = { IKON_JENIS, AMBANG_PESERTA, perluPeringatanPeserta, pesanPeringatanPeserta };

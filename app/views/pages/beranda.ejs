@@ -12,7 +12,7 @@
   { ikon: 'event_available', judul: 'Ikut ' + JUMLAH_SESI + ' sesi', teks: 'Kehadiran dicatat tiap sesi. Hadir minimal ' + MIN_HADIR + ' dari ' + JUMLAH_SESI + ' sesi.' },
   { ikon: 'workspace_premium', judul: 'Uji praktik', teks: 'Nilai minimal 75. Peserta lulus mendapat Surat Keterangan Hasil Pelatihan.' },
 ]; %>
-<%- include('../partials/top-app-bar', { bar: { title: 'DayaMuda', cls: 'beranda-bar',
+<%- include('../partials/top-app-bar', { bar: { title: 'DayaMuda', logo: '/img/logo/dayamuda.svg', cls: 'beranda-bar bar-bungkus',
       actions: [{ icon: 'description', label: 'Cek status', href: '/pemuda/masuk', text: true }] } }) %>
 
 <main class="beranda">
@@ -28,42 +28,19 @@
   </section>
 
   <section id="kelas-dibuka" class="mt-6 scroll-mt-20" aria-labelledby="kelas-judul">
-    <h2 id="kelas-judul" class="mb-3 text-title-l text-on-surface">Kelas dibuka</h2>
+    <h2 id="kelas-judul" class="mb-4 text-headline-s text-on-surface">Kelas dibuka</h2>
   <% if (!KELAS.length) { %>
     <%- include('../partials/banner', { banner: { tone: 'info', icon: 'info', title: 'Belum ada kelas yang dibuka',
           text: 'Pendaftaran akan dibuka bila ada kelas baru. Tanyakan jadwalnya ke pengurus ' + DESA.karangTaruna + '.' } }) %>
   <% } else { %>
     <ul class="beranda-kelas" aria-label="Kelas yang sedang dibuka">
-    <% KELAS.forEach(function (k, i) {
-         var satuTahun = k.mulai.slice(-4) === k.selesai.slice(-4);
-         var mulai = satuTahun ? k.mulai.slice(0, -5) : k.mulai, selesai = satuTahun ? k.selesai.slice(0, -5) : k.selesai; %>
-      <li class="beranda-kartu muncul" style="--u:<%= i + 1 %>">
-        <div class="flex items-center gap-3">
-          <span class="beranda-bulat bg-secondary-container text-on-secondary-container"><%- icon(IKON_JENIS[k.jenis] || 'school') %></span>
-          <div class="min-w-0">
-            <h3 id="kelas-<%= k.id %>-nama" class="text-title-m text-on-surface"><%= k.nama %></h3>
-            <p class="text-body-m text-on-surface-variant"><%= k.jenis %></p>
-          </div>
-        </div>
-        <dl class="beranda-rinci">
-          <div><dt>Mulai</dt><dd><%= mulai %></dd></div>
-          <div><dt>Selesai</dt><dd><%= selesai %></dd></div>
-          <div class="min-w-0"><dt>Instruktur</dt><dd><%= k.instruktur %></dd></div>
-        </dl>
-        <div class="beranda-kursi" aria-hidden="true">
-          <% for (var n = 0; n < k.kuota; n++) { %><i class="<%= n < k.kuota - k.sisa ? 'kursi-terisi' : '' %>" style="--n:<%= n %>"></i><% } %>
-        </div>
-        <div class="mt-auto flex items-center justify-between gap-3">
-          <p class="text-body-m text-on-surface"><strong class="text-headline-s font-medium text-primary"><%= k.sisa %></strong> dari <%= k.kuota %> tempat tersisa</p>
-          <%- include('../partials/button', { btn: { label: 'Daftar', href: '/pendaftaran?kelas=' + k.id,
-                attrs: 'aria-describedby="kelas-' + k.id + '-nama"' } }) %>
-        </div>
-      </li>
+    <% KELAS.forEach(function (k, i) { %>
+      <%- include('../partials/kelas-card', { kartu: { k: k, u: i + 1 } }) %>
     <% }) %>
     </ul>
   <% } %>
   <% if (adaLain) { %>
-    <div class="mt-2 flex items-center justify-between gap-2">
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
       <span class="text-body-m text-on-surface-variant"><%= jumlahPenuh ? jumlahPenuh + ' kelas sudah penuh' : '' %></span>
       <%- include('../partials/button', { btn: { label: 'Lihat semua kelas', variant: 'text', href: '/kelas' } }) %>
     </div>

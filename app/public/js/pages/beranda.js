@@ -6,7 +6,7 @@
   var lembut = 'cubic-bezier(0.2, 0, 0, 1)';
 
   document.addEventListener('pointerdown', function (e) {
-    var tombol = e.target.closest('.beranda .btn, .beranda-bar .btn');
+    var tombol = e.target.closest('.beranda .btn, .beranda-bar .btn, .kelas-hal .btn');
     if (!tombol) return;
     var r = tombol.getBoundingClientRect();
     var s = Math.max(r.width, r.height) * 2;

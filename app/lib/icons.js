@@ -4,7 +4,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const dir = path.dirname(require.resolve('@material-symbols/svg-400/package.json'));
-const cache = new Map();
+// Ikon buatan sendiri untuk yang tidak ada di Material Symbols (grid sama: 960, garis 60).
+const cache = new Map([
+  ['ikan', '<g fill="none" stroke="currentColor" stroke-width="60" stroke-linejoin="round"><path d="M290-480C360-600 455-690 580-690s240 90 300 210c-60 120-175 210-300 210S360-360 290-480L90-640q60 160 0 320Z"/></g><circle cx="700" cy="-520" r="45"/>'],
+]);
 
 function readPath(name, fill) {
   const key = `${name}${fill ? '-fill' : ''}`;
