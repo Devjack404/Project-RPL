@@ -5,5 +5,6 @@ User  = DM-RSTK23
 Pass  = 604281
 
 Pengurus :
-Nama = Selektor
+Nama = Selektor, Instruktur, dan Pengurus
 PIN = 12345678
+
